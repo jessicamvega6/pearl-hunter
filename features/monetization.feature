@@ -8,6 +8,7 @@ Feature: Monetization with banner ads
 
   Rule: The game is free with no in-app purchases
 
+    @manual
     Scenario: No purchases are offered
       When the player looks through every screen in the game
       Then no in-app purchases are offered
@@ -54,6 +55,7 @@ Feature: Monetization with banner ads
 
   Rule: Development builds never show real ads
 
+    @manual
     Scenario: Development builds show test ads
       Given the game is a development build
       When a banner ad is shown
@@ -62,11 +64,13 @@ Feature: Monetization with banner ads
 
   Rule: Ads respect privacy rules
 
+    @manual
     Scenario: Players are asked for ad consent where the law requires it
       Given the game is launched for the first time in a region that requires ad consent
       When the title screen is about to be shown
       Then an ad consent prompt is shown first
 
+    @manual
     Scenario: Ads are not personalized without consent
       Given the player declined ad personalization
       When a banner ad is shown

@@ -5,7 +5,9 @@ When a question is settled, update the scenario, remove its tag, and move the qu
 
 ## Needs a decision
 
-_(none open right now)_
+| # | Question | Notes |
+|---|----------|-------|
+| 30 | Which AdMob plugin? | Needed before ads work starts. Leading candidates: Poing Studios `godot-admob-plugin`, with `godot-sdk-integrations/godot-admob` as the fallback. Confirm it runs on Godot 4.7 and supports the consent prompt (UMP) first. |
 
 ## Placeholder numbers (tune during playtesting)
 
@@ -61,3 +63,6 @@ _(none open right now)_
 | 24 | Which ad networks, and does the web demo show ads? | AdMob for iOS and Android. The web demo has **no ads**: AdMob doesn't work on the web, so adding them isn't easy. |
 | 25 | Which game engine? | **Godot 4 with GDScript.** GdUnit4 tests map one-to-one to the Gherkin scenarios. |
 | 26 | Does the web demo include all 10 levels? | Yes, the full game. |
+| 27 | How are scenarios that can't be automated handled? | Tag them `@manual`. The coverage check lists them as a release checklist and leaves them out of the total, so `--strict` can pass. |
+| 28 | Are levels hand-built scenes or data? | **Data:** one `LevelDefinition` resource per level with hand-tuned spawn lists. Mockups of the screens and levels are made before any game code. |
+| 29 | Is there CI? | Yes. A GitHub Action runs the GdUnit4 tests and the coverage check on every pull request. |

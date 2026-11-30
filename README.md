@@ -38,3 +38,14 @@ python3 tools/check_spec_coverage.py   # coverage report only
 ```
 
 The coverage check also fails when a test matches no scenario, for example after a scenario is renamed.
+
+### Manual scenarios
+
+Some scenarios can't be automated, such as launching on a real phone or an ad network's consent prompt. Tag them `@manual`:
+
+```gherkin
+    @manual
+    Scenario: Development builds show test ads
+```
+
+The tag also works on a `Rule:` or `Feature:` and then covers every scenario under it. Manual scenarios are left out of the total and printed as a checklist to verify by hand before each release. A `@manual` scenario must not also have a test.

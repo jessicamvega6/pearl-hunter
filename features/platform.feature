@@ -3,6 +3,7 @@ Feature: Platforms and orientation
   I want to play on my phone, tablet, or in a browser
   So that I can play wherever I am
 
+  @manual
   Scenario Outline: The game runs on each platform
     When the game is launched on <platform>
     Then the title screen is shown
@@ -13,6 +14,7 @@ Feature: Platforms and orientation
       | Android     |
       | web browser |
 
+  @manual
   Scenario: The game plays in landscape on phones and tablets
     Given the game is running on iOS or Android
     When the player rotates the device to portrait
@@ -70,6 +72,7 @@ Feature: Platforms and orientation
       Then the squid deploys the next defense
       And the squid keeps boosting
 
+    @manual
     Scenario: Audio starts after the player's first click
       Given the game is running in a web browser
       When the player clicks "Play"
