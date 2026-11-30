@@ -17,3 +17,7 @@
 # OS / editor
 .DS_Store
 .vscode/
+
+# Claude Code: per-session worktrees and personal settings
+.claude/worktrees/
+.claude/settings.local.json
