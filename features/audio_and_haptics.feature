@@ -1,0 +1,75 @@
+Feature: Audio and haptic feedback
+  As a player
+  I want sound and vibration feedback
+  So that the game feels responsive
+
+  Rule: Music
+
+    Scenario: Title music plays
+      Given "Music" is on
+      When the title screen is shown
+      Then the title music plays
+
+    Scenario: Level music plays
+      Given "Music" is on
+      When a level starts
+      Then the level music plays
+
+    Scenario: No music when music is off
+      Given "Music" is off
+      When a level starts
+      Then no music plays
+
+  Rule: Sound effects
+
+    Scenario Outline: Sound effects play for game events
+      Given "Sound Effects" is on
+      When <event>
+      Then the <sound> sound effect plays
+
+      Examples:
+        | event                                  | sound          |
+        | the squid collects a pearl             | pearl          |
+        | the squid eats a fish                  | gulp           |
+        | the squid starts boosting              | whoosh         |
+        | ink is deployed                        | ink splash     |
+        | camouflage is deployed                 | shimmer        |
+        | the player double taps during cooldown | denied         |
+        | the squid is eaten                     | chomp          |
+        | the squid enters the cave              | level complete |
+
+    Scenario: Sound effects still play when only music is off
+      Given "Music" is off
+      And "Sound Effects" is on
+      When the squid collects a pearl
+      Then the pearl sound effect plays
+
+    Scenario: No sound effects when sound effects are off
+      Given "Sound Effects" is off
+      When the squid collects a pearl
+      Then no sound effect plays
+
+    Scenario: Music still plays when only sound effects are off
+      Given "Music" is on
+      And "Sound Effects" is off
+      When a level starts
+      Then the level music plays
+
+  Rule: Haptic feedback
+
+    Scenario Outline: The device vibrates for key events
+      Given "Haptics" is on
+      When <event>
+      Then the device gives a <pattern> vibration
+
+      Examples:
+        | event                                  | pattern      |
+        | a defense is deployed                  | light        |
+        | the player double taps during cooldown | double pulse |
+        | the squid is eaten                     | heavy        |
+        | the squid enters the cave              | success      |
+
+    Scenario: No vibration when haptics are off
+      Given "Haptics" is off
+      When the squid is eaten
+      Then the device does not vibrate
