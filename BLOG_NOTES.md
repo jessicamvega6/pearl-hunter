@@ -300,4 +300,4 @@ If the working tree has uncommitted or untracked changes, the hook returns `"per
 - **It asks instead of refusing.** Creating a feature branch with changes in progress is often exactly what I want, so the hook asks me rather than blocking. It costs one click when the switch is fine and saves real work when it isn't.
 - **It travels with the repo.** The settings file and script are committed, so every session working on this project gets the same guardrail without any setup.
 
-**Gotcha:** on macOS, BSD `sed` doesn't turn `\n` in a replacement into a newline, so my first attempt at splitting `a && b` into separate commands silently failed. `awk`'s `gsub` handles it correctly.
+**Gotcha:** on macOS, BSD `sed` doesn't turn `\n` in a replacement into a newline, so my first draft's way of splitting `a && b` into separate commands would have failed silently. I switched to `awk`'s `gsub`, which handles it correctly.
