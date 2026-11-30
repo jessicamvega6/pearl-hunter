@@ -1,0 +1,19 @@
+# Godot cache and generated files
+.godot/
+*.import.tmp
+
+# Builds
+/build/
+/android/
+
+# GdUnit4 test reports
+/reports/
+
+# Signing keys and secrets
+*.keystore
+*.jks
+.env
+
+# OS / editor
+.DS_Store
+.vscode/
