@@ -1,2 +1,5 @@
 # Normalize line endings for all text files
 * text=auto eol=lf
+
+# Encrypted with git-crypt (key is not in the repo)
+BLOG_NOTES.md filter=git-crypt diff=git-crypt
