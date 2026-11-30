@@ -283,3 +283,21 @@ A ~90-line Python script (`tools/check_spec_coverage.py`) reads every `.feature`
 
 **Gotcha:** GdUnit4 refuses to run in headless mode unless you add `--ignoreHeadlessMode`. That's fine for pure-rule tests, which don't need real input events.
 
+
+## 2026-11-30: A guardrail for running several Claude sessions at once
+
+I often have more than one Claude Code session open on this repo. Some run in their own git worktrees, but others share the main checkout. That is risky: if one session runs `git checkout other-branch` while another session has edits in progress, those edits either come along to the wrong branch or block the switch. Either way, nobody asked me first.
+
+**The fix: a Claude Code hook.** Hooks are shell commands that Claude Code runs at set points, and a `PreToolUse` hook runs before every tool call and can stop it. Mine has two parts:
+- `.claude/settings.json` registers the hook for every Bash command.
+- `.claude/hooks/guard-branch-switch.sh` checks whether the command is `git checkout` or `git switch`, then runs `git status --porcelain` in the folder the command targets.
+
+If the working tree has uncommitted or untracked changes, the hook returns `"permissionDecision": "ask"`. Claude Code then pauses and shows me a prompt listing the changed files, and I decide whether the switch goes ahead. A clean tree switches without a prompt. `git checkout -- file` is ignored too, because it only restores files and doesn't change the branch.
+
+**Why it's worth having:**
+- **Work doesn't get lost or tangled.** A half-finished change can't quietly end up on the wrong branch or get mixed into another session's commit.
+- **It's enforced, not just remembered.** I could write "ask before switching branches" in instructions, but a session can forget or misjudge an instruction. A hook runs every time, outside the model's control.
+- **It asks instead of refusing.** Creating a feature branch with changes in progress is often exactly what I want, so the hook asks me rather than blocking. It costs one click when the switch is fine and saves real work when it isn't.
+- **It travels with the repo.** The settings file and script are committed, so every session working on this project gets the same guardrail without any setup.
+
+**Gotcha:** on macOS, BSD `sed` doesn't turn `\n` in a replacement into a newline, so my first attempt at splitting `a && b` into separate commands silently failed. `awk`'s `gsub` handles it correctly.
