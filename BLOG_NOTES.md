@@ -279,7 +279,7 @@ A ~90-line Python script (`tools/check_spec_coverage.py`) reads every `.feature`
 
 **First results:** 24 test cases pass in **42 ms**. They cover 7 scenarios, including every row of the pearl rating and cooldown example tables.
 
-**Coverage: 7 of 110 scenarios tested (6%).** Seeing the spec's full size in one number is useful. The spec has grown to 110 scenarios across 11 feature files, and this report will track progress from here.
+**Coverage: 7 of 110 scenarios tested (6%).** Seeing the spec's full size in one number is useful. The spec has grown to 110 scenarios across 10 feature files, and this report will track progress from here.
 
 **Gotcha:** GdUnit4 refuses to run in headless mode unless you add `--ignoreHeadlessMode`. That's fine for pure-rule tests, which don't need real input events.
 
