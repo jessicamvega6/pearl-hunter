@@ -31,14 +31,14 @@ script = ExtResource("2_scenery")
 
 [node name="Pickups" type="Node2D" parent="World"]
 
+[node name="InkCloud" parent="World" instance=ExtResource("12_ink")]
+
 [node name="Predators" type="Node2D" parent="World"]
 
 [node name="Cave" parent="World" instance=ExtResource("6_cave")]
 position = Vector2(9000, 0)
 
 [node name="Celebration" parent="World" instance=ExtResource("9_celebration")]
-
-[node name="InkCloud" parent="World" instance=ExtResource("12_ink")]
 
 [node name="Squid" parent="World" instance=ExtResource("3_squid")]
 

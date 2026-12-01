@@ -266,6 +266,7 @@ func _deploy_ink() -> void:
 ## swaps them. On desktop the button is display-only (the Left arrow defends).
 func _place_hud() -> void:
 	_dock(defense_button, not left_handed)
+	defense_button.docked_right = not left_handed
 	_dock(meters, left_handed)
 	defense_button.show_key_hint = not touch_screen
 	_update_defense_button_rect()

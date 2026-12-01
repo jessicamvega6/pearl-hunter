@@ -23,6 +23,12 @@ var cooldown_progress := 1.0:
 		cooldown_progress = clampf(value, 0.0, 1.0)
 		queue_redraw()
 ## Desktop browsers show a Left arrow hint instead of being tappable.
+## Lines the label up with the screen edge the button sits against, so long
+## labels like "Next: Camouflage" never run off the screen.
+var docked_right := true:
+	set(value):
+		docked_right = value
+		queue_redraw()
 var show_key_hint := false:
 	set(value):
 		show_key_hint = value
@@ -74,8 +80,11 @@ func _draw() -> void:
 	else:
 		_draw_sparkle(c, r * 0.45, CAMO * tint)
 	var font := get_theme_default_font()
-	draw_string(font, Vector2(0, size.y + 22), label_text(), HORIZONTAL_ALIGNMENT_CENTER,
-		size.x, 16, Color.WHITE)
+	var label := label_text()
+	var label_width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+	var label_x := size.x - label_width if docked_right else 0.0
+	draw_string(font, Vector2(label_x, size.y + 22), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
+		Color.WHITE)
 	if show_key_hint:
 		var badge := Rect2(c + Vector2(r * 0.45, -r - 2.0), Vector2(30, 26))
 		draw_rect(badge, Color.WHITE)
