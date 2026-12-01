@@ -8,6 +8,7 @@ Feature: Predators
     And the squid is alive
 
   Rule: Each level has its own set of predators
+    # Sea birds appear on every level that shows sky (levels 1 to 5).
 
     Scenario Outline: Predators by level
       When level <level> starts
@@ -17,9 +18,9 @@ Feature: Predators
         | level | predators                                 |
         | 1     | sea birds                                 |
         | 2     | sea birds, dolphins                       |
-        | 3     | dolphins, seals                           |
-        | 4     | seals, sharks                             |
-        | 5     | sharks                                    |
+        | 3     | sea birds, dolphins, seals                |
+        | 4     | sea birds, seals, sharks                  |
+        | 5     | sea birds, sharks                         |
         | 6     | sharks, killer whales                     |
         | 7     | sharks, killer whales                     |
         | 8     | sharks, killer whales                     |
@@ -74,7 +75,19 @@ Feature: Predators
       Then the killer whale's body is larger than any other predator's
       And the squid is eaten if it touches any part of the killer whale's body
 
-  Rule: Sea birds swoop in groups from the sky and only reach the top third of the screen
+  Rule: Sea birds swoop in groups from the sky and only reach the top third of the sea
+    # Measured from the waterline down to the bottom of the screen, so it works
+    # whatever share of the screen the sky takes up on that level.
+
+    Scenario Outline: Sea birds appear on every level with sky
+      When level <level> starts
+      Then sea birds <appear>
+
+      Examples:
+        | level | appear            |
+        | 1     | appear            |
+        | 5     | appear            |
+        | 6     | do not appear     |
 
     Scenario: Sea birds arrive in a group
       When sea birds appear
@@ -82,14 +95,14 @@ Feature: Predators
 
     Scenario: A sea bird dives toward the squid
       Given a group of sea birds is in the sky
-      And the squid is in the top third of the screen
+      And the squid is in the top third of the sea
       When a sea bird starts its dive
       Then it dives toward where the squid was when the dive began
 
-    Scenario: Sea birds cannot reach below the top third of the screen
-      Given the squid is below the top third of the screen
+    Scenario: Sea birds cannot reach below the top third of the sea
+      Given the squid is below the top third of the sea
       When a group of sea birds dives
-      Then no sea bird goes deeper than one third of the way down the screen
+      Then no sea bird goes deeper than one third of the way from the waterline to the bottom of the screen
       And the squid is safe from the sea birds
 
     Scenario: Sea birds do not chase the squid

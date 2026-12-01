@@ -46,23 +46,25 @@ Feature: Story intro and ocean depth
 
   Rule: Each level is deeper than the one before
 
-    Scenario Outline: What the player sees at each depth
+    Scenario Outline: How much sky each level shows
+      # Level 1 is half sky. Levels 2 to 4 each show 90% of the sky of the level
+      # before. Level 5 shows a thin strip, and from level 6 on there is no sky.
       When level <level> starts
-      Then the level is <depth>
-      And the sky is <sky>
+      Then the sky fills the top <sky> of the screen
+      And the sea fills the rest
 
       Examples:
-        | level | depth                             | sky                |
-        | 1     | at the ocean surface              | in view            |
-        | 2     | just below the surface            | in view            |
-        | 3     | deeper below the surface          | barely in frame    |
-        | 4     | completely underwater             | not shown          |
-        | 5     | completely underwater             | not shown          |
-        | 6     | completely underwater             | not shown          |
-        | 7     | completely underwater             | not shown          |
-        | 8     | completely underwater             | not shown          |
-        | 9     | completely underwater             | not shown          |
-        | 10    | completely underwater             | not shown          |
+        | level | sky    |
+        | 1     | 50%    |
+        | 2     | 45%    |
+        | 3     | 40.5%  |
+        | 4     | 36.45% |
+        | 5     | 5%     |
+        | 6     | 0%     |
+        | 7     | 0%     |
+        | 8     | 0%     |
+        | 9     | 0%     |
+        | 10    | 0%     |
 
     Scenario Outline: The water gets darker as the squid goes deeper
       When level <deeper> starts

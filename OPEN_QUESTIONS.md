@@ -5,7 +5,9 @@ When a question is settled, update the scenario, remove its tag, and move the qu
 
 ## Needs a decision
 
-_(none open right now)_
+| # | Question | Notes |
+|---|----------|-------|
+| 30 | Which AdMob plugin? | Needed before ads work starts. Leading candidates: Poing Studios `godot-admob-plugin`, with `godot-sdk-integrations/godot-admob` as the fallback. Confirm it runs on Godot 4.7 and supports the consent prompt (UMP) first. |
 
 ## Placeholder numbers (tune during playtesting)
 
@@ -28,6 +30,7 @@ _(none open right now)_
 | Dolphin and seal speed | 1.5 × squid normal speed |
 | Sea bird dive and fishing net fall speed | 2.0 × squid normal speed |
 | Sea bird group size | 5 to 8 birds |
+| Sky share of the screen | 50%, 45%, 40.5%, 36.45%, 5% for levels 1–5, then none |
 
 ## Decided (2026-11-30)
 
@@ -39,7 +42,7 @@ _(none open right now)_
 | 4 | Which defense comes first in a level? | Ink. |
 | 5 | Ink is next but the squid has no ink? | Camouflage is used instead. |
 | 6 | Can a stunned predator eat the squid? | No. |
-| 7 | Which predators are there, and how do they differ? | Sea birds (levels 1–2, fastest, in groups, dive into the top third of the screen), dolphins (2–3, fast), seals (3–4, fast like dolphins), sharks (4–10, between whales and dolphins), killer whales (6–10, big and slow), and a fishing net (level 10, as fast as the birds, no defense works). All but the birds and the net chase a visible squid. |
+| 7 | Which predators are there, and how do they differ? | Sea birds (levels 1–5, every level with sky, see #33; fastest, in groups, dive into the top third of the sea, see #32), dolphins (2–3, fast), seals (3–4, fast like dolphins), sharks (4–10, between whales and dolphins), killer whales (6–10, big and slow), and a fishing net (level 10, as fast as the birds, no defense works). All but the birds and the net chase a visible squid. |
 | 8 | What does "Try Again" do? | It goes back to **level 1**, and the pearl total resets. |
 | 9 | What happens when the player leaves the app? | The game freezes, then "Tap to continue" and a 3-2-1 countdown. |
 | 10 | Are settings saved between sessions? | Yes. |
@@ -52,7 +55,7 @@ _(none open right now)_
 | 15 | Target age group | Follow Flappy Bird: a general all-ages audience, not directed at children. The blue blood is a brief cartoon splash. |
 | 16 | Is the intro a cutscene or interactive? | Interactive. It teaches the controls: swipe to wriggle, hold to push forward, double tap to squirt ink and break free. |
 | 17 | Can the intro be skipped, and does "Try Again" replay it? | A "Skip" button skips it. "Try Again" goes straight to level 1 without it. |
-| 18 | Where is "1/3 of the screen down" measured from? | The top of the screen. |
+| 18 | Where is "1/3 of the screen down" measured from? | ~~The top of the screen.~~ Replaced by #32: the top third of the sea, measured from the waterline. |
 | 19 | Do sea birds aim at the squid? | Each bird dives toward where the squid was when its dive began. |
 | 20 | Do ink and camouflage work against sea birds? | Yes. |
 | 21 | Is there a warning before the net drops? | **No.** The net just drops. |
@@ -61,3 +64,9 @@ _(none open right now)_
 | 24 | Which ad networks, and does the web demo show ads? | AdMob for iOS and Android. The web demo has **no ads**: AdMob doesn't work on the web, so adding them isn't easy. |
 | 25 | Which game engine? | **Godot 4 with GDScript.** GdUnit4 tests map one-to-one to the Gherkin scenarios. |
 | 26 | Does the web demo include all 10 levels? | Yes, the full game. |
+| 27 | How are scenarios that can't be automated handled? | Tag them `@manual`. The coverage check lists them as a release checklist and leaves them out of the total, so `--strict` can pass. |
+| 28 | Are levels hand-built scenes or data? | **Data:** one `LevelDefinition` resource per level with hand-tuned spawn lists. Mockups of the screens and levels are made before any game code. |
+| 29 | Is there CI? | Yes. A GitHub Action runs the GdUnit4 tests and the coverage check on every pull request. |
+| 31 | How much sky does each level show? | Level 1 is half sky and half sea. Levels 2–4 each show 90% of the previous level's sky (45%, 40.5%, 36.45%). Level 5 shows a thin strip (5%). Levels 6–10 show none. |
+| 32 | Where do sea birds' dives stop? | At the top third of the **sea**, measured from the waterline down to the bottom of the screen. With half the screen as sky, a limit of the top third of the screen would never reach the water. |
+| 33 | Which levels have sea birds? | Every level that shows sky: levels 1–5. They're added to levels 3, 4 and 5 alongside the predators already there. |
