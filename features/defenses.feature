@@ -66,6 +66,8 @@ Feature: Defensive maneuvers
       And clicking it does not deploy a defense
 
   Rule: Ink stuns nearby predators
+    # The ink cloud stays where it was squirted for 3 seconds. Each cloud stuns
+    # a predator once: when ink is deployed, or when the predator swims into it.
 
     Scenario: Ink stuns a predator in range
       Given a killer whale is within ink range of the squid
@@ -78,6 +80,19 @@ Feature: Defensive maneuvers
       Given a dolphin is outside ink range of the squid
       When ink is deployed
       Then the dolphin keeps moving
+
+    Scenario: A predator that swims into the ink cloud is stunned
+      Given ink was deployed 1 second ago
+      And a shark was outside the ink cloud when the ink was deployed
+      When the shark swims into the ink cloud
+      Then the shark stops moving for 3 seconds
+      And "?" symbols appear around the shark
+
+    Scenario: The ink cloud fades
+      Given ink was deployed
+      When 3 seconds pass
+      Then the ink cloud is gone
+      And a shark can swim through that spot without being stunned
 
     Scenario: A stunned predator cannot eat the squid
       Given a killer whale is stunned by ink
