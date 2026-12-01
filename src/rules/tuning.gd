@@ -16,6 +16,22 @@ const SQUID_HIT_SIZE := Vector2(78, 40)  # the box that touches fish, pearls and
 const FISH_ENERGY := 0.25  # +25% energy per fish
 const FISH_INK := 1        # +1 ink charge per fish
 
+# Predators. Speeds are multiples of the squid's normal speed.
+const KILLER_WHALE_SPEED := 0.8
+const SHARK_SPEED := 1.1
+const DOLPHIN_SPEED := 1.5
+const SEAL_SPEED := 1.5
+const SEA_BIRD_DIVE_SPEED := 2.0
+const FISHING_NET_FALL_SPEED := 2.0
+const PREDATOR_DRIFT_SPEED := 0.3   # swimming toward the squid's side before it sees the squid
+const SHARK_SIGHT_RANGE := 200.0    # game px
+const SHARK_HIT_SIZE := Vector2(140, 36)
+
+# Being eaten
+const BLOOD_SECONDS := 3.0           # the blue blood cloud has faded by then
+const DEATH_ANIMATION_SECONDS := 2.0 # then Game Over appears, over the thinning cloud
+const BLOOD_BLUE := Color("#3D4DF5")  # vivid ultramarine, used for nothing else
+
 # Entering the cave
 const CAVE_LOOP_RADIUS := 90.0
 const CAVE_LOOP_SECONDS := 1.1

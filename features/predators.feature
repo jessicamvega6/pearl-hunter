@@ -161,14 +161,16 @@ Feature: Predators
       And a killer whale is not stunned
       When the killer whale touches the squid
       Then the squid is eaten
-      And a burst of blue blood is shown
+      And a cloud of blue blood is shown
       And the player can no longer control the squid
       And the Game Over screen appears after the death animation
 
-  Rule: The death effect stays cartoonish so the game fits a general all-ages rating
+  Rule: The death effect stays free of gore so the game fits a general all-ages rating
 
-    Scenario: The blue blood is a brief cartoon splash
+    Scenario: The blue blood clouds the water and disperses
       When the squid is eaten
-      Then the blue blood appears as a cartoon splash of particles
-      And the splash fades away within 1 second
+      Then a cloud of blue blood spreads out from where the squid was
+      And it drifts and thins out the way blood does in water
+      And it has faded away within 3 seconds
+      And its blue is not used anywhere else in the game
       And no realistic gore, body parts, or pools of blood are shown

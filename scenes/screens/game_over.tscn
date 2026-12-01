@@ -1,0 +1,145 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scenes/screens/game_over.gd" id="1_over"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_card"]
+bg_color = Color(0.031, 0.094, 0.157, 0.9)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+content_margin_left = 48.0
+content_margin_top = 40.0
+content_margin_right = 48.0
+content_margin_bottom = 40.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_primary"]
+bg_color = Color(1, 0.824, 0.478, 1)
+corner_radius_top_left = 40
+corner_radius_top_right = 40
+corner_radius_bottom_right = 40
+corner_radius_bottom_left = 40
+shadow_color = Color(0.788, 0.604, 0.235, 1)
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_primary_hover"]
+bg_color = Color(1, 0.9, 0.66, 1)
+corner_radius_top_left = 40
+corner_radius_top_right = 40
+corner_radius_bottom_right = 40
+corner_radius_bottom_left = 40
+shadow_color = Color(0.788, 0.604, 0.235, 1)
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_secondary"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 40
+corner_radius_top_right = 40
+corner_radius_bottom_right = 40
+corner_radius_bottom_left = 40
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_secondary_hover"]
+bg_color = Color(1, 1, 1, 0.12)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 40
+corner_radius_top_right = 40
+corner_radius_bottom_right = 40
+corner_radius_bottom_left = 40
+
+[node name="GameOver" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_over")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.016, 0.055, 0.102, 0.55)
+
+[node name="Card" type="PanelContainer" parent="."]
+layout_mode = 3
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 60.0
+offset_right = 300.0
+offset_bottom = 520.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBox_card")
+
+[node name="Column" type="VBoxContainer" parent="Card"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Title" type="Label" parent="Card/Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 72
+text = "Game Over"
+horizontal_alignment = 1
+
+[node name="CauseLabel" type="Label" parent="Card/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.788, 0.839, 0.886, 1)
+theme_override_font_sizes/font_size = 22
+text = "Eaten on level 1"
+horizontal_alignment = 1
+
+[node name="PearlsLabel" type="Label" parent="Card/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "0 pearls"
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Card/Column"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="TryAgain" type="Button" parent="Card/Column/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 80)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.078, 0.129, 0.239, 1)
+theme_override_colors/font_hover_color = Color(0.078, 0.129, 0.239, 1)
+theme_override_colors/font_pressed_color = Color(0.078, 0.129, 0.239, 1)
+theme_override_colors/font_focus_color = Color(0.078, 0.129, 0.239, 1)
+theme_override_font_sizes/font_size = 34
+theme_override_styles/normal = SubResource("StyleBox_primary")
+theme_override_styles/hover = SubResource("StyleBox_primary_hover")
+theme_override_styles/pressed = SubResource("StyleBox_primary_hover")
+theme_override_styles/focus = SubResource("StyleBox_primary_hover")
+text = "Try Again"
+
+[node name="Title" type="Button" parent="Card/Column/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBox_secondary")
+theme_override_styles/hover = SubResource("StyleBox_secondary_hover")
+theme_override_styles/pressed = SubResource("StyleBox_secondary_hover")
+theme_override_styles/focus = SubResource("StyleBox_secondary_hover")
+text = "Title"
+
+[node name="Hint" type="Label" parent="Card/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.788, 0.839, 0.886, 1)
+theme_override_font_sizes/font_size = 16
+text = "Try Again starts over from level 1 with 0 pearls."
+horizontal_alignment = 1
