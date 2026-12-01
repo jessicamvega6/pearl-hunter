@@ -13,9 +13,11 @@ A squid escapes a fishing net and dives through 10 levels of ocean, collecting p
 |---|---|
 | `features/` | The Gherkin spec, one `.feature` file per area of the game |
 | `src/rules/` | Pure game rules (no nodes or scenes), so they can be tested quickly |
+| `src/services/` | Autoloads such as `InputRouter`, the only place that reads gameplay input |
 | `scenes/` | Godot scenes |
 | `assets/` | Art and audio |
 | `tests/features/` | GdUnit4 tests, one file per feature file |
+| `tests/rules/`, `tests/services/` | Unit tests for building blocks that don't map to a single scenario |
 | `tools/` | Test runner and the spec coverage check |
 | `addons/gdUnit4/` | The GdUnit4 testing tool (v6.2.3) |
 

@@ -14,6 +14,7 @@ When a question is settled, update the scenario, remove its tag, and move the qu
 | Value | Placeholder |
 |-------|-------------|
 | Hold time before a boost starts | 0.3 s |
+| How far a finger can drift and still count as a hold | 20 px (in the 1280×720 game view) |
 | Energy drained by boosting | 20% per second (5 s of boost from full) |
 | Energy from eating one fish | +25% |
 | Maximum ink charges | 3 |
@@ -73,3 +74,4 @@ When a question is settled, update the scenario, remove its tag, and move the qu
 | 34 | Does the mouse control the squid in a desktop browser? | **No.** Desktop uses the arrow keys only, and the mouse just clicks menu buttons. Mouse controls added too much complexity: moving and boosting both started with press-and-hold, and boosting and defending at the same time needed two buttons. The keyboard does all of it, including defending while boosting. |
 | 35 | How does a touch screen player defend? | **An on-screen defense button**, which replaces the double tap. The HUD's defense indicator becomes the button. One tap is quicker than two, can't be confused with a swipe or hold, and lets one thumb boost while the other defends. Holding the button never boosts. On desktop the button is display-only and shows the Left arrow key. |
 | 36 | Which side is the defense button on? | **The player's choice.** On first launch, touch screen players are asked "Which hand do you tap with?" (after any ad consent prompt). The button goes in that bottom corner and the energy and ink meters move to the other. Saved, and changeable in Settings. Desktop doesn't ask. |
+| 37 | How does a swipe move the squid, and how is it told apart from a hold? | The squid follows the finger's vertical drag (a longer swipe moves it further). A touch becomes a boost only if the finger stays within 20 px for 0.3 s. If it moves further first, it's a swipe until the finger lifts. Once a boost starts, dragging steers. |

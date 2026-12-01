@@ -15,6 +15,10 @@ config/description="A squid escapes a fishing net and dives for pearls."
 run/main_scene="res://scenes/title/title_screen.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
+[autoload]
+
+InputRouter="*res://src/services/input_router.gd"
+
 [display]
 
 window/size/viewport_width=1280
