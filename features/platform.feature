@@ -31,19 +31,8 @@ Feature: Platforms and orientation
     When the same level is shown on both
     Then both show the full height of the play area
 
-  Rule: Desktop browsers support mouse and keyboard in place of touch
-
-    Scenario Outline: Mouse controls
-      Given the game is running in a desktop web browser
-      When the player <mouse action>
-      Then the squid <result>
-
-      Examples:
-        | mouse action                       | result                    |
-        | clicks and drags up                | moves upward              |
-        | clicks and drags down              | moves downward            |
-        | presses and holds the mouse button | boosts                    |
-        | double clicks                      | deploys the next defense  |
+  Rule: Desktop browsers use the arrow keys in place of touch
+    # The mouse only clicks menu buttons. It never controls the squid.
 
     Scenario Outline: Keyboard controls use the arrow keys
       Given the game is running in a desktop web browser
@@ -65,12 +54,24 @@ Feature: Platforms and orientation
       Then the squid moves upward
       And the squid keeps boosting
 
-    Scenario: Keyboard and mouse can be used together
+    Scenario: The squid can defend while boosting with the keyboard
       Given the game is running in a desktop web browser
       And the player is holding the Right arrow to boost
-      When the player double clicks
+      When the player presses the Left arrow
       Then the squid deploys the next defense
       And the squid keeps boosting
+
+    Scenario Outline: The mouse does not control the squid
+      Given the game is running in a desktop web browser
+      And a level is in progress
+      When the player <mouse action>
+      Then the squid does not move, boost, or deploy a defense
+
+      Examples:
+        | mouse action                       |
+        | clicks and drags up                |
+        | presses and holds the mouse button |
+        | double clicks                      |
 
     @manual
     Scenario: Audio starts after the player's first click
