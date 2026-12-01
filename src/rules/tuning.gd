@@ -24,7 +24,7 @@ const SEAL_SPEED := 1.5
 const SEA_BIRD_DIVE_SPEED := 2.0
 const FISHING_NET_FALL_SPEED := 2.0
 const PREDATOR_DRIFT_SPEED := 0.3   # swimming toward the squid's side before it sees the squid
-const SHARK_SIGHT_RANGE := 450.0    # game px
+const SHARK_SIGHT_RANGE := 200.0    # game px
 const SHARK_HIT_SIZE := Vector2(140, 36)
 
 # Being eaten
