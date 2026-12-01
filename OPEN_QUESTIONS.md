@@ -35,7 +35,7 @@ When a question is settled, update the scenario, remove its tag, and move the qu
 | Dolphin and seal speed | 1.5 × squid normal speed |
 | Sea bird dive and fishing net fall speed | 2.0 × squid normal speed |
 | Sea bird group size | 5 to 8 birds |
-| Shark sight range | 400 game px |
+| Shark sight range | 200 game px |
 | Predators' speed before they see the squid | 0.3 × squid normal speed, drifting toward the squid's side |
 | Death animation before Game Over | 2 s (the blood cloud keeps thinning behind Game Over and is gone by 3 s) |
 | Sky share of the screen | 50%, 45%, 40.5%, 36.45%, 5% for levels 1–5, then none |
