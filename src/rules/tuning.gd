@@ -28,8 +28,9 @@ const SHARK_SIGHT_RANGE := 450.0    # game px
 const SHARK_HIT_SIZE := Vector2(140, 36)
 
 # Being eaten
-const SPLASH_SECONDS := 0.8          # the blue cartoon splash is gone by then
-const DEATH_ANIMATION_SECONDS := 1.2 # then Game Over appears
+const BLOOD_SECONDS := 3.0           # the blue blood cloud has faded by then
+const DEATH_ANIMATION_SECONDS := 2.0 # then Game Over appears, over the thinning cloud
+const BLOOD_BLUE := Color("#3D4DF5")  # vivid ultramarine, used for nothing else
 
 # Entering the cave
 const CAVE_LOOP_RADIUS := 90.0

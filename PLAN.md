@@ -53,7 +53,7 @@ The goal is to prove the game feels right before building it wide.
 2. `feature/squid-movement`: automatic scrolling, up and down limits, boost and its trail, energy drain (`movement`)
 3. `feature/energy-and-fish`: fish restore energy and ink, plus the HUD meters (`energy_and_feeding`)
 4. `feature/pearls-and-cave`: pearl pickup, the counter, the cave triggering Level Complete (`pearls_and_levels`)
-5. `feature/first-predator`: sharks chase the squid, being eaten, the blue splash, Game Over (part of `predators`)
+5. `feature/first-predator`: sharks chase the squid, being eaten, the blue blood cloud, Game Over (part of `predators`)
 6. `feature/defenses-in-play`: the on-screen defense button (replaces the double tap; holding it never boosts, and it works while another finger boosts), hooked up to `DefenseSystem`, the ink cloud, stuns with "?" symbols and camouflage opacity (the rest of `defenses`). Until handedness exists, the button sits bottom-right.
 
 **Checkpoint:** play level 5 from start to finish on desktop and tune the feel.
@@ -77,7 +77,7 @@ The goal is to prove the game feels right before building it wide.
 18. `feature/haptics`: a `Haptics` service with the 4 vibration patterns
 
 ### Phase 5: art and sound
-19. Replace the placeholder shapes with final art: squid, 6 predator types, pearls, fish, cave, boat, darkening backgrounds and particles. The splash stays cartoon-only and fades within 1 s.
+19. Replace the placeholder shapes with final art: squid, 6 predator types, pearls, fish, cave, boat, darkening backgrounds and particles. The blue blood cloud stays free of gore and fades within 3 s.
 20. Add the music and sound effects.
 
 ### Phase 6: platforms

@@ -36,7 +36,7 @@ When a question is settled, update the scenario, remove its tag, and move the qu
 | Sea bird group size | 5 to 8 birds |
 | Shark sight range | 450 game px |
 | Predators' speed before they see the squid | 0.3 × squid normal speed, drifting toward the squid's side |
-| Death animation before Game Over | 1.2 s (the splash is gone after 0.8 s) |
+| Death animation before Game Over | 2 s (the blood cloud keeps thinning behind Game Over and is gone by 3 s) |
 | Sky share of the screen | 50%, 45%, 40.5%, 36.45%, 5% for levels 1–5, then none |
 
 ## Decided (2026-11-30)
@@ -59,7 +59,7 @@ When a question is settled, update the scenario, remove its tag, and move the qu
 | 13 | What does the "You Win" screen show? | The total number of pearls collected across all 10 levels. |
 | 14 | Monetization model | Follow Flappy Bird: free, banner ads only, no in-app purchases. |
 | 14a | Which screens show a banner ad? | Title, Level Complete, Game Over, and You Win. Never during a level or in settings. |
-| 15 | Target age group | Follow Flappy Bird: a general all-ages audience, not directed at children. The blue blood is a brief cartoon splash. |
+| 15 | Target age group | Follow Flappy Bird: a general all-ages audience, not directed at children. The blue blood is a cloud of vivid ultramarine that spreads, drifts and thins out like blood in water, gone within 3 seconds. Its blue isn't used anywhere else, and there's no gore. _Amended 2026-12-01._ |
 | 16 | Is the intro a cutscene or interactive? | Interactive. It teaches the controls: swipe to wriggle, hold to push forward, tap the ink button to squirt ink and break free. _Amended 2026-12-01 (see #35)._ |
 | 17 | Can the intro be skipped, and does "Try Again" replay it? | A "Skip" button skips it. "Try Again" goes straight to level 1 without it. |
 | 18 | Where is "1/3 of the screen down" measured from? | From the waterline: sea birds reach the top third of the sea, not of the screen. _Amended 2026-12-01 (see #32)._ |
