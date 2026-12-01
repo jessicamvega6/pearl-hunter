@@ -105,3 +105,14 @@ func ink() -> int:
 
 func energy() -> float:
 	return level.motion.energy
+
+
+## Puts a pearl `ahead` pixels in front of the squid, at the squid's height.
+func put_pearl_ahead(ahead: float = 100.0) -> Node2D:
+	return level.spawn_pearl(Vector2(level.distance + ahead, level.motion.y))
+
+
+## Adds pearls far beyond the cave, so they count toward the total only.
+func add_far_pearls(count: int) -> void:
+	for i in count:
+		level.spawn_pearl(Vector2(level.level_length + 5000.0 + i * 50.0, level.motion.y))
