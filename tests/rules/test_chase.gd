@@ -6,7 +6,7 @@ const SQUID := Vector2(1000, 400)
 
 
 func test_a_shark_in_sight_range_swims_straight_at_a_visible_squid() -> void:
-	var shark := SQUID + Vector2(300, 0)
+	var shark := SQUID + Vector2(Tuning.SHARK_SIGHT_RANGE * 0.75, 0)
 
 	var v := Chase.velocity(shark, SQUID, true, Tuning.SHARK_SPEED, Tuning.SHARK_SIGHT_RANGE)
 
@@ -16,7 +16,7 @@ func test_a_shark_in_sight_range_swims_straight_at_a_visible_squid() -> void:
 
 
 func test_a_shark_chases_from_any_direction() -> void:
-	var shark := SQUID + Vector2(-200, 200)
+	var shark := SQUID + Vector2(-1, 1) * Tuning.SHARK_SIGHT_RANGE * 0.5
 
 	var v := Chase.velocity(shark, SQUID, true, Tuning.SHARK_SPEED, Tuning.SHARK_SIGHT_RANGE)
 
