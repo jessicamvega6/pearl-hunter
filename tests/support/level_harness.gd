@@ -1,0 +1,93 @@
+class_name LevelHarness
+extends RefCounted
+## Builds a real level scene with its own InputRouter and a fake clock, so
+## scenario tests can send touches and key presses and step time exactly.
+
+const LevelScene := preload("res://scenes/level/level.tscn")
+const InputRouterScript := preload("res://src/services/input_router.gd")
+const MIDDLE := Vector2(640, 400)
+
+var level: Node2D
+var router: Node
+var now := 0.0
+
+
+## Adds a level under `parent` (the test suite). Physics is off; call `wait`.
+func _init(parent: Node, sky_share: float = 0.0) -> void:
+	router = InputRouterScript.new()
+	router.clock = func() -> float: return now
+	level = LevelScene.instantiate()
+	level.sky_share = sky_share
+	level.router = router
+	parent.add_child(level)
+	level.set_physics_process(false)
+
+
+func dispose() -> void:
+	level.queue_free()
+	router.free()
+
+
+var motion: SquidMotion:
+	get:
+		return level.motion
+
+
+## Lets `seconds` of game time pass, in small frames like the real game.
+func wait(seconds: float, frame: float = 1.0 / 60.0) -> void:
+	var left := seconds
+	while left > 0.0001:
+		var step := minf(frame, left)
+		now += step
+		router._process(step)
+		level.tick(step)
+		left -= step
+
+
+func touch(index: int, position: Vector2, pressed: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = index
+	event.position = position
+	event.pressed = pressed
+	router._input(event)
+
+
+func drag(index: int, position: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.index = index
+	event.position = position
+	router._input(event)
+
+
+## A quick swipe from `from` by `dy` pixels, in a few drag steps.
+func swipe(dy: float, from: Vector2 = MIDDLE) -> void:
+	touch(0, from, true)
+	for i in range(1, 5):
+		wait(0.02)
+		drag(0, from + Vector2(0, dy * i / 4.0))
+	touch(0, from + Vector2(0, dy), false)
+
+
+## Presses and holds the screen still for `seconds`, without lifting.
+func hold(seconds: float, at: Vector2 = MIDDLE) -> void:
+	touch(0, at, true)
+	wait(seconds)
+
+
+func key(keycode: Key, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.keycode = keycode
+	event.pressed = pressed
+	router._input(event)
+
+
+func squid_y() -> float:
+	return level.motion.y
+
+
+func is_boosting() -> bool:
+	return level.motion.boosting
+
+
+func trail_visible() -> bool:
+	return level.squid.get_node("Trail").visible
