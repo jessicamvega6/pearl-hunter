@@ -20,6 +20,8 @@ When a question is settled, update the scenario, remove its tag, and move the qu
 | Maximum ink charges | 3 |
 | Ink from eating one fish | +1 charge |
 | Ink stun duration | 3 s |
+| Ink range (radius of the ink cloud; a predator touching it is stunned) | 150 game px |
+| How long the ink cloud stays and keeps stunning | 3 s |
 | Camouflage duration | 3 s |
 | Camouflage opacity | 10% (from "90% invisible") |
 | Base defense cooldown | 3 s |
@@ -82,3 +84,4 @@ When a question is settled, update the scenario, remove its tag, and move the qu
 | 36 | Which side is the defense button on? | **The player's choice.** On first launch, touch screen players are asked "Which hand do you tap with?" (after any ad consent prompt). The button goes in that bottom corner and the energy and ink meters move to the other. Saved, and changeable in Settings. Desktop doesn't ask. |
 | 37 | How does a swipe move the squid, and how is it told apart from a hold? | The squid follows the finger's vertical drag (a longer swipe moves it further). A touch becomes a boost only if the finger stays within 20 px for 0.3 s. If it moves further first, it's a swipe until the finger lifts. Once a boost starts, dragging steers. |
 | 38 | Does the squid have to line up with the cave mouth? | **No.** The cave is a rock face as tall as the sea with a small mouth. Touching the rock anywhere ends the level. The squid then does a loop and swims into the mouth, and Level Complete appears once it has disappeared. _Amended 2026-12-01._ |
+| 39 | Does ink only stun predators that are close when it's squirted? | **No.** The ink cloud stays where it was squirted for 3 s, and any predator that swims into it is stunned too. Each cloud stuns a predator once, so one can't stay frozen in it. |

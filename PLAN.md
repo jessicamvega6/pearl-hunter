@@ -46,6 +46,7 @@ Each bullet is one branch. Its scenario tests land with its code.
 - CI (GitHub Actions)
 - `@manual` tag for scenarios that can't be automated
 - Design mockups: title, intro, settings, first-launch hand choice, levels 1, 6 and 10, level data, Level Complete, Game Over, You Win, resume, rotate
+- **Phase 1, a playable level** (#14–#19): input router, squid movement and boost, energy and fish, pearls and the cave with Level Complete, sharks with being eaten and Game Over, and the defense button with ink and camouflage
 
 ### Phase 1: a playable vertical slice (one level, desktop)
 The goal is to prove the game feels right before building it wide.

@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scenes/level/level.gd" id="1_level"]
 [ext_resource type="Script" path="res://scenes/level/scenery.gd" id="2_scenery"]
@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/effects/celebration.tscn" id="9_celebration"]
 [ext_resource type="PackedScene" path="res://scenes/effects/blood_cloud.tscn" id="10_blood"]
 [ext_resource type="PackedScene" path="res://scenes/screens/game_over.tscn" id="11_over"]
+[ext_resource type="Script" path="res://scenes/hud/defense_button.gd" id="13_button"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_hud"]
 bg_color = Color(0.031, 0.094, 0.157, 0.72)
@@ -29,6 +30,8 @@ script = ExtResource("2_scenery")
 
 [node name="Pickups" type="Node2D" parent="World"]
 
+[node name="InkClouds" type="Node2D" parent="World"]
+
 [node name="Predators" type="Node2D" parent="World"]
 
 [node name="Cave" parent="World" instance=ExtResource("6_cave")]
@@ -42,7 +45,8 @@ position = Vector2(9000, 0)
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
-[node name="MeterPanel" type="Panel" parent="HUD"]
+[node name="Meters" type="Control" parent="HUD"]
+layout_mode = 3
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
@@ -52,33 +56,50 @@ offset_right = 324.0
 offset_bottom = -20.0
 grow_vertical = 0
 mouse_filter = 2
+
+[node name="Panel" type="Panel" parent="HUD/Meters"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBox_hud")
 
-[node name="EnergyMeter" type="Control" parent="HUD"]
+[node name="EnergyMeter" type="Control" parent="HUD/Meters"]
 layout_mode = 3
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 44.0
-offset_top = -94.0
-offset_right = 304.0
-offset_bottom = -76.0
-grow_vertical = 0
+offset_left = 20.0
+offset_top = 18.0
+offset_right = 280.0
+offset_bottom = 36.0
 mouse_filter = 2
 script = ExtResource("4_meter")
 
-[node name="InkMeter" type="Control" parent="HUD"]
+[node name="InkMeter" type="Control" parent="HUD/Meters"]
 layout_mode = 3
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 44.0
-offset_top = -66.0
-offset_right = 304.0
-offset_bottom = -36.0
-grow_vertical = 0
+offset_left = 20.0
+offset_top = 46.0
+offset_right = 280.0
+offset_bottom = 76.0
 mouse_filter = 2
 script = ExtResource("5_ink")
+
+[node name="DefenseButton" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -136.0
+offset_top = -150.0
+offset_right = -24.0
+offset_bottom = -38.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("13_button")
 
 [node name="PearlCounter" type="Control" parent="HUD"]
 layout_mode = 3

@@ -46,6 +46,8 @@ const HOLD_SLOP_PIXELS := 20.0  # how far a finger can drift and still count as 
 # Defenses
 const MAX_INK_CHARGES := 3
 const INK_STUN_SECONDS := 3.0
+const INK_RANGE := 150.0  # radius of the ink cloud; predators touching it are stunned
+const INK_CLOUD_SECONDS := 3.0  # how long the cloud stays and keeps stunning
 const CAMOUFLAGE_SECONDS := 3.0
 const CAMOUFLAGE_OPACITY := 0.1
 
