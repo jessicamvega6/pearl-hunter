@@ -73,7 +73,7 @@ var _cause := ""
 @onready var level_complete: CanvasLayer = $LevelComplete
 @onready var celebration: Node2D = $World/Celebration
 @onready var predators: Node2D = $World/Predators
-@onready var splash: CPUParticles2D = $World/Splash
+@onready var blood: Node2D = $World/BloodCloud
 @onready var game_over: CanvasLayer = $GameOver
 
 
@@ -234,11 +234,11 @@ func _die(cause: String) -> void:
 	router.enabled = false
 	motion.end_boost()
 	squid.visible = false
-	splash.play_at(squid.position)
+	blood.play_at(squid.position)
 	died.emit(cause)
 
 
-## The splash plays, then Game Over appears.
+## The blood cloud blooms, then Game Over appears over it as it thins.
 func _animate_death(delta: float) -> void:
 	_death_time += delta
 	if _death_time >= Tuning.DEATH_ANIMATION_SECONDS and not game_over.visible:

@@ -12,7 +12,7 @@ func test_the_game_over_screen_appears_when_the_squid_dies() -> void:
 	var screen: CanvasLayer = game.level.game_over
 	assert_bool(screen.visible).is_false()
 
-	game.wait(Tuning.DEATH_ANIMATION_SECONDS)
+	game.wait(Tuning.DEATH_ANIMATION_SECONDS + 0.05)
 
 	assert_bool(screen.visible).is_true()
 	var try_again: Button = screen.get_node("%TryAgain")

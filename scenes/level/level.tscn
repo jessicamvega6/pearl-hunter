@@ -9,7 +9,7 @@
 [ext_resource type="Script" path="res://scenes/hud/pearl_counter.gd" id="7_counter"]
 [ext_resource type="PackedScene" path="res://scenes/screens/level_complete.tscn" id="8_complete"]
 [ext_resource type="PackedScene" path="res://scenes/effects/celebration.tscn" id="9_celebration"]
-[ext_resource type="PackedScene" path="res://scenes/effects/splash.tscn" id="10_splash"]
+[ext_resource type="PackedScene" path="res://scenes/effects/blood_cloud.tscn" id="10_blood"]
 [ext_resource type="PackedScene" path="res://scenes/screens/game_over.tscn" id="11_over"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_hud"]
@@ -38,7 +38,7 @@ position = Vector2(9000, 0)
 
 [node name="Squid" parent="World" instance=ExtResource("3_squid")]
 
-[node name="Splash" parent="World" instance=ExtResource("10_splash")]
+[node name="BloodCloud" parent="World" instance=ExtResource("10_blood")]
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
