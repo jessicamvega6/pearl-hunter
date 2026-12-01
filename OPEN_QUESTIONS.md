@@ -42,20 +42,20 @@ When a question is settled, update the scenario, remove its tag, and move the qu
 | 4 | Which defense comes first in a level? | Ink. |
 | 5 | Ink is next but the squid has no ink? | Camouflage is used instead. |
 | 6 | Can a stunned predator eat the squid? | No. |
-| 7 | Which predators are there, and how do they differ? | Sea birds (levels 1–5, every level with sky, see #33; fastest, in groups, dive into the top third of the sea, see #32), dolphins (2–3, fast), seals (3–4, fast like dolphins), sharks (4–10, between whales and dolphins), killer whales (6–10, big and slow), and a fishing net (level 10, as fast as the birds, no defense works). All but the birds and the net chase a visible squid. |
+| 7 | Which predators are there, and how do they differ? | Sea birds (levels 1–5, every level with sky; fastest, in groups, dive into the top third of the sea), dolphins (2–3, fast), seals (3–4, fast like dolphins), sharks (4–10, between whales and dolphins), killer whales (6–10, big and slow), and a fishing net (level 10, as fast as the birds, no defense works). All but the birds and the net chase a visible squid. _Amended 2026-12-01 (see #32, #33)._ |
 | 8 | What does "Try Again" do? | It goes back to **level 1**, and the pearl total resets. |
 | 9 | What happens when the player leaves the app? | The game freezes, then "Tap to continue" and a 3-2-1 countdown. |
 | 10 | Are settings saved between sessions? | Yes. |
 | 11 | Can players turn sound effects off? | Yes. Music and sound effects have separate toggles. |
-| 12 | Desktop web controls? | ~~Mouse **and** keyboard.~~ Replaced by #34: arrow keys only. |
+| 12 | Desktop web controls? | Arrow keys only. The mouse just clicks menu buttons. _Amended 2026-12-01 (see #34)._ |
 | 12a | Which keyboard keys? | Arrow keys only: Up/Down move, hold Right to boost, press Left to deploy a defense. |
 | 13 | What does the "You Win" screen show? | The total number of pearls collected across all 10 levels. |
 | 14 | Monetization model | Follow Flappy Bird: free, banner ads only, no in-app purchases. |
 | 14a | Which screens show a banner ad? | Title, Level Complete, Game Over, and You Win. Never during a level or in settings. |
 | 15 | Target age group | Follow Flappy Bird: a general all-ages audience, not directed at children. The blue blood is a brief cartoon splash. |
-| 16 | Is the intro a cutscene or interactive? | Interactive. It teaches the controls: swipe to wriggle, hold to push forward, double tap to squirt ink and break free. |
+| 16 | Is the intro a cutscene or interactive? | Interactive. It teaches the controls: swipe to wriggle, hold to push forward, tap the ink button to squirt ink and break free. _Amended 2026-12-01 (see #35)._ |
 | 17 | Can the intro be skipped, and does "Try Again" replay it? | A "Skip" button skips it. "Try Again" goes straight to level 1 without it. |
-| 18 | Where is "1/3 of the screen down" measured from? | ~~The top of the screen.~~ Replaced by #32: the top third of the sea, measured from the waterline. |
+| 18 | Where is "1/3 of the screen down" measured from? | From the waterline: sea birds reach the top third of the sea, not of the screen. _Amended 2026-12-01 (see #32)._ |
 | 19 | Do sea birds aim at the squid? | Each bird dives toward where the squid was when its dive began. |
 | 20 | Do ink and camouflage work against sea birds? | Yes. |
 | 21 | Is there a warning before the net drops? | **No.** The net just drops. |
@@ -71,3 +71,5 @@ When a question is settled, update the scenario, remove its tag, and move the qu
 | 32 | Where do sea birds' dives stop? | At the top third of the **sea**, measured from the waterline down to the bottom of the screen. With half the screen as sky, a limit of the top third of the screen would never reach the water. |
 | 33 | Which levels have sea birds? | Every level that shows sky: levels 1–5. They're added to levels 3, 4 and 5 alongside the predators already there. |
 | 34 | Does the mouse control the squid in a desktop browser? | **No.** Desktop uses the arrow keys only, and the mouse just clicks menu buttons. Mouse controls added too much complexity: moving and boosting both started with press-and-hold, and boosting and defending at the same time needed two buttons. The keyboard does all of it, including defending while boosting. |
+| 35 | How does a touch screen player defend? | **An on-screen defense button**, which replaces the double tap. The HUD's defense indicator becomes the button. One tap is quicker than two, can't be confused with a swipe or hold, and lets one thumb boost while the other defends. Holding the button never boosts. On desktop the button is display-only and shows the Left arrow key. |
+| 36 | Which side is the defense button on? | **The player's choice.** On first launch, touch screen players are asked "Which hand do you tap with?" (after any ad consent prompt). The button goes in that bottom corner and the energy and ink meters move to the other. Saved, and changeable in Settings. Desktop doesn't ask. |

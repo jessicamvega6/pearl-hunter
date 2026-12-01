@@ -20,7 +20,7 @@ Pure rules hold the logic. Scenes only draw it and pass input in.
 | Services (autoloads) | `src/services/` | `GameState` (level, pearl total), `Settings` (saved to a ConfigFile), `Audio`, `Haptics`, `Ads`, `PlatformInfo` | Unit tests that use stand-in versions |
 | Scenes | `scenes/` | Squid, predators, pickups, level, HUD, screens, intro | GdUnit `SceneRunner` tests for UI and flow scenarios |
 
-**One input layer.** An `InputRouter` turns touch and keyboard input into the same five actions: move up, move down, boost start, boost end and defend. The rule that recognizes gestures is pure (hold for 0.3 s means boost, double tap means defend), so it can be tested without a device. The intro and the levels both read from the router.
+**One input layer.** An `InputRouter` turns touch and keyboard input into the same five actions: move up, move down, boost start, boost end and defend. The rule that recognizes gestures is pure (a still hold for 0.3 s means boost, a drag means move), so it can be tested without a device. Defending comes from the on-screen defense button, not a gesture. The intro and the levels both read from the router.
 
 **Levels are data, not hand-built scenes.** Each level is a `LevelDefinition` resource with hand-tuned spawn lists. The values come from the spec and the mockups' level data frame:
 
@@ -45,7 +45,7 @@ Each bullet is one branch. Its scenario tests land with its code.
 - `DefenseSystem` and `PearlRating` rules with tests
 - CI (GitHub Actions)
 - `@manual` tag for scenarios that can't be automated
-- Design mockups: title, intro, settings, levels 1, 6 and 10, level data, Level Complete, Game Over, You Win, resume, rotate
+- Design mockups: title, intro, settings, first-launch hand choice, levels 1, 6 and 10, level data, Level Complete, Game Over, You Win, resume, rotate
 
 ### Phase 1: a playable vertical slice (one level, desktop)
 The goal is to prove the game feels right before building it wide.
@@ -54,7 +54,7 @@ The goal is to prove the game feels right before building it wide.
 3. `feature/energy-and-fish`: fish restore energy and ink, plus the HUD meters (`energy_and_feeding`)
 4. `feature/pearls-and-cave`: pearl pickup, the counter, the cave triggering Level Complete (`pearls_and_levels`)
 5. `feature/first-predator`: sharks chase the squid, being eaten, the blue splash, Game Over (part of `predators`)
-6. `feature/defenses-in-play`: hook `DefenseSystem` up to the ink cloud, stuns with "?" symbols, camouflage opacity and the HUD indicator (the rest of `defenses`)
+6. `feature/defenses-in-play`: the on-screen defense button (replaces the double tap; holding it never boosts, and it works while another finger boosts), hooked up to `DefenseSystem`, the ink cloud, stuns with "?" symbols and camouflage opacity (the rest of `defenses`). Until handedness exists, the button sits bottom-right.
 
 **Checkpoint:** play level 5 from start to finish on desktop and tune the feel.
 
@@ -68,26 +68,27 @@ The goal is to prove the game feels right before building it wide.
 ### Phase 3: screens and game flow
 12. `feature/screen-flow`: Title → Intro → Level → Level Complete → … → You Win, and Game Over with Try Again and Title (`GameState`, pearl total reset)
 13. `feature/settings`: three toggles saved to `user://settings.cfg`, all on by default, Haptics hidden on unsupported devices
-14. `feature/freeze-resume`: freeze when the app goes to the background or the tab is hidden, then "Tap to continue" and a 3-2-1 countdown
-15. `feature/intro-tutorial`: the net escape that waits for each gesture, desktop prompts and Skip
+14. `feature/handedness`: the first-launch "Which hand do you tap with?" screen on touch screens, saved with the settings, a "Defense button" Left/Right choice in Settings, and the HUD swapping sides (defense button on the chosen side, energy and ink meters on the other)
+15. `feature/freeze-resume`: freeze when the app goes to the background or the tab is hidden, then "Tap to continue" and a 3-2-1 countdown
+16. `feature/intro-tutorial`: the net escape that waits for each gesture, the third step teaching the ink button on the player's side, desktop prompts and Skip
 
 ### Phase 4: audio and haptics
-16. `feature/audio`: an `Audio` service that plays music and effects through separate buses and follows the settings
-17. `feature/haptics`: a `Haptics` service with the 4 vibration patterns
+17. `feature/audio`: an `Audio` service that plays music and effects through separate buses and follows the settings
+18. `feature/haptics`: a `Haptics` service with the 4 vibration patterns
 
 ### Phase 5: art and sound
-18. Replace the placeholder shapes with final art: squid, 6 predator types, pearls, fish, cave, boat, darkening backgrounds and particles. The splash stays cartoon-only and fades within 1 s.
-19. Add the music and sound effects.
+19. Replace the placeholder shapes with final art: squid, 6 predator types, pearls, fish, cave, boat, darkening backgrounds and particles. The splash stays cartoon-only and fades within 1 s.
+20. Add the music and sound effects.
 
 ### Phase 6: platforms
-20. `feature/web-export`: a web export, audio unlocked after the first click, a "Rotate your device" message on mobile browsers, and freezing when the tab is hidden
-21. `feature/android-export` and `feature/ios-export`: landscape lock, safe areas, and checking `keep_height` on tablets and notched phones
+21. `feature/web-export`: a web export, audio unlocked after the first click, a "Rotate your device" message on mobile browsers, and freezing when the tab is hidden
+22. `feature/android-export` and `feature/ios-export`: landscape lock, safe areas, and checking `keep_height` on tablets and notched phones
 
 ### Phase 7: ads (mobile only)
-22. `feature/admob`: banners on only the 4 menu screens, test ads in debug builds, and the game still working offline
-23. `feature/ad-consent`: Google's consent prompt (UMP SDK) before the first title screen, and no personalized ads without consent
+23. `feature/admob`: banners on only the 4 menu screens, test ads in debug builds, and the game still working offline
+24. `feature/ad-consent`: Google's consent prompt (UMP SDK) before the first title screen, and no personalized ads without consent
 
 Choose the AdMob plugin before this phase (open question 30). The leading candidate is Poing Studios `godot-admob-plugin`, with `godot-sdk-integrations/godot-admob` as the fallback. Confirm it runs on Godot 4.7 and supports the consent prompt.
 
 ### Phase 8: tuning and release
-24. Playtest and move the placeholder numbers from `OPEN_QUESTIONS.md` into `Tuning`. Switch CI to `--strict`, run the `@manual` checklist on real devices, and prepare store listings and privacy labels.
+25. Playtest and move the placeholder numbers from `OPEN_QUESTIONS.md` into `Tuning`. Switch CI to `--strict`, run the `@manual` checklist on real devices, and prepare store listings and privacy labels.

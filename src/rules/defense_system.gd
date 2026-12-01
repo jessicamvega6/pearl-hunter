@@ -15,7 +15,7 @@ var _last_deploy_time: float = -INF
 var _camouflage_ends_at: float = -INF
 
 
-## The defense the next double tap will try to deploy. Ink comes first in a level.
+## The defense the next defense button press will try to deploy. Ink comes first in a level.
 func next_defense() -> Defense:
 	return Defense.CAMOUFLAGE if last_used == Defense.INK else Defense.INK
 
@@ -36,7 +36,7 @@ func add_ink(amount: int = 1) -> void:
 	ink_charges = mini(ink_charges + amount, Tuning.MAX_INK_CHARGES)
 
 
-## Called on a double tap. Returns the defense deployed, or NONE during cooldown.
+## Called when the defense button (or the Left arrow) is pressed. Returns the defense deployed, or NONE during cooldown.
 func try_deploy(now: float) -> Defense:
 	if not is_ready(now):
 		return Defense.NONE

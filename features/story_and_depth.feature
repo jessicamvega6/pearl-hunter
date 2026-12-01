@@ -23,10 +23,10 @@ Feature: Story intro and ocean depth
       And the intro moves on to <next step>
 
       Examples:
-        | prompt                              | gesture                  | animation                           | next step                                  |
-        | Swipe up and down to wriggle        | swipes up and swipes down | wriggles and the net loosens       | the prompt "Hold to push forward"          |
-        | Hold to push forward                | holds the screen         | pushes against the net and it tears | the prompt "Double tap to squirt ink"      |
-        | Double tap to squirt ink            | double taps              | squirts ink and breaks free         | level 1                                    |
+        | prompt                           | gesture                   | animation                           | next step                                     |
+        | Swipe up and down to wriggle     | swipes up and swipes down | wriggles and the net loosens        | the prompt "Hold to push forward"             |
+        | Hold to push forward             | holds the screen          | pushes against the net and it tears | the prompt "Tap the ink button to squirt ink" |
+        | Tap the ink button to squirt ink | taps the ink button       | squirts ink and breaks free         | level 1                                       |
 
     Scenario Outline: The intro shows arrow key prompts on desktop
       Given the game is running in a desktop web browser

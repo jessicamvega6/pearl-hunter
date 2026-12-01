@@ -28,15 +28,15 @@ Feature: Audio and haptic feedback
       Then the <sound> sound effect plays
 
       Examples:
-        | event                                  | sound          |
-        | the squid collects a pearl             | pearl          |
-        | the squid eats a fish                  | gulp           |
-        | the squid starts boosting              | whoosh         |
-        | ink is deployed                        | ink splash     |
-        | camouflage is deployed                 | shimmer        |
-        | the player double taps during cooldown | denied         |
-        | the squid is eaten                     | chomp          |
-        | the squid enters the cave              | level complete |
+        | event                                              | sound          |
+        | the squid collects a pearl                         | pearl          |
+        | the squid eats a fish                              | gulp           |
+        | the squid starts boosting                          | whoosh         |
+        | ink is deployed                                    | ink splash     |
+        | camouflage is deployed                             | shimmer        |
+        | the player taps the defense button during cooldown | denied         |
+        | the squid is eaten                                 | chomp          |
+        | the squid enters the cave                          | level complete |
 
     Scenario: Sound effects still play when only music is off
       Given "Music" is off
@@ -63,11 +63,11 @@ Feature: Audio and haptic feedback
       Then the device gives a <pattern> vibration
 
       Examples:
-        | event                                  | pattern      |
-        | a defense is deployed                  | light        |
-        | the player double taps during cooldown | double pulse |
-        | the squid is eaten                     | heavy        |
-        | the squid enters the cave              | success      |
+        | event                                              | pattern      |
+        | a defense is deployed                              | light        |
+        | the player taps the defense button during cooldown | double pulse |
+        | the squid is eaten                                 | heavy        |
+        | the squid enters the cave                          | success      |
 
     Scenario: No vibration when haptics are off
       Given "Haptics" is off
