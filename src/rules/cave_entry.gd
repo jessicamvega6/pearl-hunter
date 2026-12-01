@@ -1,7 +1,8 @@
 class_name CaveEntry
 extends RefCounted
 ## Spec: features/pearls_and_levels.feature
-## The little animation after the squid touches the cave rock: a loop, then a
+## The little celebration after the squid touches the cave rock: a loop (the
+## squid swells at the top, with sparkles streaming off it), then a
 ## swim into the cave mouth while it shrinks and fades, then a short pause
 ## before Level Complete. `sample(t)` says where the squid is at time `t`
 ## seconds into the animation.
@@ -33,7 +34,7 @@ func is_done(t: float) -> bool:
 	return t >= duration()
 
 
-## Returns {position, rotation, scale, alpha} for time `t`.
+## Returns {position, rotation, scale, alpha, looping} for time `t`.
 func sample(t: float) -> Dictionary:
 	if t < Tuning.CAVE_LOOP_SECONDS:
 		var phi := -TAU * smoothstep(0.0, 1.0, t / Tuning.CAVE_LOOP_SECONDS)
@@ -41,8 +42,9 @@ func sample(t: float) -> Dictionary:
 		return {
 			position = _center + radius * Vector2(cos(phi), sin(phi)),
 			rotation = velocity.angle(),
-			scale = 1.0,
+			scale = 1.0 + Tuning.CAVE_LOOP_POP * sin(PI * t / Tuning.CAVE_LOOP_SECONDS),
 			alpha = 1.0,
+			looping = true,
 		}
 	var u := clampf((t - Tuning.CAVE_LOOP_SECONDS) / Tuning.CAVE_SWIM_IN_SECONDS, 0.0, 1.0)
 	var heading := (mouth - start).angle()
@@ -51,4 +53,5 @@ func sample(t: float) -> Dictionary:
 		rotation = lerp_angle(-PI / 2.0, heading, minf(1.0, u * 3.0)),
 		scale = lerpf(1.0, 0.5, u),
 		alpha = 1.0 - smoothstep(0.4, 1.0, u),
+		looping = false,
 	}

@@ -63,10 +63,17 @@ func test_the_squid_loops_into_the_cave_before_level_complete_appears() -> void:
 	game.wait(Tuning.CAVE_LOOP_SECONDS * 0.25)
 	assert_float(squid.position.y).is_less(touch_point.y)
 	assert_float(squid.position.x).is_less_equal(touch_point.x)
+	assert_float(squid.scale.x).is_greater(1.0)
+	assert_bool(game.level.celebration.is_trailing()).is_true()
 	assert_bool(screen.visible).is_false()
 
-	# Back round the loop, then into the mouth and out of sight.
-	game.wait(Tuning.CAVE_LOOP_SECONDS * 0.75 + Tuning.CAVE_SWIM_IN_SECONDS)
+	# The loop ends with a burst of sparkles.
+	game.wait(Tuning.CAVE_LOOP_SECONDS * 0.75 + 0.05)
+	assert_bool(game.level.celebration.is_trailing()).is_false()
+	assert_bool(game.level.celebration.has_burst()).is_true()
+
+	# Then into the mouth and out of sight.
+	game.wait(Tuning.CAVE_SWIM_IN_SECONDS - 0.05)
 	assert_vector(squid.position).is_equal_approx(game.level.cave.mouth_target(), Vector2(0.5, 0.5))
 	assert_float(squid.modulate.a).is_equal(0.0)
 	assert_bool(screen.visible).is_false()

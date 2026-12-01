@@ -47,3 +47,14 @@ func test_the_animation_finishes_after_a_short_pause() -> void:
 	assert_bool(entry.is_done(CaveEntry.duration() - 0.01)).is_false()
 	assert_bool(entry.is_done(CaveEntry.duration())).is_true()
 	assert_float(CaveEntry.duration()).is_less(2.5)
+
+
+func test_the_squid_swells_at_the_top_of_the_loop() -> void:
+	var entry := CaveEntry.new(START, MOUTH, 30.0, 690.0)
+
+	assert_float(entry.sample(0.0).scale).is_equal(1.0)
+	assert_float(entry.sample(Tuning.CAVE_LOOP_SECONDS / 2.0).scale) \
+		.is_equal_approx(1.0 + Tuning.CAVE_LOOP_POP, 0.001)
+	assert_bool(entry.sample(0.2).looping).is_true()
+	assert_bool(entry.sample(Tuning.CAVE_LOOP_SECONDS + 0.1).looping).is_false()
+

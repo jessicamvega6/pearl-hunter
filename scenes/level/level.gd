@@ -57,6 +57,7 @@ var _cave_time := 0.0
 @onready var pearl_counter: Control = $HUD/PearlCounter
 @onready var cave: Node2D = $World/Cave
 @onready var level_complete: CanvasLayer = $LevelComplete
+@onready var celebration: Node2D = $World/Celebration
 
 
 func _ready() -> void:
@@ -184,6 +185,11 @@ func _animate_cave_entry(delta: float) -> void:
 	squid.rotation = pose.rotation
 	squid.scale = Vector2.ONE * pose.scale
 	squid.modulate.a = pose.alpha
+	celebration.position = squid.position
+	if pose.looping != celebration.is_trailing():
+		celebration.set_trailing(pose.looping)
+		if not pose.looping:
+			celebration.play_burst()
 	if cave_entry.is_done(_cave_time):
 		_complete()
 
