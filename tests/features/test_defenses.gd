@@ -206,7 +206,7 @@ func test_ink_stuns_a_predator_in_range() -> void:
 
 # Scenario: Ink does not affect predators out of range
 func test_ink_does_not_affect_predators_out_of_range() -> void:
-	var setup := _level_with_shark(Tuning.INK_RANGE + 60.0)
+	var setup := _level_with_shark(Tuning.INK_RANGE + Tuning.SHARK_HIT_SIZE.x / 2.0 + 40.0)
 	var game: LevelHarness = setup[0]
 	var shark: Node2D = setup[1]
 
@@ -215,6 +215,48 @@ func test_ink_does_not_affect_predators_out_of_range() -> void:
 	game.wait(0.1)
 
 	assert_vector(shark.position).is_not_equal(where)
+	assert_bool(shark.is_stunned(game.level.elapsed)).is_false()
+	assert_bool(shark.shows_question_marks()).is_false()
+	game.dispose()
+
+
+# Scenario: A predator that swims into the ink cloud is stunned
+func test_a_predator_that_swims_into_the_ink_cloud_is_stunned() -> void:
+	var game := LevelHarness.new(self)
+	game.key(KEY_LEFT, true)
+	var cloud: Vector2 = game.level.squid.position
+	# Move the squid well away, so the shark wanders in instead of chasing it.
+	game.level.motion.y = game.level.motion.bottom
+	game.wait(1.0)
+	var shark: Node2D = game.level.spawn_shark(
+		cloud + Vector2(Tuning.INK_RANGE + Tuning.SHARK_HIT_SIZE.x / 2.0 + 30.0, 0))
+	game.wait(0.1)
+	assert_bool(shark.is_stunned(game.level.elapsed)).is_false()
+
+	# It drifts left into the cloud.
+	game.wait(0.8)
+
+	assert_bool(shark.is_stunned(game.level.elapsed)).is_true()
+	assert_bool(shark.shows_question_marks()).is_true()
+	var where := shark.position
+	game.wait(Tuning.INK_STUN_SECONDS - 0.5)
+	assert_vector(shark.position).is_equal(where)
+	game.dispose()
+
+
+# Scenario: The ink cloud fades
+func test_the_ink_cloud_fades() -> void:
+	var game := LevelHarness.new(self)
+	game.key(KEY_LEFT, true)
+	var cloud: Vector2 = game.level.squid.position
+	assert_int(game.level.ink_fields.size()).is_equal(1)
+	assert_float(game.level.ink_cloud.lifetime).is_equal(Tuning.INK_CLOUD_SECONDS)
+
+	game.wait(Tuning.INK_CLOUD_SECONDS + 0.05)
+
+	assert_bool(game.level.ink_fields.is_empty()).is_true()
+	var shark: Node2D = game.level.spawn_shark(cloud)
+	game.wait(0.2)
 	assert_bool(shark.is_stunned(game.level.elapsed)).is_false()
 	assert_bool(shark.shows_question_marks()).is_false()
 	game.dispose()

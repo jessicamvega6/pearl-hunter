@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scenes/level/level.gd" id="1_level"]
 [ext_resource type="Script" path="res://scenes/level/scenery.gd" id="2_scenery"]
@@ -11,7 +11,6 @@
 [ext_resource type="PackedScene" path="res://scenes/effects/celebration.tscn" id="9_celebration"]
 [ext_resource type="PackedScene" path="res://scenes/effects/blood_cloud.tscn" id="10_blood"]
 [ext_resource type="PackedScene" path="res://scenes/screens/game_over.tscn" id="11_over"]
-[ext_resource type="PackedScene" path="res://scenes/effects/ink_cloud.tscn" id="12_ink"]
 [ext_resource type="Script" path="res://scenes/hud/defense_button.gd" id="13_button"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_hud"]
@@ -31,7 +30,7 @@ script = ExtResource("2_scenery")
 
 [node name="Pickups" type="Node2D" parent="World"]
 
-[node name="InkCloud" parent="World" instance=ExtResource("12_ink")]
+[node name="InkClouds" type="Node2D" parent="World"]
 
 [node name="Predators" type="Node2D" parent="World"]
 

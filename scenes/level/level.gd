@@ -19,6 +19,7 @@ signal title_requested
 const FishScene := preload("res://scenes/fish/fish.tscn")
 const PearlScene := preload("res://scenes/pearl/pearl.tscn")
 const SharkScene := preload("res://scenes/predators/shark.tscn")
+const InkCloudScene := preload("res://scenes/effects/ink_cloud.tscn")
 const TITLE_SCENE := "res://scenes/title/title_screen.tscn"
 const DEMO_SHARKS := [3000.0, 5200.0, 7400.0]
 const DEMO_FISH_SPACING := 700.0
@@ -77,7 +78,11 @@ var _cause := ""
 @onready var energy_meter: Control = $HUD/Meters/EnergyMeter
 @onready var ink_meter: Control = $HUD/Meters/InkMeter
 @onready var defense_button: Control = $HUD/DefenseButton
-@onready var ink_cloud: CPUParticles2D = $World/InkCloud
+@onready var ink_clouds: Node2D = $World/InkClouds
+## The most recent ink cloud's visuals, if any.
+var ink_cloud: CPUParticles2D
+## Ink clouds that are still stunning predators that swim into them.
+var ink_fields: Array[InkField] = []
 @onready var pearl_counter: Control = $HUD/PearlCounter
 @onready var cave: Node2D = $World/Cave
 @onready var level_complete: CanvasLayer = $LevelComplete
@@ -139,6 +144,7 @@ func tick(delta: float) -> void:
 	distance += motion.forward_speed() * delta
 	_sync()
 	_move_predators(delta)
+	_apply_ink_fields()
 	_eat_touching_fish()
 	_collect_touching_pearls()
 	_check_eaten()
@@ -254,12 +260,22 @@ func _on_defend_pressed() -> void:
 	_sync()
 
 
-## Ink billows around the squid and stuns every predator within range.
+## Ink billows around the squid and stays there as a cloud that stuns every
+## predator in it, including ones that swim in while it lasts.
 func _deploy_ink() -> void:
+	ink_cloud = InkCloudScene.instantiate()
+	ink_clouds.add_child(ink_cloud)
 	ink_cloud.play_at(squid.position)
-	for predator in predators.get_children():
-		if predator.position.distance_to(squid.position) <= Tuning.INK_RANGE:
+	ink_fields.append(InkField.new(squid.position, elapsed))
+	_apply_ink_fields()
+
+
+func _apply_ink_fields() -> void:
+	var all_predators := predators.get_children()
+	for field in ink_fields:
+		for predator in field.new_victims(all_predators, elapsed):
 			predator.stun(elapsed + Tuning.INK_STUN_SECONDS)
+	ink_fields = ink_fields.filter(func(f: InkField) -> bool: return f.is_active(elapsed))
 
 
 ## Right-handed: defense button bottom-right, meters bottom-left. Left-handed
