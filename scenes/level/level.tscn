@@ -1,10 +1,14 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scenes/level/level.gd" id="1_level"]
 [ext_resource type="Script" path="res://scenes/level/scenery.gd" id="2_scenery"]
 [ext_resource type="PackedScene" path="res://scenes/squid/squid.tscn" id="3_squid"]
 [ext_resource type="Script" path="res://scenes/hud/energy_meter.gd" id="4_meter"]
 [ext_resource type="Script" path="res://scenes/hud/ink_meter.gd" id="5_ink"]
+[ext_resource type="PackedScene" path="res://scenes/cave/cave.tscn" id="6_cave"]
+[ext_resource type="Script" path="res://scenes/hud/pearl_counter.gd" id="7_counter"]
+[ext_resource type="PackedScene" path="res://scenes/screens/level_complete.tscn" id="8_complete"]
+[ext_resource type="PackedScene" path="res://scenes/effects/celebration.tscn" id="9_celebration"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_hud"]
 bg_color = Color(0.031, 0.094, 0.157, 0.72)
@@ -22,6 +26,11 @@ script = ExtResource("1_level")
 script = ExtResource("2_scenery")
 
 [node name="Pickups" type="Node2D" parent="World"]
+
+[node name="Cave" parent="World" instance=ExtResource("6_cave")]
+position = Vector2(9000, 0)
+
+[node name="Celebration" parent="World" instance=ExtResource("9_celebration")]
 
 [node name="Squid" parent="World" instance=ExtResource("3_squid")]
 
@@ -64,3 +73,14 @@ offset_bottom = -36.0
 grow_vertical = 0
 mouse_filter = 2
 script = ExtResource("5_ink")
+
+[node name="PearlCounter" type="Control" parent="HUD"]
+layout_mode = 3
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 200.0
+offset_bottom = 76.0
+mouse_filter = 2
+script = ExtResource("7_counter")
+
+[node name="LevelComplete" parent="." instance=ExtResource("8_complete")]

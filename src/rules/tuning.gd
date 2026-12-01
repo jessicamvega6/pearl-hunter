@@ -16,6 +16,13 @@ const SQUID_HIT_SIZE := Vector2(78, 40)  # the box that touches fish, pearls and
 const FISH_ENERGY := 0.25  # +25% energy per fish
 const FISH_INK := 1        # +1 ink charge per fish
 
+# Entering the cave
+const CAVE_LOOP_RADIUS := 90.0
+const CAVE_LOOP_SECONDS := 1.1
+const CAVE_LOOP_POP := 0.25  # how much bigger the squid gets at the top of the loop
+const CAVE_SWIM_IN_SECONDS := 0.7
+const CAVE_PAUSE_SECONDS := 0.3  # after the squid disappears, before Level Complete
+
 # Touch input
 const HOLD_TO_BOOST_SECONDS := 0.3
 const HOLD_SLOP_PIXELS := 20.0  # how far a finger can drift and still count as a hold

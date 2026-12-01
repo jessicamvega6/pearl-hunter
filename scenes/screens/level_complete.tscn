@@ -1,0 +1,106 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/screens/level_complete.gd" id="1_complete"]
+[ext_resource type="Script" path="res://scenes/screens/rating_slots.gd" id="2_slots"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_card"]
+bg_color = Color(0.031, 0.094, 0.157, 0.9)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+content_margin_left = 48.0
+content_margin_top = 36.0
+content_margin_right = 48.0
+content_margin_bottom = 40.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_button"]
+bg_color = Color(1, 0.824, 0.478, 1)
+corner_radius_top_left = 40
+corner_radius_top_right = 40
+corner_radius_bottom_right = 40
+corner_radius_bottom_left = 40
+shadow_color = Color(0.788, 0.604, 0.235, 1)
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_button_hover"]
+bg_color = Color(1, 0.9, 0.66, 1)
+corner_radius_top_left = 40
+corner_radius_top_right = 40
+corner_radius_bottom_right = 40
+corner_radius_bottom_left = 40
+shadow_color = Color(0.788, 0.604, 0.235, 1)
+shadow_offset = Vector2(0, 6)
+
+[node name="LevelComplete" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_complete")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.016, 0.055, 0.102, 0.55)
+
+[node name="Card" type="PanelContainer" parent="."]
+layout_mode = 3
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 40.0
+offset_right = 300.0
+offset_bottom = 540.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBox_card")
+
+[node name="Column" type="VBoxContainer" parent="Card"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="LevelLabel" type="Label" parent="Card/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.608, 0.906, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "LEVEL 1"
+horizontal_alignment = 1
+
+[node name="Title" type="Label" parent="Card/Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 60
+text = "Cave reached!"
+horizontal_alignment = 1
+
+[node name="RatingSlots" type="Control" parent="Card/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+script = ExtResource("2_slots")
+
+[node name="CountLabel" type="Label" parent="Card/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "0 / 0 pearls"
+horizontal_alignment = 1
+
+[node name="NextLevel" type="Button" parent="Card/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 80)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.078, 0.129, 0.239, 1)
+theme_override_colors/font_hover_color = Color(0.078, 0.129, 0.239, 1)
+theme_override_colors/font_pressed_color = Color(0.078, 0.129, 0.239, 1)
+theme_override_colors/font_focus_color = Color(0.078, 0.129, 0.239, 1)
+theme_override_font_sizes/font_size = 36
+theme_override_styles/normal = SubResource("StyleBox_button")
+theme_override_styles/hover = SubResource("StyleBox_button_hover")
+theme_override_styles/pressed = SubResource("StyleBox_button_hover")
+theme_override_styles/focus = SubResource("StyleBox_button_hover")
+text = "Next Level"
