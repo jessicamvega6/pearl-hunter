@@ -1,9 +1,17 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scenes/level/level.gd" id="1_level"]
 [ext_resource type="Script" path="res://scenes/level/scenery.gd" id="2_scenery"]
 [ext_resource type="PackedScene" path="res://scenes/squid/squid.tscn" id="3_squid"]
 [ext_resource type="Script" path="res://scenes/hud/energy_meter.gd" id="4_meter"]
+[ext_resource type="Script" path="res://scenes/hud/ink_meter.gd" id="5_ink"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_hud"]
+bg_color = Color(0.031, 0.094, 0.157, 0.72)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
 
 [node name="Level" type="Node2D"]
 script = ExtResource("1_level")
@@ -13,19 +21,46 @@ script = ExtResource("1_level")
 [node name="Scenery" type="Node2D" parent="World"]
 script = ExtResource("2_scenery")
 
+[node name="Pickups" type="Node2D" parent="World"]
+
 [node name="Squid" parent="World" instance=ExtResource("3_squid")]
 
 [node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="MeterPanel" type="Panel" parent="HUD"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -112.0
+offset_right = 324.0
+offset_bottom = -20.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_hud")
 
 [node name="EnergyMeter" type="Control" parent="HUD"]
 layout_mode = 3
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 40.0
-offset_top = -52.0
-offset_right = 280.0
-offset_bottom = -34.0
+offset_left = 44.0
+offset_top = -94.0
+offset_right = 304.0
+offset_bottom = -76.0
 grow_vertical = 0
 mouse_filter = 2
 script = ExtResource("4_meter")
+
+[node name="InkMeter" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 44.0
+offset_top = -66.0
+offset_right = 304.0
+offset_bottom = -36.0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("5_ink")
