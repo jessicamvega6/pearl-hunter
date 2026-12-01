@@ -13,12 +13,16 @@ var now := 0.0
 
 
 ## Adds a level under `parent` (the test suite). Physics is off; call `wait`.
-func _init(parent: Node, sky_share: float = 0.0) -> void:
+## `configure` can set level options before it starts, like `touch_screen`.
+func _init(parent: Node, sky_share: float = 0.0, configure: Callable = Callable()) -> void:
 	router = InputRouterScript.new()
 	router.clock = func() -> float: return now
 	level = LevelScene.instantiate()
 	level.sky_share = sky_share
 	level.demo_layout = false
+	level.touch_screen = true
+	if configure.is_valid():
+		configure.call(level)
 	level.router = router
 	parent.add_child(level)
 	level.set_physics_process(false)
@@ -121,4 +125,19 @@ func add_far_pearls(count: int) -> void:
 ## Puts a shark `ahead` pixels in front of the squid, at the squid's height.
 func put_shark_ahead(ahead: float = 300.0) -> Node2D:
 	return level.spawn_shark(Vector2(level.distance + ahead, level.motion.y))
+
+
+## The centre of the defense button, where a finger taps it.
+func defense_button_center() -> Vector2:
+	return level.defense_button.get_global_rect().get_center()
+
+
+## Taps the defense button with finger `index`.
+func tap_defense_button(index: int = 1) -> void:
+	touch(index, defense_button_center(), true)
+	touch(index, defense_button_center(), false)
+
+
+func last_defense() -> DefenseSystem.Defense:
+	return level.defenses.last_used
 
