@@ -13,13 +13,21 @@ Feature: Pearls, the cave, and level progression
       And the pearl counter shows "3 / 9"
 
   Rule: Reaching the cave completes the level
-    # The cave mouth is as tall as the sea, so the squid enters it at any height.
+    # The cave is a rock face as tall as the sea with a small mouth. Touching the
+    # rock anywhere ends the level; the squid then loops and swims into the mouth.
 
     Scenario: Entering the cave
       Given a level is in progress
       When the squid enters the underwater cave
       Then the level is complete
       And the Level Complete screen shows the pearl rating
+
+    Scenario: The squid loops into the cave before Level Complete appears
+      Given a level is in progress
+      When the squid touches the cave rock
+      Then the player can no longer control the squid
+      And the squid does a loop and swims into the cave mouth
+      And the Level Complete screen appears after the squid has disappeared into the cave
 
   Rule: The pearl rating is the number of full thirds of the level's pearls collected (0 to 3)
 
