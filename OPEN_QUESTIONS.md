@@ -20,6 +20,7 @@ When a question is settled, update the scenario, remove its tag, and move the qu
 | Maximum ink charges | 3 |
 | Ink from eating one fish | +1 charge |
 | Ink stun duration | 3 s |
+| Ink range (how far from the squid ink stuns predators) | 220 game px |
 | Camouflage duration | 3 s |
 | Camouflage opacity | 10% (from "90% invisible") |
 | Base defense cooldown | 3 s |

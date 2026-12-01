@@ -46,6 +46,7 @@ const HOLD_SLOP_PIXELS := 20.0  # how far a finger can drift and still count as 
 # Defenses
 const MAX_INK_CHARGES := 3
 const INK_STUN_SECONDS := 3.0
+const INK_RANGE := 220.0  # game px from the squid; predators inside are stunned
 const CAMOUFLAGE_SECONDS := 3.0
 const CAMOUFLAGE_OPACITY := 0.1
 
