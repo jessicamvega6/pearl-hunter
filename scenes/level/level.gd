@@ -2,10 +2,18 @@ extends Node2D
 ## A level in progress. The squid swims forward on its own; the World node
 ## scrolls left so the squid stays SQUID_SCREEN_X from the left edge.
 ## Input arrives as InputRouter signals.
-## Spec: features/movement.feature, features/energy_and_feeding.feature
+## Spec: features/movement.feature, features/energy_and_feeding.feature,
+## features/pearls_and_levels.feature
+
+## The squid entered the cave. `rating` is 0 to 3.
+signal completed(collected: int, total: int, rating: int)
+## The player tapped "Next Level" on the Level Complete screen.
+signal next_level_requested
 
 const FishScene := preload("res://scenes/fish/fish.tscn")
+const PearlScene := preload("res://scenes/pearl/pearl.tscn")
 const DEMO_FISH_SPACING := 700.0
+const DEMO_PEARL_GROUPS := [2000.0, 4500.0, 7000.0]
 
 const SKY_TOP := Color("#FFE3BE")
 const SKY_BOTTOM := Color("#A8DCEF")
@@ -19,6 +27,9 @@ const WIDE := 6000.0  # wider than any screen, so wide phones never see an edge
 ## Scatters fish along the way so the level can be played before level data
 ## exists (Phase 2). Tests turn it off and place their own.
 @export var demo_layout := true
+@export var level_number := 1
+## Where the cave mouth is, in game pixels from the start.
+@export var level_length := 9000.0
 
 ## The input router to listen to. Defaults to the InputRouter autoload; tests
 ## pass their own.
@@ -29,6 +40,10 @@ var motion := SquidMotion.new()
 var defenses := DefenseSystem.new()
 ## How far the squid has swum, in game pixels.
 var distance := 0.0
+var pearls_collected := 0
+var pearls_total := 0
+## True once the squid has entered the cave.
+var finished := false
 
 @onready var world: Node2D = $World
 @onready var scenery: Node2D = $World/Scenery
@@ -36,6 +51,9 @@ var distance := 0.0
 @onready var squid: Node2D = $World/Squid
 @onready var energy_meter: Control = $HUD/EnergyMeter
 @onready var ink_meter: Control = $HUD/InkMeter
+@onready var pearl_counter: Control = $HUD/PearlCounter
+@onready var cave: Node2D = $World/Cave
+@onready var level_complete: CanvasLayer = $LevelComplete
 
 
 func _ready() -> void:
@@ -44,6 +62,9 @@ func _ready() -> void:
 	motion.set_play_area(waterline_y())
 	motion.y = maxf(motion.top, 360.0)
 	scenery.waterline_y = waterline_y()
+	cave.waterline_y = waterline_y()
+	place_cave(level_length)
+	level_complete.next_level_pressed.connect(_on_next_level_pressed)
 
 	motion.boost_changed.connect(func(on: bool) -> void: squid.boosting = on)
 	motion.energy_flash_requested.connect(energy_meter.flash)
@@ -54,6 +75,7 @@ func _ready() -> void:
 	router.enabled = true
 	if demo_layout:
 		_spawn_demo_fish()
+		_spawn_demo_pearls()
 	_sync()
 
 
@@ -68,10 +90,15 @@ func _physics_process(delta: float) -> void:
 
 ## Advances the level by `delta` seconds. Tests call this directly.
 func tick(delta: float) -> void:
+	if finished:
+		return
 	motion.step(delta)
 	distance += motion.forward_speed() * delta
 	_sync()
 	_eat_touching_fish()
+	_collect_touching_pearls()
+	if cave.is_entered_by(Feeding.squid_hitbox(squid.position)):
+		_complete()
 
 
 func waterline_y() -> float:
@@ -86,6 +113,26 @@ func spawn_fish(world_position: Vector2) -> Node2D:
 	return fish
 
 
+## Puts a pearl in the world. Every pearl placed counts toward the level's total.
+func spawn_pearl(world_position: Vector2) -> Node2D:
+	var pearl: Node2D = PearlScene.instantiate()
+	pearl.position = world_position
+	pickups.add_child(pearl)
+	pearls_total += 1
+	_sync()
+	return pearl
+
+
+## Moves the cave mouth to `x` game pixels from the start.
+func place_cave(x: float) -> void:
+	level_length = x
+	cave.position = Vector2(x, 0)
+
+
+func pearls_left() -> int:
+	return pickups.get_children().filter(func(n: Node) -> bool: return n.is_in_group("pearls")).size()
+
+
 func fish_left() -> int:
 	return pickups.get_children().filter(func(n: Node) -> bool: return n.is_in_group("fish")).size()
 
@@ -98,6 +145,41 @@ func _eat_touching_fish() -> void:
 			pickups.remove_child(fish)
 			fish.queue_free()
 	_sync()
+
+
+func _collect_touching_pearls() -> void:
+	var hitbox := Feeding.squid_hitbox(squid.position)
+	for pearl in pickups.get_children():
+		if pearl.is_in_group("pearls") and hitbox.intersects(pearl.hitbox()):
+			pearls_collected += 1
+			pickups.remove_child(pearl)
+			pearl.queue_free()
+	_sync()
+
+
+func _complete() -> void:
+	finished = true
+	router.enabled = false
+	motion.end_boost()
+	_sync()
+	var rating := PearlRating.for_level(pearls_collected, pearls_total)
+	level_complete.show_result(level_number, pearls_collected, pearls_total)
+	completed.emit(pearls_collected, pearls_total, rating)
+
+
+func _on_next_level_pressed() -> void:
+	# Until the screen flow exists (Phase 3), replay the level when it runs on its own.
+	if next_level_requested.get_connections().is_empty():
+		get_tree().reload_current_scene()
+	else:
+		next_level_requested.emit()
+
+
+func _spawn_demo_pearls() -> void:
+	for x in DEMO_PEARL_GROUPS:
+		var y := clampf(360.0 + 80.0 * sin(x), motion.top + 20.0, motion.bottom - 20.0)
+		for i in 3:
+			spawn_pearl(Vector2(x + i * 70.0, y + (i - 1) * 30.0))
 
 
 func _spawn_demo_fish() -> void:
@@ -117,6 +199,8 @@ func _sync() -> void:
 	world.position.x = Tuning.SQUID_SCREEN_X - distance
 	energy_meter.value = motion.energy
 	ink_meter.charges = defenses.ink_charges
+	pearl_counter.collected = pearls_collected
+	pearl_counter.total = pearls_total
 
 
 func _draw() -> void:
