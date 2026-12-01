@@ -13,6 +13,7 @@ Feature: Pearls, the cave, and level progression
       And the pearl counter shows "3 / 9"
 
   Rule: Reaching the cave completes the level
+    # The cave mouth is as tall as the sea, so the squid enters it at any height.
 
     Scenario: Entering the cave
       Given a level is in progress
