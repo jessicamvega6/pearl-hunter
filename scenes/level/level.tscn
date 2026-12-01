@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scenes/level/level.gd" id="1_level"]
 [ext_resource type="Script" path="res://scenes/level/scenery.gd" id="2_scenery"]
@@ -9,6 +9,8 @@
 [ext_resource type="Script" path="res://scenes/hud/pearl_counter.gd" id="7_counter"]
 [ext_resource type="PackedScene" path="res://scenes/screens/level_complete.tscn" id="8_complete"]
 [ext_resource type="PackedScene" path="res://scenes/effects/celebration.tscn" id="9_celebration"]
+[ext_resource type="PackedScene" path="res://scenes/effects/splash.tscn" id="10_splash"]
+[ext_resource type="PackedScene" path="res://scenes/screens/game_over.tscn" id="11_over"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_hud"]
 bg_color = Color(0.031, 0.094, 0.157, 0.72)
@@ -27,12 +29,16 @@ script = ExtResource("2_scenery")
 
 [node name="Pickups" type="Node2D" parent="World"]
 
+[node name="Predators" type="Node2D" parent="World"]
+
 [node name="Cave" parent="World" instance=ExtResource("6_cave")]
 position = Vector2(9000, 0)
 
 [node name="Celebration" parent="World" instance=ExtResource("9_celebration")]
 
 [node name="Squid" parent="World" instance=ExtResource("3_squid")]
+
+[node name="Splash" parent="World" instance=ExtResource("10_splash")]
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
@@ -84,3 +90,5 @@ mouse_filter = 2
 script = ExtResource("7_counter")
 
 [node name="LevelComplete" parent="." instance=ExtResource("8_complete")]
+
+[node name="GameOver" parent="." instance=ExtResource("11_over")]

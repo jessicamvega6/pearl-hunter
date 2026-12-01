@@ -3,15 +3,23 @@ extends Node2D
 ## scrolls left so the squid stays SQUID_SCREEN_X from the left edge.
 ## Input arrives as InputRouter signals.
 ## Spec: features/movement.feature, features/energy_and_feeding.feature,
-## features/pearls_and_levels.feature
+## features/pearls_and_levels.feature, features/predators.feature
 
 ## The squid entered the cave. `rating` is 0 to 3.
 signal completed(collected: int, total: int, rating: int)
 ## The player tapped "Next Level" on the Level Complete screen.
 signal next_level_requested
+## The squid was eaten. `cause` is who ate it, like "a shark".
+signal died(cause: String)
+## The player tapped "Try Again" or "Title" on the Game Over screen.
+signal try_again_requested
+signal title_requested
 
 const FishScene := preload("res://scenes/fish/fish.tscn")
 const PearlScene := preload("res://scenes/pearl/pearl.tscn")
+const SharkScene := preload("res://scenes/predators/shark.tscn")
+const TITLE_SCENE := "res://scenes/title/title_screen.tscn"
+const DEMO_SHARKS := [3000.0, 5200.0, 7400.0]
 const DEMO_FISH_SPACING := 700.0
 const DEMO_PEARL_GROUPS := [2000.0, 4500.0, 7000.0]
 
@@ -44,9 +52,15 @@ var pearls_collected := 0
 var pearls_total := 0
 ## True once the squid has disappeared into the cave and Level Complete shows.
 var finished := false
+## True once the squid has been eaten.
+var dead := false
+## Seconds of play so far; the defenses use it as their clock.
+var elapsed := 0.0
 ## Set while the squid loops into the cave (see CaveEntry).
 var cave_entry: CaveEntry
 var _cave_time := 0.0
+var _death_time := 0.0
+var _cause := ""
 
 @onready var world: Node2D = $World
 @onready var scenery: Node2D = $World/Scenery
@@ -58,6 +72,9 @@ var _cave_time := 0.0
 @onready var cave: Node2D = $World/Cave
 @onready var level_complete: CanvasLayer = $LevelComplete
 @onready var celebration: Node2D = $World/Celebration
+@onready var predators: Node2D = $World/Predators
+@onready var splash: CPUParticles2D = $World/Splash
+@onready var game_over: CanvasLayer = $GameOver
 
 
 func _ready() -> void:
@@ -69,6 +86,8 @@ func _ready() -> void:
 	cave.waterline_y = waterline_y()
 	place_cave(level_length)
 	level_complete.next_level_pressed.connect(_on_next_level_pressed)
+	game_over.try_again_pressed.connect(_on_try_again_pressed)
+	game_over.title_pressed.connect(_on_title_pressed)
 
 	motion.boost_changed.connect(func(on: bool) -> void: squid.boosting = on)
 	motion.energy_flash_requested.connect(energy_meter.flash)
@@ -80,6 +99,7 @@ func _ready() -> void:
 	if demo_layout:
 		_spawn_demo_fish()
 		_spawn_demo_pearls()
+		_spawn_demo_sharks()
 	_sync()
 
 
@@ -96,14 +116,22 @@ func _physics_process(delta: float) -> void:
 func tick(delta: float) -> void:
 	if finished:
 		return
+	if dead:
+		_animate_death(delta)
+		return
 	if cave_entry:
 		_animate_cave_entry(delta)
 		return
+	elapsed += delta
 	motion.step(delta)
 	distance += motion.forward_speed() * delta
 	_sync()
+	_move_predators(delta)
 	_eat_touching_fish()
 	_collect_touching_pearls()
+	_check_eaten()
+	if dead:
+		return
 	if cave.is_touched_by(Feeding.squid_hitbox(squid.position)):
 		_start_cave_entry()
 
@@ -133,6 +161,19 @@ func spawn_pearl(world_position: Vector2) -> Node2D:
 	pearls_total += 1
 	_sync()
 	return pearl
+
+
+## Puts a shark in the world at `world_position`.
+func spawn_shark(world_position: Vector2) -> Node2D:
+	var shark: Node2D = SharkScene.instantiate()
+	shark.position = world_position
+	predators.add_child(shark)
+	return shark
+
+
+## Predators can't see the squid while it's camouflaged.
+func is_squid_visible() -> bool:
+	return not defenses.is_camouflaged(elapsed)
 
 
 ## Moves the cave mouth to `x` game pixels from the start.
@@ -167,6 +208,63 @@ func _collect_touching_pearls() -> void:
 			pickups.remove_child(pearl)
 			pearl.queue_free()
 	_sync()
+
+
+func _move_predators(delta: float) -> void:
+	var squid_visible := is_squid_visible()
+	for predator in predators.get_children():
+		predator.step(delta, squid.position, squid_visible)
+
+
+## A predator touching a visible squid eats it.
+func _check_eaten() -> void:
+	if not is_squid_visible():
+		return
+	var hitbox := Feeding.squid_hitbox(squid.position)
+	for predator in predators.get_children():
+		if hitbox.intersects(predator.hitbox()):
+			_die(predator.display_name)
+			return
+
+
+func _die(cause: String) -> void:
+	dead = true
+	_cause = cause
+	_death_time = 0.0
+	router.enabled = false
+	motion.end_boost()
+	squid.visible = false
+	splash.play_at(squid.position)
+	died.emit(cause)
+
+
+## The splash plays, then Game Over appears.
+func _animate_death(delta: float) -> void:
+	_death_time += delta
+	if _death_time >= Tuning.DEATH_ANIMATION_SECONDS and not game_over.visible:
+		game_over.show_result(_cause, level_number, pearls_collected)
+
+
+func _on_try_again_pressed() -> void:
+	# Until the screen flow exists (Phase 3), replay this level when it runs on its own.
+	if try_again_requested.get_connections().is_empty():
+		get_tree().reload_current_scene()
+	else:
+		try_again_requested.emit()
+
+
+func _on_title_pressed() -> void:
+	if title_requested.get_connections().is_empty():
+		get_tree().change_scene_to_file(TITLE_SCENE)
+	else:
+		title_requested.emit()
+
+
+func _spawn_demo_sharks() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for x in DEMO_SHARKS:
+		spawn_shark(Vector2(x, rng.randf_range(motion.top + 40.0, motion.bottom - 40.0)))
 
 
 ## The squid touched the rock: take control away and play the loop.
