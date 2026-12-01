@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/level/level.gd" id="1_level"]
+[ext_resource type="Script" path="res://scenes/level/scenery.gd" id="2_scenery"]
+[ext_resource type="PackedScene" path="res://scenes/squid/squid.tscn" id="3_squid"]
+[ext_resource type="Script" path="res://scenes/hud/energy_meter.gd" id="4_meter"]
+
+[node name="Level" type="Node2D"]
+script = ExtResource("1_level")
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="Scenery" type="Node2D" parent="World"]
+script = ExtResource("2_scenery")
+
+[node name="Squid" parent="World" instance=ExtResource("3_squid")]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="EnergyMeter" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = -52.0
+offset_right = 280.0
+offset_bottom = -34.0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("4_meter")

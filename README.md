@@ -18,6 +18,7 @@ A squid escapes a fishing net and dives through 10 levels of ocean, collecting p
 | `assets/` | Art and audio |
 | `tests/features/` | GdUnit4 tests, one file per feature file |
 | `tests/rules/`, `tests/services/` | Unit tests for building blocks that don't map to a single scenario |
+| `tests/support/` | Test helpers, such as `LevelHarness` for driving a real level with fake input and time |
 | `tools/` | Test runner and the spec coverage check |
 | `addons/gdUnit4/` | The GdUnit4 testing tool (v6.2.3) |
 
