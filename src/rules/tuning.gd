@@ -3,6 +3,14 @@ extends RefCounted
 ## Gameplay numbers in one place. These are placeholders from
 ## OPEN_QUESTIONS.md and are expected to change during playtesting.
 
+# Squid movement
+const NORMAL_SWIM_SPEED := 240.0      # game px per second
+const BOOST_SPEED_MULTIPLIER := 1.6
+const ENERGY_DRAIN_PER_SECOND := 0.2  # 20% per second: 5 s of boost from full
+const KEY_MOVE_SPEED := 420.0         # game px per second while Up or Down is held
+const SQUID_SCREEN_X := 320.0         # how far from the left edge the squid stays
+const SQUID_HALF_HEIGHT := 30.0       # keeps the whole squid inside the play area
+
 # Touch input
 const HOLD_TO_BOOST_SECONDS := 0.3
 const HOLD_SLOP_PIXELS := 20.0  # how far a finger can drift and still count as a hold

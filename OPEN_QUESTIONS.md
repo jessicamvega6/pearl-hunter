@@ -25,7 +25,10 @@ When a question is settled, update the scenario, remove its tag, and move the qu
 | Base defense cooldown | 3 s |
 | Rapid-use window | 10 s from the previous deployment |
 | Cooldown growth | doubles each rapid use (3, 6, 12, then resets) |
+| Squid normal speed | 240 game px per second |
 | Squid boost speed | 1.6 × normal speed |
+| Squid up/down speed with the arrow keys | 420 game px per second |
+| Squid's distance from the left edge of the screen | 320 game px |
 | Killer whale speed | 0.8 × squid normal speed |
 | Shark speed | 1.1 × squid normal speed |
 | Dolphin and seal speed | 1.5 × squid normal speed |
