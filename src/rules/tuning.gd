@@ -16,6 +16,21 @@ const SQUID_HIT_SIZE := Vector2(78, 40)  # the box that touches fish, pearls and
 const FISH_ENERGY := 0.25  # +25% energy per fish
 const FISH_INK := 1        # +1 ink charge per fish
 
+# Predators. Speeds are multiples of the squid's normal speed.
+const KILLER_WHALE_SPEED := 0.8
+const SHARK_SPEED := 1.1
+const DOLPHIN_SPEED := 1.5
+const SEAL_SPEED := 1.5
+const SEA_BIRD_DIVE_SPEED := 2.0
+const FISHING_NET_FALL_SPEED := 2.0
+const PREDATOR_DRIFT_SPEED := 0.3   # swimming toward the squid's side before it sees the squid
+const SHARK_SIGHT_RANGE := 450.0    # game px
+const SHARK_HIT_SIZE := Vector2(140, 36)
+
+# Being eaten
+const SPLASH_SECONDS := 0.8          # the blue cartoon splash is gone by then
+const DEATH_ANIMATION_SECONDS := 1.2 # then Game Over appears
+
 # Entering the cave
 const CAVE_LOOP_RADIUS := 90.0
 const CAVE_LOOP_SECONDS := 1.1
