@@ -20,7 +20,7 @@ Pure rules hold the logic. Scenes only draw it and pass input in.
 | Services (autoloads) | `src/services/` | `GameState` (level, pearl total), `Settings` (saved to a ConfigFile), `Audio`, `Haptics`, `Ads`, `PlatformInfo` | Unit tests that use stand-in versions |
 | Scenes | `scenes/` | Squid, predators, pickups, level, HUD, screens, intro | GdUnit `SceneRunner` tests for UI and flow scenarios |
 
-**One input layer.** An `InputRouter` turns touch, mouse and keyboard input into the same five actions: move up, move down, boost start, boost end and defend. The rule that recognizes gestures is pure (hold for 0.3 s means boost, double tap means defend), so it can be tested without a device. The intro and the levels both read from the router.
+**One input layer.** An `InputRouter` turns touch and keyboard input into the same five actions: move up, move down, boost start, boost end and defend. The rule that recognizes gestures is pure (hold for 0.3 s means boost, double tap means defend), so it can be tested without a device. The intro and the levels both read from the router.
 
 **Levels are data, not hand-built scenes.** Each level is a `LevelDefinition` resource with hand-tuned spawn lists. The values come from the spec and the mockups' level data frame:
 
@@ -49,7 +49,7 @@ Each bullet is one branch. Its scenario tests land with its code.
 
 ### Phase 1: a playable vertical slice (one level, desktop)
 The goal is to prove the game feels right before building it wide.
-1. `feature/input-router`: the gesture rules plus touch, mouse and keyboard mapping (`movement`, `platform`)
+1. `feature/input-router`: the gesture rules plus touch and arrow key mapping (the mouse only clicks menu buttons) (`movement`, `platform`)
 2. `feature/squid-movement`: automatic scrolling, up and down limits, boost and its trail, energy drain (`movement`)
 3. `feature/energy-and-fish`: fish restore energy and ink, plus the HUD meters (`energy_and_feeding`)
 4. `feature/pearls-and-cave`: pearl pickup, the counter, the cave triggering Level Complete (`pearls_and_levels`)

@@ -47,7 +47,7 @@ When a question is settled, update the scenario, remove its tag, and move the qu
 | 9 | What happens when the player leaves the app? | The game freezes, then "Tap to continue" and a 3-2-1 countdown. |
 | 10 | Are settings saved between sessions? | Yes. |
 | 11 | Can players turn sound effects off? | Yes. Music and sound effects have separate toggles. |
-| 12 | Desktop web controls? | Mouse **and** keyboard. |
+| 12 | Desktop web controls? | ~~Mouse **and** keyboard.~~ Replaced by #34: arrow keys only. |
 | 12a | Which keyboard keys? | Arrow keys only: Up/Down move, hold Right to boost, press Left to deploy a defense. |
 | 13 | What does the "You Win" screen show? | The total number of pearls collected across all 10 levels. |
 | 14 | Monetization model | Follow Flappy Bird: free, banner ads only, no in-app purchases. |
@@ -70,3 +70,4 @@ When a question is settled, update the scenario, remove its tag, and move the qu
 | 31 | How much sky does each level show? | Level 1 is half sky and half sea. Levels 2–4 each show 90% of the previous level's sky (45%, 40.5%, 36.45%). Level 5 shows a thin strip (5%). Levels 6–10 show none. |
 | 32 | Where do sea birds' dives stop? | At the top third of the **sea**, measured from the waterline down to the bottom of the screen. With half the screen as sky, a limit of the top third of the screen would never reach the water. |
 | 33 | Which levels have sea birds? | Every level that shows sky: levels 1–5. They're added to levels 3, 4 and 5 alongside the predators already there. |
+| 34 | Does the mouse control the squid in a desktop browser? | **No.** Desktop uses the arrow keys only, and the mouse just clicks menu buttons. Mouse controls added too much complexity: moving and boosting both started with press-and-hold, and boosting and defending at the same time needed two buttons. The keyboard does all of it, including defending while boosting. |

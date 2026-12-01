@@ -28,10 +28,16 @@ Feature: Story intro and ocean depth
         | Hold to push forward                | holds the screen         | pushes against the net and it tears | the prompt "Double tap to squirt ink"      |
         | Double tap to squirt ink            | double taps              | squirts ink and breaks free         | level 1                                    |
 
-    Scenario: The intro shows mouse and keyboard prompts on desktop
+    Scenario Outline: The intro shows arrow key prompts on desktop
       Given the game is running in a desktop web browser
-      When the intro shows the prompt for boosting
-      Then the prompt says "Hold the mouse button or the Right arrow to push forward"
+      When the intro reaches the <step> step
+      Then the prompt says "<prompt>"
+
+      Examples:
+        | step         | prompt                               |
+        | wriggle      | Press Up and Down to wriggle         |
+        | push forward | Hold the Right arrow to push forward |
+        | squirt ink   | Press the Left arrow to squirt ink   |
 
     Scenario: The player can skip the intro
       Given the intro is playing
