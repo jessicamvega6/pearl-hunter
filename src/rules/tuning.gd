@@ -10,6 +10,11 @@ const ENERGY_DRAIN_PER_SECOND := 0.2  # 20% per second: 5 s of boost from full
 const KEY_MOVE_SPEED := 420.0         # game px per second while Up or Down is held
 const SQUID_SCREEN_X := 320.0         # how far from the left edge the squid stays
 const SQUID_HALF_HEIGHT := 30.0       # keeps the whole squid inside the play area
+const SQUID_HIT_SIZE := Vector2(78, 40)  # the box that touches fish, pearls and predators
+
+# Eating fish
+const FISH_ENERGY := 0.25  # +25% energy per fish
+const FISH_INK := 1        # +1 ink charge per fish
 
 # Touch input
 const HOLD_TO_BOOST_SECONDS := 0.3
