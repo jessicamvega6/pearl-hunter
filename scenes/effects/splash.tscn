@@ -1,0 +1,39 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/effects/splash.gd" id="1_splash"]
+
+[sub_resource type="Gradient" id="Gradient_dot"]
+offsets = PackedFloat32Array(0, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_dot"]
+gradient = SubResource("Gradient_dot")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="Gradient_blue"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.31, 0.659, 1, 1, 0.31, 0.659, 1, 0.8, 0.31, 0.659, 1, 0)
+
+[node name="Splash" type="CPUParticles2D"]
+emitting = false
+amount = 28
+lifetime = 0.8
+one_shot = true
+explosiveness = 0.9
+local_coords = false
+texture = SubResource("Texture_dot")
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, 160)
+initial_velocity_min = 90.0
+initial_velocity_max = 220.0
+damping_min = 60.0
+damping_max = 100.0
+scale_amount_min = 0.35
+scale_amount_max = 0.8
+color_ramp = SubResource("Gradient_blue")
+script = ExtResource("1_splash")
