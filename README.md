@@ -5,6 +5,7 @@ A squid escapes a fishing net and dives through 10 levels of ocean, collecting p
 - **Engine:** Godot 4.7 (GDScript), GL Compatibility renderer
 - **Platforms:** iOS and Android (landscape), plus a web demo
 - **Built with spec-driven development:** the Gherkin files in `features/` are the source of truth
+- **Build plan:** [PLAN.md](PLAN.md) has the phases, branch order and code layout
 
 ## Project layout
 
