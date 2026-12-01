@@ -15,6 +15,7 @@ Feature: Squid movement
       And the level scrolls to keep the squid on screen
 
   Rule: Swiping moves the squid up or down
+    # The squid follows the finger's vertical drag, so a longer swipe moves it further.
 
     Scenario: Swipe up moves the squid upward
       Given the squid is in the middle of the play area
@@ -37,6 +38,15 @@ Feature: Squid movement
       Then the squid stays at the bottom edge of the play area
 
   Rule: A long hold boosts the squid's speed while it has energy
+    # A hold only counts if the finger stays within 20 px for the hold time.
+    # Otherwise the touch is a swipe, and it stays a swipe until the finger lifts.
+
+    Scenario: A slow swipe does not start a boost
+      Given the squid has energy remaining
+      When the player touches the screen and drags more than 20 px within 0.3 seconds
+      And keeps the finger down for 1 second
+      Then the squid moves with the finger
+      And the squid does not boost
 
     Scenario: Holding the screen starts a boost
       Given the squid has energy remaining
