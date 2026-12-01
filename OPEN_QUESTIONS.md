@@ -42,7 +42,7 @@ When a question is settled, update the scenario, remove its tag, and move the qu
 | 4 | Which defense comes first in a level? | Ink. |
 | 5 | Ink is next but the squid has no ink? | Camouflage is used instead. |
 | 6 | Can a stunned predator eat the squid? | No. |
-| 7 | Which predators are there, and how do they differ? | Sea birds (levels 1–2, fastest, in groups, dive into the top third of the sea, see #32), dolphins (2–3, fast), seals (3–4, fast like dolphins), sharks (4–10, between whales and dolphins), killer whales (6–10, big and slow), and a fishing net (level 10, as fast as the birds, no defense works). All but the birds and the net chase a visible squid. |
+| 7 | Which predators are there, and how do they differ? | Sea birds (levels 1–5, every level with sky, see #33; fastest, in groups, dive into the top third of the sea, see #32), dolphins (2–3, fast), seals (3–4, fast like dolphins), sharks (4–10, between whales and dolphins), killer whales (6–10, big and slow), and a fishing net (level 10, as fast as the birds, no defense works). All but the birds and the net chase a visible squid. |
 | 8 | What does "Try Again" do? | It goes back to **level 1**, and the pearl total resets. |
 | 9 | What happens when the player leaves the app? | The game freezes, then "Tap to continue" and a 3-2-1 countdown. |
 | 10 | Are settings saved between sessions? | Yes. |
@@ -69,3 +69,4 @@ When a question is settled, update the scenario, remove its tag, and move the qu
 | 29 | Is there CI? | Yes. A GitHub Action runs the GdUnit4 tests and the coverage check on every pull request. |
 | 31 | How much sky does each level show? | Level 1 is half sky and half sea. Levels 2–4 each show 90% of the previous level's sky (45%, 40.5%, 36.45%). Level 5 shows a thin strip (5%). Levels 6–10 show none. |
 | 32 | Where do sea birds' dives stop? | At the top third of the **sea**, measured from the waterline down to the bottom of the screen. With half the screen as sky, a limit of the top third of the screen would never reach the water. |
+| 33 | Which levels have sea birds? | Every level that shows sky: levels 1–5. They're added to levels 3, 4 and 5 alongside the predators already there. |
