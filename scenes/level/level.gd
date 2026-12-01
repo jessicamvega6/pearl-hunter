@@ -3,7 +3,8 @@ extends Node2D
 ## scrolls left so the squid stays SQUID_SCREEN_X from the left edge.
 ## Input arrives as InputRouter signals.
 ## Spec: features/movement.feature, features/energy_and_feeding.feature,
-## features/pearls_and_levels.feature, features/predators.feature
+## features/pearls_and_levels.feature, features/predators.feature,
+## features/defenses.feature
 
 ## The squid entered the cave. `rating` is 0 to 3.
 signal completed(collected: int, total: int, rating: int)
@@ -38,6 +39,12 @@ const WIDE := 6000.0  # wider than any screen, so wide phones never see an edge
 @export var level_number := 1
 ## Where the cave mouth is, in game pixels from the start.
 @export var level_length := 9000.0
+## Touch screens get a tappable defense button; desktop browsers get a
+## display-only one with a Left arrow hint.
+@export var touch_screen := DisplayServer.is_touchscreen_available()
+## Puts the defense button bottom-left and the meters bottom-right.
+## Set from the player's hand choice (Phase 3).
+@export var left_handed := false
 
 ## The input router to listen to. Defaults to the InputRouter autoload; tests
 ## pass their own.
@@ -66,8 +73,11 @@ var _cause := ""
 @onready var scenery: Node2D = $World/Scenery
 @onready var pickups: Node2D = $World/Pickups
 @onready var squid: Node2D = $World/Squid
-@onready var energy_meter: Control = $HUD/EnergyMeter
-@onready var ink_meter: Control = $HUD/InkMeter
+@onready var meters: Control = $HUD/Meters
+@onready var energy_meter: Control = $HUD/Meters/EnergyMeter
+@onready var ink_meter: Control = $HUD/Meters/InkMeter
+@onready var defense_button: Control = $HUD/DefenseButton
+@onready var ink_cloud: CPUParticles2D = $World/InkCloud
 @onready var pearl_counter: Control = $HUD/PearlCounter
 @onready var cave: Node2D = $World/Cave
 @onready var level_complete: CanvasLayer = $LevelComplete
@@ -95,6 +105,8 @@ func _ready() -> void:
 	router.move_axis_changed.connect(motion.set_axis)
 	router.boost_started.connect(motion.start_boost)
 	router.boost_ended.connect(motion.end_boost)
+	router.defend_pressed.connect(_on_defend_pressed)
+	_place_hud()
 	router.enabled = true
 	if demo_layout:
 		_spawn_demo_fish()
@@ -213,7 +225,7 @@ func _collect_touching_pearls() -> void:
 func _move_predators(delta: float) -> void:
 	var squid_visible := is_squid_visible()
 	for predator in predators.get_children():
-		predator.step(delta, squid.position, squid_visible)
+		predator.step(delta, squid.position, squid_visible, elapsed)
 
 
 ## A predator touching a visible squid eats it.
@@ -222,9 +234,53 @@ func _check_eaten() -> void:
 		return
 	var hitbox := Feeding.squid_hitbox(squid.position)
 	for predator in predators.get_children():
+		if predator.is_stunned(elapsed):
+			continue
 		if hitbox.intersects(predator.hitbox()):
 			_die(predator.display_name)
 			return
+
+
+## The defense button or the Left arrow: deploy the next defense, or shake
+## the button if the cooldown isn't over.
+func _on_defend_pressed() -> void:
+	match defenses.try_deploy(elapsed):
+		DefenseSystem.Defense.INK:
+			_deploy_ink()
+		DefenseSystem.Defense.CAMOUFLAGE:
+			pass  # the squid fades in _sync while camouflaged
+		_:
+			defense_button.shake()
+	_sync()
+
+
+## Ink billows around the squid and stuns every predator within range.
+func _deploy_ink() -> void:
+	ink_cloud.play_at(squid.position)
+	for predator in predators.get_children():
+		if predator.position.distance_to(squid.position) <= Tuning.INK_RANGE:
+			predator.stun(elapsed + Tuning.INK_STUN_SECONDS)
+
+
+## Right-handed: defense button bottom-right, meters bottom-left. Left-handed
+## swaps them. On desktop the button is display-only (the Left arrow defends).
+func _place_hud() -> void:
+	_dock(defense_button, not left_handed)
+	_dock(meters, left_handed)
+	defense_button.show_key_hint = not touch_screen
+	_update_defense_button_rect()
+
+
+func _dock(control: Control, right: bool) -> void:
+	var width := control.size.x
+	control.anchor_left = 1.0 if right else 0.0
+	control.anchor_right = control.anchor_left
+	control.offset_left = -24.0 - width if right else 24.0
+	control.offset_right = -24.0 if right else 24.0 + width
+
+
+func _update_defense_button_rect() -> void:
+	router.set_defense_button_rect(defense_button.get_global_rect() if touch_screen else Rect2())
 
 
 func _die(cause: String) -> void:
@@ -331,7 +387,15 @@ func _sync() -> void:
 	squid.position = Vector2(distance, motion.y)
 	world.position.x = Tuning.SQUID_SCREEN_X - distance
 	energy_meter.value = motion.energy
+	var camouflaged := defenses.is_camouflaged(elapsed)
+	if not cave_entry:
+		squid.modulate.a = Tuning.CAMOUFLAGE_OPACITY if camouflaged else 1.0
+	defense_button.next_defense = defenses.next_defense()
+	var cooldown := defenses.current_cooldown
+	defense_button.cooldown_progress = 1.0 if cooldown <= 0.0 \
+		else 1.0 - defenses.cooldown_remaining(elapsed) / cooldown
 	ink_meter.charges = defenses.ink_charges
+	_update_defense_button_rect()
 	pearl_counter.collected = pearls_collected
 	pearl_counter.total = pearls_total
 
