@@ -74,7 +74,9 @@ Feature: Predators
       Then the killer whale's body is larger than any other predator's
       And the squid is eaten if it touches any part of the killer whale's body
 
-  Rule: Sea birds swoop in groups from the sky and only reach the top third of the screen
+  Rule: Sea birds swoop in groups from the sky and only reach the top third of the sea
+    # Measured from the waterline down to the bottom of the screen, so it works
+    # whatever share of the screen the sky takes up on that level.
 
     Scenario: Sea birds arrive in a group
       When sea birds appear
@@ -82,14 +84,14 @@ Feature: Predators
 
     Scenario: A sea bird dives toward the squid
       Given a group of sea birds is in the sky
-      And the squid is in the top third of the screen
+      And the squid is in the top third of the sea
       When a sea bird starts its dive
       Then it dives toward where the squid was when the dive began
 
-    Scenario: Sea birds cannot reach below the top third of the screen
-      Given the squid is below the top third of the screen
+    Scenario: Sea birds cannot reach below the top third of the sea
+      Given the squid is below the top third of the sea
       When a group of sea birds dives
-      Then no sea bird goes deeper than one third of the way down the screen
+      Then no sea bird goes deeper than one third of the way from the waterline to the bottom of the screen
       And the squid is safe from the sea birds
 
     Scenario: Sea birds do not chase the squid
