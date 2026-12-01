@@ -42,8 +42,11 @@ var defenses := DefenseSystem.new()
 var distance := 0.0
 var pearls_collected := 0
 var pearls_total := 0
-## True once the squid has entered the cave.
+## True once the squid has disappeared into the cave and Level Complete shows.
 var finished := false
+## Set while the squid loops into the cave (see CaveEntry).
+var cave_entry: CaveEntry
+var _cave_time := 0.0
 
 @onready var world: Node2D = $World
 @onready var scenery: Node2D = $World/Scenery
@@ -92,13 +95,21 @@ func _physics_process(delta: float) -> void:
 func tick(delta: float) -> void:
 	if finished:
 		return
+	if cave_entry:
+		_animate_cave_entry(delta)
+		return
 	motion.step(delta)
 	distance += motion.forward_speed() * delta
 	_sync()
 	_eat_touching_fish()
 	_collect_touching_pearls()
-	if cave.is_entered_by(Feeding.squid_hitbox(squid.position)):
-		_complete()
+	if cave.is_touched_by(Feeding.squid_hitbox(squid.position)):
+		_start_cave_entry()
+
+
+## True while the squid loops into the cave, before Level Complete shows.
+func is_entering_cave() -> bool:
+	return cave_entry != null and not finished
 
 
 func waterline_y() -> float:
@@ -157,11 +168,29 @@ func _collect_touching_pearls() -> void:
 	_sync()
 
 
-func _complete() -> void:
-	finished = true
+## The squid touched the rock: take control away and play the loop.
+func _start_cave_entry() -> void:
 	router.enabled = false
 	motion.end_boost()
 	_sync()
+	cave_entry = CaveEntry.new(squid.position, cave.mouth_target(), motion.top, motion.bottom)
+	_cave_time = 0.0
+
+
+func _animate_cave_entry(delta: float) -> void:
+	_cave_time += delta
+	var pose := cave_entry.sample(_cave_time)
+	squid.position = pose.position
+	squid.rotation = pose.rotation
+	squid.scale = Vector2.ONE * pose.scale
+	squid.modulate.a = pose.alpha
+	if cave_entry.is_done(_cave_time):
+		_complete()
+
+
+func _complete() -> void:
+	finished = true
+	squid.visible = false
 	var rating := PearlRating.for_level(pearls_collected, pearls_total)
 	level_complete.show_result(level_number, pearls_collected, pearls_total)
 	completed.emit(pearls_collected, pearls_total, rating)

@@ -30,7 +30,7 @@ func test_entering_the_cave() -> void:
 		results.append([collected, total, rating]))
 	assert_bool(game.level.finished).is_false()
 
-	game.wait(1.5)
+	game.wait(1.0 + CaveEntry.duration())
 
 	assert_bool(game.level.finished).is_true()
 	assert_array(results).contains_exactly([[6, 9, 2]])
@@ -40,6 +40,40 @@ func test_entering_the_cave() -> void:
 	assert_int(screen.get_node("%RatingSlots").rating).is_equal(2)
 	assert_str(screen.get_node("%CountLabel").text).is_equal("6 / 9 pearls")
 	assert_bool(game.router.enabled).is_false()
+	game.dispose()
+
+
+# Scenario: The squid loops into the cave before Level Complete appears
+func test_the_squid_loops_into_the_cave_before_level_complete_appears() -> void:
+	var game := LevelHarness.new(self)
+	game.level.place_cave(game.level.distance + 200.0)
+	var screen: CanvasLayer = game.level.level_complete
+	var squid: Node2D = game.level.squid
+
+	# Swim until the squid touches the rock.
+	while not game.level.is_entering_cave():
+		game.wait(1.0 / 60.0)
+	var touch_point := squid.position
+	assert_bool(game.router.enabled).is_false()
+	assert_bool(screen.visible).is_false()
+
+	# A quarter of the way round, the squid is near the top of the loop,
+	# even with Down held: input no longer moves it.
+	game.key(KEY_DOWN, true)
+	game.wait(Tuning.CAVE_LOOP_SECONDS * 0.25)
+	assert_float(squid.position.y).is_less(touch_point.y)
+	assert_float(squid.position.x).is_less_equal(touch_point.x)
+	assert_bool(screen.visible).is_false()
+
+	# Back round the loop, then into the mouth and out of sight.
+	game.wait(Tuning.CAVE_LOOP_SECONDS * 0.75 + Tuning.CAVE_SWIM_IN_SECONDS)
+	assert_vector(squid.position).is_equal_approx(game.level.cave.mouth_target(), Vector2(0.5, 0.5))
+	assert_float(squid.modulate.a).is_equal(0.0)
+	assert_bool(screen.visible).is_false()
+
+	game.wait(Tuning.CAVE_PAUSE_SECONDS + 0.05)
+	assert_bool(screen.visible).is_true()
+	assert_bool(game.level.finished).is_true()
 	game.dispose()
 
 

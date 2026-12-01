@@ -26,10 +26,10 @@ script = ExtResource("2_scenery")
 
 [node name="Pickups" type="Node2D" parent="World"]
 
-[node name="Squid" parent="World" instance=ExtResource("3_squid")]
-
 [node name="Cave" parent="World" instance=ExtResource("6_cave")]
 position = Vector2(9000, 0)
+
+[node name="Squid" parent="World" instance=ExtResource("3_squid")]
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
