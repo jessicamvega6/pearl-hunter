@@ -1,24 +1,24 @@
 Feature: Defensive maneuvers
   As a player
-  I want to double tap to defend my squid
+  I want to tap a defense button to defend my squid
   So that I can escape predators
 
   Background:
     Given a level is in progress
     And the squid is alive
 
-  Rule: A double tap deploys the next defense, alternating between ink and camouflage
+  Rule: Tapping the defense button deploys the next defense, alternating between ink and camouflage
 
     Scenario: The first defense in a level is ink
       Given no defense has been used this level
       And the defense cooldown is ready
-      When the player double taps
+      When the player taps the defense button
       Then ink is deployed
 
     Scenario Outline: Defenses alternate
       Given the last defense used was <last>
       And the defense cooldown is ready
-      When the player double taps
+      When the player taps the defense button
       Then <next> is deployed
 
       Examples:
@@ -28,7 +28,42 @@ Feature: Defensive maneuvers
 
     Scenario: The HUD shows which defense is next
       Given the last defense used was ink
-      Then the defense indicator shows the camouflage icon
+      Then the defense button shows the camouflage icon
+
+  Rule: On touch screens the defense button sits on the side of the player's chosen hand
+    # The player picks left or right handed on first launch (see screens_and_settings.feature).
+
+    Scenario Outline: The defense button follows the player's hand
+      Given the game is running on a touch screen
+      And the player chose <hand> handed
+      When a level starts
+      Then the defense button is in the bottom <button side> corner
+      And the energy and ink meters are in the bottom <meter side> corner
+
+      Examples:
+        | hand  | button side | meter side |
+        | right | right       | left       |
+        | left  | left        | right      |
+
+    Scenario: Holding the defense button does not boost
+      Given the game is running on a touch screen
+      And the squid has energy remaining
+      When the player presses and holds the defense button
+      Then the squid keeps swimming at normal speed
+
+    Scenario: The squid can defend while boosting on a touch screen
+      Given the game is running on a touch screen
+      And the player is holding the screen to boost
+      And the defense cooldown is ready
+      When the player taps the defense button with another finger
+      Then the next defense is deployed
+      And the squid keeps boosting
+
+    Scenario: On desktop the defense button shows the Left arrow key
+      Given the game is running in a desktop web browser
+      When a level starts
+      Then the defense button shows a Left arrow key hint
+      And clicking it does not deploy a defense
 
   Rule: Ink stuns nearby predators
 
@@ -64,7 +99,7 @@ Feature: Defensive maneuvers
       Given the squid has 0 of 3 ink charges
       And the next defense is ink
       And the defense cooldown is ready
-      When the player double taps
+      When the player taps the defense button
       Then camouflage is deployed
 
   Rule: Camouflage makes the squid nearly invisible and safe from predators
@@ -115,12 +150,12 @@ Feature: Defensive maneuvers
         | 11  | 3        | 3   |
         | 12  | 12       | 3   |
 
-    Scenario: A double tap during the cooldown does nothing
+    Scenario: Tapping the defense button during the cooldown does nothing
       Given the defense cooldown has 2 seconds remaining
-      When the player double taps
+      When the player taps the defense button
       Then no defense is deployed
-      And the defense indicator shakes
+      And the defense button shakes
 
     Scenario: The HUD shows the remaining cooldown
       Given the defense cooldown has 2 seconds remaining
-      Then the defense indicator shows a timer that fills as the cooldown ends
+      Then the defense button shows a timer that fills as the cooldown ends

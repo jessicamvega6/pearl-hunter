@@ -17,6 +17,26 @@ Feature: Screens and settings
       Then the intro plays
       And level 1 starts after the intro
 
+  Rule: Touch screen players choose their hand on first launch
+
+    Scenario: The first launch asks which hand the player uses
+      Given the game is launched for the first time on a touch screen
+      When any ad consent prompt has been answered
+      Then a screen asks "Which hand do you tap with?"
+      And a "Left" button and a "Right" button are shown
+      And the title screen appears after the player picks one
+
+    Scenario: The hand choice is remembered
+      Given the player chose left handed
+      When the game is closed and reopened
+      Then the hand question is not shown
+      And the defense button is in the bottom left corner during levels
+
+    Scenario: Desktop browsers do not ask which hand
+      Given the game is launched for the first time in a desktop web browser
+      Then the hand question is not shown
+      And the title screen is shown
+
   Rule: There is no pause
 
     Scenario: No pause button during play
@@ -58,6 +78,7 @@ Feature: Screens and settings
       Then a "Music" on/off toggle is shown
       And a "Sound Effects" on/off toggle is shown
       And a "Haptics" on/off toggle is shown
+      And a "Defense button" Left/Right choice is shown on touch screens
 
     Scenario: All settings are on by default
       Given the player has never changed the settings
@@ -92,3 +113,9 @@ Feature: Screens and settings
         | Music         |
         | Sound Effects |
         | Haptics       |
+
+    Scenario: Changing hands in settings moves the defense button
+      Given the game is running on a touch screen
+      And the player chose right handed
+      When the player sets "Defense button" to Left in settings
+      Then the defense button is in the bottom left corner during levels

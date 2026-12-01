@@ -53,7 +53,7 @@ When a question is settled, update the scenario, remove its tag, and move the qu
 | 14 | Monetization model | Follow Flappy Bird: free, banner ads only, no in-app purchases. |
 | 14a | Which screens show a banner ad? | Title, Level Complete, Game Over, and You Win. Never during a level or in settings. |
 | 15 | Target age group | Follow Flappy Bird: a general all-ages audience, not directed at children. The blue blood is a brief cartoon splash. |
-| 16 | Is the intro a cutscene or interactive? | Interactive. It teaches the controls: swipe to wriggle, hold to push forward, double tap to squirt ink and break free. |
+| 16 | Is the intro a cutscene or interactive? | Interactive. It teaches the controls: swipe to wriggle, hold to push forward, tap the ink button to squirt ink and break free (see #35). |
 | 17 | Can the intro be skipped, and does "Try Again" replay it? | A "Skip" button skips it. "Try Again" goes straight to level 1 without it. |
 | 18 | Where is "1/3 of the screen down" measured from? | ~~The top of the screen.~~ Replaced by #32: the top third of the sea, measured from the waterline. |
 | 19 | Do sea birds aim at the squid? | Each bird dives toward where the squid was when its dive began. |
@@ -71,3 +71,5 @@ When a question is settled, update the scenario, remove its tag, and move the qu
 | 32 | Where do sea birds' dives stop? | At the top third of the **sea**, measured from the waterline down to the bottom of the screen. With half the screen as sky, a limit of the top third of the screen would never reach the water. |
 | 33 | Which levels have sea birds? | Every level that shows sky: levels 1–5. They're added to levels 3, 4 and 5 alongside the predators already there. |
 | 34 | Does the mouse control the squid in a desktop browser? | **No.** Desktop uses the arrow keys only, and the mouse just clicks menu buttons. Mouse controls added too much complexity: moving and boosting both started with press-and-hold, and boosting and defending at the same time needed two buttons. The keyboard does all of it, including defending while boosting. |
+| 35 | How does a touch screen player defend? | **An on-screen defense button**, which replaces the double tap. The HUD's defense indicator becomes the button. One tap is quicker than two, can't be confused with a swipe or hold, and lets one thumb boost while the other defends. Holding the button never boosts. On desktop the button is display-only and shows the Left arrow key. |
+| 36 | Which side is the defense button on? | **The player's choice.** On first launch, touch screen players are asked "Which hand do you tap with?" (after any ad consent prompt). The button goes in that bottom corner and the energy and ink meters move to the other. Saved, and changeable in Settings. Desktop doesn't ask. |
