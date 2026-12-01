@@ -18,6 +18,7 @@ func _init(parent: Node, sky_share: float = 0.0) -> void:
 	router.clock = func() -> float: return now
 	level = LevelScene.instantiate()
 	level.sky_share = sky_share
+	level.demo_layout = false
 	level.router = router
 	parent.add_child(level)
 	level.set_physics_process(false)
@@ -91,3 +92,16 @@ func is_boosting() -> bool:
 
 func trail_visible() -> bool:
 	return level.squid.get_node("Trail").visible
+
+
+## Puts a fish `ahead` pixels in front of the squid, at the squid's height.
+func put_fish_ahead(ahead: float = 100.0) -> Node2D:
+	return level.spawn_fish(Vector2(level.distance + ahead, level.motion.y))
+
+
+func ink() -> int:
+	return level.defenses.ink_charges
+
+
+func energy() -> float:
+	return level.motion.energy
