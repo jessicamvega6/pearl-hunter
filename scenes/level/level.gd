@@ -75,6 +75,9 @@ var pearls_collected := 0
 var pearls_total := 0
 ## True once the squid has disappeared into the cave and Level Complete shows.
 var finished := false
+## True while the game is frozen because the player left the app or hid the
+## tab, until "Tap to continue" and the 3-2-1 countdown are done.
+var frozen := false
 ## True once the squid has been eaten or caught.
 var dead := false
 ## The net the squid is tangled in, if it was caught.
@@ -112,6 +115,7 @@ var ink_fields: Array[InkField] = []
 @onready var predators: Node2D = $World/Predators
 @onready var blood: Node2D = $World/BloodCloud
 @onready var game_over: CanvasLayer = $GameOver
+@onready var resume_overlay: CanvasLayer = $ResumeOverlay
 
 
 func _ready() -> void:
@@ -128,6 +132,7 @@ func _ready() -> void:
 	level_complete.next_level_pressed.connect(_on_next_level_pressed)
 	game_over.try_again_pressed.connect(_on_try_again_pressed)
 	game_over.title_pressed.connect(_on_title_pressed)
+	resume_overlay.resumed.connect(_unfreeze)
 
 	motion.boost_changed.connect(func(on: bool) -> void: squid.boosting = on)
 	motion.energy_flash_requested.connect(energy_meter.flash)
@@ -143,6 +148,31 @@ func _ready() -> void:
 	_sync()
 
 
+## Leaving the app or hiding the browser tab freezes the level. There's no
+## pause button.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		freeze()
+
+
+## Stops everything and shows "Tap to continue". Only while playing: the end
+## screens and animations are left alone.
+func freeze() -> void:
+	if frozen or finished or dead or cave_entry or not is_inside_tree():
+		return
+	frozen = true
+	router.enabled = false
+	motion.end_boost()
+	motion.set_axis(0)
+	_sync()
+	resume_overlay.show_waiting()
+
+
+func _unfreeze() -> void:
+	frozen = false
+	router.enabled = true
+
+
 func _exit_tree() -> void:
 	if router:
 		router.enabled = false
@@ -155,6 +185,9 @@ func _physics_process(delta: float) -> void:
 ## Advances the level by `delta` seconds. Tests call this directly.
 func tick(delta: float) -> void:
 	if finished:
+		return
+	if frozen:
+		resume_overlay.advance(delta)
 		return
 	if dead:
 		_animate_death(delta)

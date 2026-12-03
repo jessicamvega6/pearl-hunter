@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scenes/level/level.gd" id="1_level"]
 [ext_resource type="Script" path="res://scenes/level/scenery.gd" id="2_scenery"]
@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://scenes/effects/blood_cloud.tscn" id="10_blood"]
 [ext_resource type="PackedScene" path="res://scenes/screens/game_over.tscn" id="11_over"]
 [ext_resource type="Script" path="res://scenes/hud/defense_button.gd" id="13_button"]
+[ext_resource type="PackedScene" path="res://scenes/screens/resume_overlay.tscn" id="14_resume"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_hud"]
 bg_color = Color(0.031, 0.094, 0.157, 0.72)
@@ -113,3 +114,5 @@ script = ExtResource("7_counter")
 [node name="LevelComplete" parent="." instance=ExtResource("8_complete")]
 
 [node name="GameOver" parent="." instance=ExtResource("11_over")]
+
+[node name="ResumeOverlay" parent="." instance=ExtResource("14_resume")]
