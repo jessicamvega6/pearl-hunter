@@ -49,6 +49,7 @@ Each bullet is one branch. Its scenario tests land with its code.
 - **Phase 1, a playable level** (#14–#19): input router, squid movement and boost, energy and fish, pearls and the cave with Level Complete, sharks with being eaten and Game Over, and the defense button with ink and camouflage
 - **Phase 2, all 10 levels** (#20–#24): level data files, dolphins, seals and killer whales, sea bird flocks, the level 10 fishing net, and how deep each level looks
 - **Phase 3, screens and game flow** (#27–#31): the Game scene moving from title through levels 1–10 to You Win, settings saved on the device, the first-launch hand choice, freezing with Tap to continue, and the intro tutorial
+- **Phase 4, audio and haptics** (#32–#33): placeholder music and sound effects played by name, and vibrations, all following the Settings switches
 
 ### Phase 1: a playable vertical slice (one level, desktop)
 The goal is to prove the game feels right before building it wide.

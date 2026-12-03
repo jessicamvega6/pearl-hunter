@@ -116,3 +116,49 @@ func test_music_still_plays_when_only_sound_effects_are_off() -> void:
 
 	assert_str(run.audio.current_music()).is_equal("level")
 	run.dispose()
+
+
+# --- Haptics -------------------------------------------------------------------
+
+## Makes `event` happen in a fresh level and returns the harness.
+func _do(event: String, haptics_on: bool = true) -> LevelHarness:
+	var game := LevelHarness.new(self)
+	var settings := GameSettings.load_from("user://test_haptics_%d.cfg" % randi())
+	settings.haptics = haptics_on
+	game.haptics.settings = settings
+	match event:
+		"a defense is deployed":
+			game.key(KEY_LEFT, true)
+		"the player taps the defense button during cooldown":
+			game.tap_defense_button()
+			game.wait(1.0)
+			game.tap_defense_button()
+		"the squid is eaten":
+			game.put_shark_ahead(150.0)
+			game.wait(1.5)
+		"the squid enters the cave":
+			game.level.place_cave(game.level.distance + 150.0)
+			game.wait(1.0)
+	return game
+
+
+# Scenario Outline: The device vibrates for key events
+func test_the_device_vibrates_for_key_events(event: String, pattern: String, test_parameters := [
+	["a defense is deployed", "light"],
+	["the player taps the defense button during cooldown", "double pulse"],
+	["the squid is eaten", "heavy"],
+	["the squid enters the cave", "success"],
+]) -> void:
+	var game := _do(event)
+
+	assert_array(game.haptics.played).contains([pattern.replace(" ", "_")])
+	game.dispose()
+
+
+# Scenario: No vibration when haptics are off
+func test_no_vibration_when_haptics_are_off() -> void:
+	var game := _do("the squid is eaten", false)
+
+	assert_bool(game.level.dead).is_true()
+	assert_array(game.haptics.played).is_empty()
+	game.dispose()

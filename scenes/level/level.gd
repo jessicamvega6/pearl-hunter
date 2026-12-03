@@ -67,6 +67,8 @@ const WIDE := 6000.0  # wider than any screen, so wide phones never see an edge
 var router: Node
 ## Plays the sound effects. Defaults to the Audio autoload; tests pass their own.
 var audio: Node
+## Vibrates the phone. Defaults to the Haptics autoload; tests pass their own.
+var haptics: Node
 
 ## Every level starts with full energy and ink.
 var motion := SquidMotion.new()
@@ -125,6 +127,8 @@ func _ready() -> void:
 		router = get_node("/root/InputRouter")
 	if audio == null:
 		audio = get_node_or_null("/root/Audio")
+	if haptics == null:
+		haptics = get_node_or_null("/root/Haptics")
 	if load_layout:
 		_use_definition()
 	motion.set_play_area(waterline_y())
@@ -225,6 +229,11 @@ func is_entering_cave() -> bool:
 func _sound(name: String) -> void:
 	if audio:
 		audio.play(name)
+
+
+func _buzz(pattern: String) -> void:
+	if haptics:
+		haptics.vibrate(pattern)
 
 
 ## Which level the command line asks for (`-- --level=7`), or `fallback`.
@@ -419,11 +428,14 @@ func _on_defend_pressed() -> void:
 		DefenseSystem.Defense.INK:
 			_deploy_ink()
 			_sound("ink_splash")
+			_buzz("light")
 		DefenseSystem.Defense.CAMOUFLAGE:
 			_sound("shimmer")  # the squid fades in _sync while camouflaged
+			_buzz("light")
 		_:
 			defense_button.shake()
 			_sound("denied")
+			_buzz("double_pulse")
 	_sync()
 
 
@@ -476,6 +488,7 @@ func _die(cause: String) -> void:
 	squid.visible = false
 	blood.play_at(squid.position)
 	_sound("chomp")
+	_buzz("heavy")
 	died.emit(cause)
 
 
@@ -535,6 +548,7 @@ func _start_cave_entry() -> void:
 	_sync()
 	cave_entry = CaveEntry.new(squid.position, cave.mouth_target(), motion.top, motion.bottom)
 	_sound("level_complete")
+	_buzz("success")
 	_cave_time = 0.0
 
 
