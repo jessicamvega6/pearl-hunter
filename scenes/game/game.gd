@@ -112,7 +112,7 @@ func start_level(number: int) -> void:
 	level.try_again_requested.connect(_on_try_again)
 	level.title_requested.connect(show_title)
 	_show(level)
-	_music("level")
+	_music(DepthLook.music(number))
 
 
 func show_you_win() -> void:

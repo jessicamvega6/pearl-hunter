@@ -15,6 +15,17 @@ Feature: Audio and haptic feedback
       When a level starts
       Then the level music plays
 
+    Scenario Outline: The music turns tense as the squid goes deeper
+      When level <level> starts
+      Then the <mood> level music plays
+
+      Examples:
+        | level | mood    |
+        | 1     | playful |
+        | 4     | playful |
+        | 5     | tense   |
+        | 10    | tense   |
+
     Scenario: No music when music is off
       Given "Music" is off
       When a level starts

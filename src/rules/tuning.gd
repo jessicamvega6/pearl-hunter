@@ -43,6 +43,9 @@ const FISHING_NET_REST_SECONDS := 1.0  # on the seabed before it's reeled up
 const FISHING_NET_REEL_SPEED := 1.5    # x squid normal speed, when reeled back up
 const CAUGHT_BOAT_SECONDS := 0.8       # the boat shows this long before Game Over
 
+# Music
+const LAST_PLAYFUL_MUSIC_LEVEL := 4  # levels 1-4 playful, 5-10 tense and mysterious
+
 # Being eaten
 const BLOOD_SECONDS := 3.0           # the blue blood cloud has faded by then
 const DEATH_ANIMATION_SECONDS := 2.0 # then Game Over appears, over the thinning cloud

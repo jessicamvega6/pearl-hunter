@@ -27,6 +27,12 @@ static func bubble_alpha(level: int) -> float:
 	return lerpf(0.2, 0.07, (clampi(level, 1, 10) - 1) / 9.0)
 
 
+## Which level music plays: playful adventure near the surface ("shallow",
+## levels 1-4), tense and mysterious in the deep ("deep", levels 5-10).
+static func music(level: int) -> String:
+	return "shallow" if level <= Tuning.LAST_PLAYFUL_MUSIC_LEVEL else "deep"
+
+
 ## The HUD's background: dark blue near the surface, near-black in the deep.
 static func hud_backdrop(level: int) -> Color:
 	return DEEP_HUD if level >= 8 else SHALLOW_HUD
