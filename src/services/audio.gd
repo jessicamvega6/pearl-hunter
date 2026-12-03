@@ -10,6 +10,11 @@ const SOUND_EFFECTS := ["pearl", "gulp", "whoosh", "ink_splash", "shimmer", "den
 const MUSIC := ["title", "shallow", "deep"]
 const FOLDER := "res://assets/audio/"
 const VOICES := 6  # sound effects that can overlap
+## Per-sound volume adjustments in dB (0 = as recorded). Tweak a sound here
+## without regenerating it.
+const VOLUME_DB := {
+	"pearl": -4.0,
+}
 
 ## A sound effect just played (tests listen to this).
 signal played_sound(sound: String)
@@ -84,7 +89,13 @@ func play(sound: String) -> void:
 	var voice := _voices[_next_voice]
 	_next_voice = (_next_voice + 1) % VOICES
 	voice.stream = _load(sound, false)
+	voice.volume_db = volume_db(sound)
 	voice.play()
+
+
+## How loud `sound` plays, in dB relative to its file.
+func volume_db(sound: String) -> float:
+	return VOLUME_DB.get(sound, 0.0)
 
 
 func _music_on() -> bool:
