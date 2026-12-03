@@ -207,3 +207,69 @@ func test_desktop_browsers_do_not_ask_which_hand() -> void:
 	assert_bool(run.is_hand_choice()).is_false()
 	assert_bool(run.is_title()).is_true()
 	run.dispose()
+
+
+# --- No pause ------------------------------------------------------------------
+
+## Every button showing in `node`'s tree.
+func _visible_buttons(node: Node) -> Array:
+	var found := []
+	for child in node.find_children("*", "BaseButton", true, false):
+		if (child as Control).is_visible_in_tree():
+			found.append(child)
+	return found
+
+
+# Scenario: No pause button during play
+func test_no_pause_button_during_play() -> void:
+	var run := GameHarness.new(self)
+	run.tap(run.screen.get_node("%Play"))
+	run.wait(1.0)
+
+	assert_bool(run.is_level()).is_true()
+	assert_array(_visible_buttons(run.screen)).is_empty()
+	for node in run.screen.find_children("*", "", true, false):
+		assert_str(node.name.to_lower()).not_contains("pause")
+	run.dispose()
+
+
+# Scenario: Leaving the app freezes the game
+func test_leaving_the_app_freezes_the_game() -> void:
+	var run := GameHarness.new(self)
+	run.tap(run.screen.get_node("%Play"))
+	var level: Node2D = run.screen
+	run.key_hold(KEY_RIGHT)  # boosting when the player leaves
+	run.wait(0.5)
+
+	# The app goes to the background (or the tab is hidden).
+	level._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	var distance: float = level.distance
+	var clock: float = level.elapsed
+	run.wait(2.0)
+	assert_bool(level.frozen).is_true()
+	assert_float(level.distance).is_equal(distance)
+	assert_float(level.elapsed).is_equal(clock)
+	assert_bool(level.motion.boosting).is_false()
+
+	# Back again: "Tap to continue" is waiting, and nothing moves until it's tapped.
+	level._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	var overlay: CanvasLayer = level.resume_overlay
+	assert_bool(overlay.visible).is_true()
+	assert_bool(overlay.is_waiting()).is_true()
+	assert_str(overlay.get_node("%Message").text).is_equal("Tap to continue")
+	run.wait(1.0)
+	assert_float(level.distance).is_equal(distance)
+
+	run.tap(overlay.get_node("%Tap"))
+	assert_int(overlay.shown_count()).is_equal(3)
+	run.wait(1.0)
+	assert_int(overlay.shown_count()).is_equal(2)
+	run.wait(1.0)
+	assert_int(overlay.shown_count()).is_equal(1)
+	assert_float(level.distance).is_equal(distance)  # still frozen during the countdown
+	run.wait(1.05)
+	assert_bool(level.frozen).is_false()
+	assert_bool(overlay.visible).is_false()
+	run.wait(0.5)
+	assert_float(level.distance).is_greater(distance)
+	run.dispose()
