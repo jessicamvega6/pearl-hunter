@@ -18,7 +18,15 @@ signal title_requested
 
 const FishScene := preload("res://scenes/fish/fish.tscn")
 const PearlScene := preload("res://scenes/pearl/pearl.tscn")
-const SharkScene := preload("res://scenes/predators/shark.tscn")
+const CreatureScenes := {
+	"shark": preload("res://scenes/predators/shark.tscn"),
+	"dolphin": preload("res://scenes/predators/dolphin.tscn"),
+	"seal": preload("res://scenes/predators/seal.tscn"),
+	"killer_whale": preload("res://scenes/predators/killer_whale.tscn"),
+}
+const SeaBirdScene := preload("res://scenes/predators/sea_bird.tscn")
+const FishingNetScene := preload("res://scenes/fishing/fishing_net.tscn")
+const BoatScene := preload("res://scenes/fishing/boat.tscn")
 const InkCloudScene := preload("res://scenes/effects/ink_cloud.tscn")
 const TITLE_SCENE := "res://scenes/title/title_screen.tscn"
 
@@ -62,8 +70,12 @@ var pearls_collected := 0
 var pearls_total := 0
 ## True once the squid has disappeared into the cave and Level Complete shows.
 var finished := false
-## True once the squid has been eaten.
+## True once the squid has been eaten or caught.
 var dead := false
+## The net the squid is tangled in, if it was caught.
+var caught_in: Node2D
+## The fishing boat that appears when the squid is caught.
+var boat: Node2D
 ## Seconds of play so far; the defenses use it as their clock.
 var elapsed := 0.0
 ## Set while the squid loops into the cave (see CaveEntry).
@@ -71,6 +83,9 @@ var cave_entry: CaveEntry
 var _cave_time := 0.0
 var _death_time := 0.0
 var _cause := ""
+var _boat_time := 0.0
+## Where the tangled squid sits in the net, relative to the net's top centre.
+var _tangle_offset := Vector2.ZERO
 
 @onready var world: Node2D = $World
 @onready var scenery: Node2D = $World/Scenery
@@ -102,6 +117,7 @@ func _ready() -> void:
 	motion.set_play_area(waterline_y())
 	motion.y = maxf(motion.top, 360.0)
 	scenery.waterline_y = waterline_y()
+	_apply_depth_look()
 	cave.waterline_y = waterline_y()
 	place_cave(level_length)
 	level_complete.next_level_pressed.connect(_on_next_level_pressed)
@@ -189,8 +205,12 @@ func _spawn_from_definition() -> void:
 	for i in definition.predator_kinds.size():
 		var at := definition.predator_positions[i]
 		match definition.predator_kinds[i]:
-			"shark":
-				spawn_shark(at)
+			"shark", "dolphin", "seal", "killer_whale":
+				spawn_sea_creature(definition.predator_kinds[i], at)
+			"sea_bird":
+				spawn_sea_bird_flock(at)
+			"fishing_net":
+				spawn_fishing_net(at.x)
 
 
 func waterline_y() -> float:
@@ -215,12 +235,50 @@ func spawn_pearl(world_position: Vector2) -> Node2D:
 	return pearl
 
 
-## Puts a shark in the world at `world_position`.
+## Puts a sea creature ("shark", "dolphin", "seal" or "killer_whale") in the
+## world at `world_position`.
+func spawn_sea_creature(kind: String, world_position: Vector2) -> Node2D:
+	var creature: Node2D = CreatureScenes[kind].instantiate()
+	creature.position = world_position
+	predators.add_child(creature)
+	return creature
+
+
 func spawn_shark(world_position: Vector2) -> Node2D:
-	var shark: Node2D = SharkScene.instantiate()
-	shark.position = world_position
-	predators.add_child(shark)
-	return shark
+	return spawn_sea_creature("shark", world_position)
+
+
+## A flock of 5 to 8 sea birds gliding in the sky around `world_position`.
+## The size is picked from the position, so a level always gets the same
+## flocks. Returns the birds.
+func spawn_sea_bird_flock(world_position: Vector2, count: int = -1) -> Array[Node2D]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(world_position)
+	if count < 0:
+		count = rng.randi_range(Tuning.SEA_BIRD_FLOCK_MIN, Tuning.SEA_BIRD_FLOCK_MAX)
+	var birds: Array[Node2D] = []
+	var sky_bottom := maxf(waterline_y() - 12.0, 12.0)
+	for i in count:
+		var at := world_position + Vector2(i * 55.0 + rng.randf_range(-10, 10), rng.randf_range(-30, 30))
+		at.y = clampf(at.y, 10.0, sky_bottom)
+		var ahead := rng.randf_range(Tuning.SEA_BIRD_DIVE_AHEAD_MIN, Tuning.SEA_BIRD_DIVE_AHEAD_MAX)
+		birds.append(spawn_sea_bird(at, ahead))
+	return birds
+
+
+## The level 10 fishing net, waiting unseen above the water at `world_x`.
+func spawn_fishing_net(world_x: float) -> Node2D:
+	var net: Node2D = FishingNetScene.instantiate()
+	net.setup(world_x)
+	predators.add_child(net)
+	return net
+
+
+func spawn_sea_bird(world_position: Vector2, dive_ahead: float) -> Node2D:
+	var bird: Node2D = SeaBirdScene.instantiate()
+	bird.setup(world_position, dive_ahead, waterline_y())
+	predators.add_child(bird)
+	return bird
 
 
 ## Predators can't see the squid while it's camouflaged.
@@ -268,17 +326,38 @@ func _move_predators(delta: float) -> void:
 		predator.step(delta, squid.position, squid_visible, elapsed)
 
 
-## A predator touching a visible squid eats it.
+## A predator touching a visible squid eats it. The fishing net catches the
+## squid whatever it's doing: camouflaged, in its own ink, or boosting.
 func _check_eaten() -> void:
-	if not is_squid_visible():
-		return
 	var hitbox := Feeding.squid_hitbox(squid.position)
 	for predator in predators.get_children():
-		if predator.is_stunned(elapsed):
+		if not hitbox.intersects(predator.hitbox()):
 			continue
-		if hitbox.intersects(predator.hitbox()):
+		if predator.get("ignores_defenses"):
+			_catch(predator)
+			return
+		if is_squid_visible() and not predator.is_stunned(elapsed):
 			_die(predator.display_name)
 			return
+
+
+## Caught in the net: tangled (no blood), no control, then the net is reeled
+## up to the surface and the fishing boat from the intro pulls it aboard.
+func _catch(net: Node2D) -> void:
+	dead = true
+	caught_in = net
+	_cause = "Caught in the net"
+	_death_time = 0.0
+	_boat_time = 0.0
+	router.enabled = false
+	motion.end_boost()
+	squid.modulate.a = 1.0
+	var drop: NetDrop = net.drop
+	var inside := drop.rect().grow(-60.0)
+	var tangled := squid.position.clamp(inside.position, inside.end)
+	_tangle_offset = tangled - Vector2(drop.x, drop.top)
+	drop.reel_in()
+	died.emit("the net")
 
 
 ## The defense button or the Left arrow: deploy the next defense, or shake
@@ -336,7 +415,7 @@ func _update_defense_button_rect() -> void:
 
 func _die(cause: String) -> void:
 	dead = true
-	_cause = cause
+	_cause = "Eaten by " + cause
 	_death_time = 0.0
 	router.enabled = false
 	motion.end_boost()
@@ -345,11 +424,36 @@ func _die(cause: String) -> void:
 	died.emit(cause)
 
 
-## The blood cloud blooms, then Game Over appears over it as it thins.
+## Eaten: the blood cloud blooms, then Game Over appears over it as it thins.
+## Caught: the net, with the squid tangled in it, is reeled up and the boat's
+## hull slides into view before Game Over.
 func _animate_death(delta: float) -> void:
 	_death_time += delta
+	if caught_in:
+		_animate_caught(delta)
+		return
 	if _death_time >= Tuning.DEATH_ANIMATION_SECONDS and not game_over.visible:
 		game_over.show_result(_cause, level_number, pearls_collected)
+
+
+func _animate_caught(delta: float) -> void:
+	var drop: NetDrop = caught_in.drop
+	if drop.state != NetDrop.State.GONE:
+		drop.step(delta, squid.position.x)
+		caught_in.queue_redraw()
+	# The squid is pulled into the mesh, then rides up inside the net.
+	var in_net := Vector2(drop.x, drop.top) + _tangle_offset
+	squid.position = squid.position.move_toward(in_net, 900.0 * delta)
+	if boat == null:
+		boat = BoatScene.instantiate()
+		world.add_child(boat)
+		boat.position = Vector2(caught_in.position.x, 0)
+		boat.appear()
+	boat.advance(delta)
+	if drop.state == NetDrop.State.GONE:
+		_boat_time += delta
+		if _boat_time >= Tuning.CAUGHT_BOAT_SECONDS and not game_over.visible:
+			game_over.show_result(_cause, level_number, pearls_collected)
 
 
 func _on_try_again_pressed() -> void:
@@ -436,13 +540,48 @@ func _sync() -> void:
 	pearl_counter.total = pearls_total
 
 
+## Deeper levels: fewer sunlight rays, glowing specks, dimmer bubbles and a
+## darker HUD background (see DepthLook).
+func _apply_depth_look() -> void:
+	scenery.bubble_alpha = DepthLook.bubble_alpha(level_number)
+	scenery.glow_specks = DepthLook.glow_specks(level_number)
+	var backdrop := DepthLook.hud_backdrop(level_number)
+	var panel_style: StyleBoxFlat = meters.get_node("Panel").get_theme_stylebox("panel").duplicate()
+	panel_style.bg_color = backdrop
+	meters.get_node("Panel").add_theme_stylebox_override("panel", panel_style)
+	pearl_counter.backdrop = backdrop
+	queue_redraw()
+
+
 func _draw() -> void:
 	var water_y := waterline_y()
 	if water_y > 0.0:
 		_draw_gradient(Rect2(-WIDE, 0, WIDE * 2, water_y), SKY_TOP, SKY_BOTTOM)
 	_draw_gradient(Rect2(-WIDE, water_y, WIDE * 2, 720.0 - water_y), water_top, water_bottom)
+	_draw_light_rays(water_y, DepthLook.light_rays(level_number))
 	if water_y > 0.0:
-		draw_line(Vector2(-WIDE, water_y), Vector2(WIDE, water_y), Color(1, 1, 1, 0.6), 4.0)
+		# A shimmering waterline: alternating bright and soft dashes.
+		var x := -WIDE
+		var bright := true
+		while x < WIDE:
+			draw_line(Vector2(x, water_y), Vector2(x + 40.0, water_y),
+				Color(1, 1, 1, 0.75 if bright else 0.35), 5.0)
+			x += 40.0
+			bright = not bright
+
+
+## Slanted shafts of sunlight coming down from the surface.
+func _draw_light_rays(water_y: float, strength: float) -> void:
+	if strength <= 0.0:
+		return
+	for i in 6:
+		var x := 80.0 + i * 260.0
+		var top_width := 60.0 + (i % 3) * 30.0
+		var shaft := PackedVector2Array([Vector2(x, water_y), Vector2(x + top_width, water_y),
+			Vector2(x + top_width + 260.0, 720.0), Vector2(x + 160.0, 720.0)])
+		var alpha := 0.07 * strength
+		draw_polygon(shaft, PackedColorArray([Color(1, 1, 1, alpha), Color(1, 1, 1, alpha),
+			Color(1, 1, 1, 0.0), Color(1, 1, 1, 0.0)]))
 
 
 func _draw_gradient(rect: Rect2, top_color: Color, bottom_color: Color) -> void:

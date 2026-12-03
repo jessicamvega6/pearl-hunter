@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/predators/sea_creature.gd" id="1_creature"]
+
+[node name="Seal" type="Node2D" groups=["predators"]]
+script = ExtResource("1_creature")
+kind = "seal"

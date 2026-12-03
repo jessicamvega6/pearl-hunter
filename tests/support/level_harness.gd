@@ -125,7 +125,12 @@ func add_far_pearls(count: int) -> void:
 
 ## Puts a shark `ahead` pixels in front of the squid, at the squid's height.
 func put_shark_ahead(ahead: float = 300.0) -> Node2D:
-	return level.spawn_shark(Vector2(level.distance + ahead, level.motion.y))
+	return put_creature_ahead("shark", ahead)
+
+
+## Puts a sea creature `ahead` pixels in front of the squid, at its height.
+func put_creature_ahead(kind: String, ahead: float = 300.0) -> Node2D:
+	return level.spawn_sea_creature(kind, Vector2(level.distance + ahead, level.motion.y))
 
 
 ## The centre of the defense button, where a finger taps it.

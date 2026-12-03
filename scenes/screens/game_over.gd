@@ -17,9 +17,9 @@ func _ready() -> void:
 	title_button.pressed.connect(title_pressed.emit)
 
 
-## `cause` is who ate the squid, like "a shark".
-func show_result(cause: String, level_number: int, pearls: int) -> void:
-	cause_label.text = "Eaten by %s on level %d" % [cause, level_number]
+## `how` says how the squid died, like "Eaten by a shark" or "Caught in the net".
+func show_result(how: String, level_number: int, pearls: int) -> void:
+	cause_label.text = "%s on level %d" % [how, level_number]
 	pearls_label.text = "%d pearls" % pearls if pearls != 1 else "1 pearl"
 	visible = true
 	try_again_button.grab_focus()

@@ -2,6 +2,8 @@ extends GdUnitTestSuite
 ## Spec: features/predators.feature
 ## Test names must match scenario names (see tools/check_spec_coverage.py).
 
+const Defense = DefenseSystem.Defense
+
 const KIND_NAMES := {
 	"sea_bird": "sea birds",
 	"dolphin": "dolphins",
@@ -73,21 +75,87 @@ func test_the_fishing_net_falls_as_fast_as_a_sea_bird_dives() -> void:
 	assert_float(Tuning.FISHING_NET_FALL_SPEED).is_equal(Tuning.SEA_BIRD_DIVE_SPEED)
 
 
+# Scenario Outline: Sea creatures hunt a visible squid
+func test_sea_creatures_hunt_a_visible_squid(predator: String, test_parameters := [
+	["killer whale"],
+	["shark"],
+	["dolphin"],
+	["seal"],
+]) -> void:
+	var game := LevelHarness.new(self)
+	var creature := game.put_creature_ahead(predator.replace(" ", "_"), 700.0)
+	game.level.motion.y = 300.0  # a little above it, so "toward the squid" is clear
+	assert_bool(game.level.is_squid_visible()).is_true()
+	assert_bool(creature.is_hunting(game.level.squid.position, true)).is_false()
+
+	_wait_until(game, func() -> bool:
+		return creature.position.distance_to(game.level.squid.position) <= creature.sight_range, 4.0)
+	game.wait(0.05)
+
+	var toward: Vector2 = (game.level.squid.position - creature.position).normalized()
+	assert_bool(creature.is_hunting(game.level.squid.position, true)).is_true()
+	assert_float(creature.velocity.normalized().dot(toward)).is_greater(0.99)
+	assert_float(creature.velocity.length()).is_equal_approx(
+		creature.speed * Tuning.NORMAL_SWIM_SPEED, 0.5)
+	game.dispose()
+
+
+# Scenario: Predators do not hunt a camouflaged squid
+func test_predators_do_not_hunt_a_camouflaged_squid() -> void:
+	var game := LevelHarness.new(self)
+	var dolphin := game.put_creature_ahead("dolphin", Tuning.DOLPHIN_SIGHT_RANGE + 200.0)
+	game.level.motion.y = 250.0
+	game.level.defenses.ink_charges = 0
+	game.key(KEY_LEFT, true)
+	assert_bool(game.level.is_squid_visible()).is_false()
+
+	game.wait(0.8)
+
+	assert_float(dolphin.position.distance_to(game.level.squid.position)).is_less(dolphin.sight_range)
+	assert_bool(dolphin.is_hunting(game.level.squid.position, game.level.is_squid_visible())).is_false()
+	# It only drifts along; it doesn't turn toward the squid above it.
+	assert_float(dolphin.velocity.y).is_equal(0.0)
+	game.dispose()
+
+
+# Scenario: Killer whales have the largest body
+func test_killer_whales_have_the_largest_body() -> void:
+	var whale_area := Tuning.KILLER_WHALE_HIT_SIZE.x * Tuning.KILLER_WHALE_HIT_SIZE.y
+	for size in [Tuning.SHARK_HIT_SIZE, Tuning.DOLPHIN_HIT_SIZE, Tuning.SEAL_HIT_SIZE,
+			Tuning.SEA_BIRD_HIT_SIZE]:
+		assert_float(whale_area).is_greater(size.x * size.y)
+		assert_float(Tuning.KILLER_WHALE_HIT_SIZE.x).is_greater(size.x)
+
+	# Touching the tip of its tail counts too, not just its mouth: the whale
+	# faces left, so its tail is the right-hand end of its body.
+	var game := LevelHarness.new(self)
+	var squid: Vector2 = game.level.squid.position
+	var whale: Node2D = game.level.spawn_sea_creature("killer_whale", squid)
+	whale.position.x = squid.x - Tuning.SQUID_HIT_SIZE.x / 2.0 - Tuning.KILLER_WHALE_HIT_SIZE.x / 2.0 + 10.0
+	var overlap := Feeding.squid_hitbox(squid).intersection(whale.hitbox())
+	assert_float(overlap.size.x).is_equal_approx(10.0, 0.01)
+	assert_float(overlap.position.x).is_greater(whale.position.x + Tuning.KILLER_WHALE_HIT_SIZE.x / 2.0 - 11.0)
+
+	game.level._check_eaten()
+
+	assert_bool(game.level.dead).is_true()
+	game.dispose()
+
+
 # Scenario: The squid is eaten by a predator
-# The spec's example is a killer whale; killer whales arrive in step 8 of
-# PLAN.md, and every predator eats the squid the same way, so this uses a shark.
 func test_the_squid_is_eaten_by_a_predator() -> void:
 	var game := LevelHarness.new(self)
 	var causes := []
 	game.level.died.connect(func(cause: String) -> void: causes.append(cause))
-	game.put_shark_ahead(250.0)
+	var whale := game.put_creature_ahead("killer_whale", 400.0)
+	assert_bool(whale.is_stunned(game.level.elapsed)).is_false()
 	assert_bool(game.level.is_squid_visible()).is_true()
 
 	while not game.level.dead and game.now < 3.0:
 		game.wait(1.0 / 60.0)
 
 	assert_bool(game.level.dead).is_true()
-	assert_array(causes).contains_exactly(["a shark"])
+	assert_array(causes).contains_exactly(["a killer whale"])
 	assert_bool(game.level.blood.is_playing()).is_true()
 	assert_bool(game.router.enabled).is_false()
 	var y := game.squid_y()
@@ -154,3 +222,238 @@ func _files(dir_path: String) -> Array[String]:
 	for sub in dir.get_directories():
 		found.append_array(_files(dir_path.path_join(sub)))
 	return found
+
+
+# --- Sea birds ---------------------------------------------------------------
+
+## Level 1 (half sky) with the squid at `squid_y` on screen.
+func _bird_level(squid_y: float) -> LevelHarness:
+	var game := LevelHarness.new(self, 0.5)
+	game.level.motion.y = squid_y
+	return game
+
+
+## A bird gliding at `sky_y`, `ahead` px in front of the squid, that dives
+## when the squid is `dive_ahead` px behind it.
+func _bird_ahead(game: LevelHarness, ahead: float, dive_ahead: float, sky_y := 200.0) -> Node2D:
+	return game.level.spawn_sea_bird(Vector2(game.level.distance + ahead, sky_y), dive_ahead)
+
+
+func _wait_until(game: LevelHarness, done: Callable, limit := 5.0) -> void:
+	var stop := game.now + limit
+	while not done.call() and game.now < stop:
+		game.wait(1.0 / 60.0)
+
+
+# Scenario: Sea birds arrive in a group
+func test_sea_birds_arrive_in_a_group() -> void:
+	var game := LevelHarness.new(self, 0.5)
+	for x in [3000.0, 5200.0, 7400.0, 9100.0, 11300.0]:
+		var flock: Array[Node2D] = game.level.spawn_sea_bird_flock(Vector2(x, 200))
+		assert_int(flock.size()).is_between(Tuning.SEA_BIRD_FLOCK_MIN, Tuning.SEA_BIRD_FLOCK_MAX)
+		for bird in flock:
+			assert_float(bird.position.y).is_less(game.level.waterline_y())
+	assert_int(Tuning.SEA_BIRD_FLOCK_MIN).is_equal(5)
+	assert_int(Tuning.SEA_BIRD_FLOCK_MAX).is_equal(8)
+	game.dispose()
+
+
+# Scenario: A sea bird dives toward the squid
+func test_a_sea_bird_dives_toward_the_squid() -> void:
+	var game := _bird_level(420.0)  # in the top third of the sea (360 to 480)
+	var bird := _bird_ahead(game, 400.0, 300.0)
+
+	_wait_until(game, func() -> bool: return bird.is_diving())
+
+	assert_bool(bird.is_diving()).is_true()
+	var squid_on_screen := Vector2(Tuning.SQUID_SCREEN_X, 420.0)
+	assert_vector(bird.dive.target).is_equal(squid_on_screen)
+	# The squid moving away afterwards doesn't change where the bird dives.
+	game.key(KEY_DOWN, true)
+	game.wait(0.1)
+	assert_vector(bird.dive.target).is_equal(squid_on_screen)
+	game.dispose()
+
+
+# Scenario: Sea birds cannot reach below the top third of the sea
+func test_sea_birds_cannot_reach_below_the_top_third_of_the_sea() -> void:
+	var game := _bird_level(600.0)  # below the top third
+	var reach := SeaBirdDive.reach_y(game.level.waterline_y())
+	var flock: Array[Node2D] = game.level.spawn_sea_bird_flock(
+		Vector2(game.level.distance + 500.0, 200), Tuning.SEA_BIRD_FLOCK_MAX)
+	var deepest := 0.0
+
+	for i in 300:
+		game.wait(1.0 / 60.0)
+		for bird in flock:
+			deepest = maxf(deepest, bird.position.y)
+
+	assert_float(reach).is_equal(480.0)
+	assert_float(deepest).is_less_equal(reach + 0.01)
+	assert_float(deepest).is_greater(game.level.waterline_y())  # they did dive
+	assert_bool(game.level.dead).is_false()
+	game.dispose()
+
+
+# Scenario: Sea birds do not chase the squid
+func test_sea_birds_do_not_chase_the_squid() -> void:
+	var game := _bird_level(600.0)
+	var bird := _bird_ahead(game, 400.0, 300.0)
+	_wait_until(game, func() -> bool: return bird.is_diving())
+
+	_wait_until(game, func() -> bool: return bird.dive.state == SeaBirdDive.State.DONE)
+
+	assert_int(bird.dive.state).is_equal(SeaBirdDive.State.DONE)
+	assert_float(bird.position.y).is_less(game.level.waterline_y())
+	var where := bird.position
+	game.wait(2.0)
+	assert_vector(bird.position).is_equal(where)  # back in the sky, no second dive
+	game.dispose()
+
+
+# Scenario: Camouflage protects the squid from sea birds
+func test_camouflage_protects_the_squid_from_sea_birds() -> void:
+	var game := _bird_level(420.0)
+	var bird := _bird_ahead(game, 400.0, 300.0)
+	_wait_until(game, func() -> bool: return bird.is_diving())
+	game.level.defenses.ink_charges = 0
+	game.key(KEY_LEFT, true)
+	assert_bool(game.level.is_squid_visible()).is_false()
+
+	_wait_until(game, func() -> bool:
+		return bird.dive.state != SeaBirdDive.State.DIVING, 2.0)
+
+	assert_bool(Feeding.squid_hitbox(game.level.squid.position).intersects(bird.hitbox())).is_true()
+	assert_bool(game.level.dead).is_false()
+	game.dispose()
+
+
+# Scenario: Ink stuns a diving sea bird
+func test_ink_stuns_a_diving_sea_bird() -> void:
+	var game := _bird_level(420.0)
+	var bird := _bird_ahead(game, 400.0, 300.0)
+	_wait_until(game, func() -> bool:
+		return bird.is_diving() and bird.position.distance_to(game.level.squid.position) < 120.0)
+
+	game.key(KEY_LEFT, true)
+
+	assert_int(game.last_defense()).is_equal(Defense.INK)
+	assert_bool(bird.is_stunned(game.level.elapsed)).is_true()
+	var where := bird.position
+	game.wait(Tuning.INK_STUN_SECONDS - 0.1)
+	assert_vector(bird.position).is_equal(where)
+	assert_bool(bird.shows_question_marks()).is_true()
+	assert_bool(game.level.dead).is_false()
+	game.dispose()
+
+
+
+# --- The fishing net ---------------------------------------------------------
+
+## Level 10 (no sky).
+func _net_level() -> LevelHarness:
+	return LevelHarness.new(self, 0.0, func(level: Node) -> void: level.level_number = 10)
+
+
+# Scenario: The fishing net drops from above without warning
+func test_the_fishing_net_drops_from_above_without_warning() -> void:
+	var game := _net_level()
+	var net: Node2D = game.level.spawn_fishing_net(game.level.distance + 1500.0)
+	var world_nodes: int = game.level.world.get_child_count()
+	var hud_nodes: int = game.level.get_node("HUD").get_child_count()
+
+	# Before it drops there's nothing to see: no net, shadow or warning.
+	game.wait(1.0)
+	assert_int(net.drop.state).is_equal(NetDrop.State.WAITING)
+	assert_bool(net.visible).is_false()
+	assert_bool(net.hitbox().has_area()).is_false()
+	assert_int(game.level.world.get_child_count()).is_equal(world_nodes)
+	assert_int(game.level.get_node("HUD").get_child_count()).is_equal(hud_nodes)
+
+	_wait_until(game, func() -> bool: return net.drop.state == NetDrop.State.FALLING)
+	assert_bool(net.visible).is_true()
+	assert_float(net.drop.bottom()).is_less(30.0)  # it comes from above the screen
+	var top: float = net.drop.top
+	game.wait(0.25)
+	assert_float(net.drop.top - top).is_equal_approx(
+		Tuning.FISHING_NET_FALL_SPEED * Tuning.NORMAL_SWIM_SPEED * 0.25, 1.0)
+	# It falls all the way through the water to the seabed.
+	game.level.motion.y = game.level.motion.top  # (out of its way, for this test)
+	_wait_until(game, func() -> bool: return net.drop.state != NetDrop.State.FALLING)
+	assert_float(net.drop.bottom()).is_equal(720.0)
+	game.dispose()
+
+
+# Scenario Outline: No defense protects the squid from the fishing net
+func test_no_defense_protects_the_squid_from_the_fishing_net(state: String, test_parameters := [
+	["camouflaged"],
+	["inside its own ink cloud"],
+	["boosting"],
+]) -> void:
+	var game := _net_level()
+	match state:
+		"camouflaged":
+			game.level.defenses.ink_charges = 0
+			game.key(KEY_LEFT, true)
+			assert_bool(game.level.is_squid_visible()).is_false()
+		"inside its own ink cloud":
+			game.key(KEY_LEFT, true)
+			assert_int(game.last_defense()).is_equal(Defense.INK)
+		"boosting":
+			game.key(KEY_RIGHT, true)
+			assert_bool(game.is_boosting()).is_true()
+	var net: Node2D = game.level.spawn_fishing_net(game.level.distance + 600.0)
+
+	_wait_until(game, func() -> bool: return game.level.dead, 4.0)
+
+	assert_object(game.level.caught_in).is_same(net)
+	game.dispose()
+
+
+# Scenario: Ink does not stop the fishing net
+func test_ink_does_not_stop_the_fishing_net() -> void:
+	var game := _net_level()
+	var net: Node2D = game.level.spawn_fishing_net(game.level.distance + 500.0)
+	_wait_until(game, func() -> bool: return net.drop.state == NetDrop.State.FALLING)
+	game.wait(0.3)
+	var top: float = net.drop.top
+
+	game.key(KEY_LEFT, true)
+	game.wait(0.1)
+
+	assert_int(game.last_defense()).is_equal(Defense.INK)
+	assert_bool(net.is_stunned(game.level.elapsed)).is_false()
+	assert_float(net.drop.top).is_greater(top)
+	game.dispose()
+
+
+# Scenario: Being caught in the fishing net ends the game
+func test_being_caught_in_the_fishing_net_ends_the_game() -> void:
+	var game := _net_level()
+	var net: Node2D = game.level.spawn_fishing_net(game.level.distance + 600.0)
+	_wait_until(game, func() -> bool: return game.level.dead, 4.0)
+	var squid: Node2D = game.level.squid
+
+	# Tangled in the net, with no blue blood.
+	assert_bool(squid.visible).is_true()
+	assert_float(squid.modulate.a).is_equal(1.0)
+	assert_bool(net.drop.rect().intersects(Feeding.squid_hitbox(squid.position))).is_true()
+	assert_bool(game.level.blood.is_playing()).is_false()
+	# No control.
+	assert_bool(game.router.enabled).is_false()
+	var y := squid.position.y
+	game.key(KEY_DOWN, true)
+	game.wait(0.2)
+	assert_float(squid.position.y).is_less(y)  # it's being reeled up, not steered down
+
+	# Reeled up to the surface and pulled aboard the boat from the intro.
+	_wait_until(game, func() -> bool: return net.drop.state == NetDrop.State.GONE, 5.0)
+	assert_float(squid.position.y).is_less(0.0)
+	assert_bool(game.level.boat.is_in_view()).is_true()
+	assert_bool(game.level.game_over.visible).is_false()
+
+	game.wait(Tuning.CAUGHT_BOAT_SECONDS + 0.05)
+	assert_bool(game.level.game_over.visible).is_true()
+	assert_str(game.level.game_over.get_node("%CauseLabel").text) \
+		.is_equal("Caught in the net on level 10")
+	game.dispose()

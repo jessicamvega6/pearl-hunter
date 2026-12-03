@@ -90,13 +90,11 @@ func test_the_cooldown_escalates_with_rapid_use_and_resets_after_a_10_second_gap
 
 
 # --- Defenses in a running level -------------------------------------------
-# Scenarios that name a killer whale or dolphin use a shark: those arrive in
-# step 8 of PLAN.md, and every sea creature is stunned and hunts the same way.
-
-## A level with a shark `ahead` px in front of the squid. Returns [game, shark].
-func _level_with_shark(ahead: float) -> Array:
+## A level with a sea creature `ahead` px in front of the squid.
+## Returns [game, creature].
+func _level_with(kind: String, ahead: float) -> Array:
 	var game := LevelHarness.new(self)
-	return [game, game.put_shark_ahead(ahead)]
+	return [game, game.put_creature_ahead(kind, ahead)]
 
 
 ## Deploys camouflage straight away (no ink left, so camouflage comes first).
@@ -187,7 +185,7 @@ func test_on_desktop_the_defense_button_shows_the_left_arrow_key() -> void:
 
 # Scenario: Ink stuns a predator in range
 func test_ink_stuns_a_predator_in_range() -> void:
-	var setup := _level_with_shark(Tuning.INK_RANGE - 20.0)
+	var setup := _level_with("killer_whale", Tuning.INK_RANGE + 100.0)
 	var game: LevelHarness = setup[0]
 	var shark: Node2D = setup[1]
 
@@ -206,7 +204,7 @@ func test_ink_stuns_a_predator_in_range() -> void:
 
 # Scenario: Ink does not affect predators out of range
 func test_ink_does_not_affect_predators_out_of_range() -> void:
-	var setup := _level_with_shark(Tuning.INK_RANGE + Tuning.SHARK_HIT_SIZE.x / 2.0 + 40.0)
+	var setup := _level_with("dolphin", Tuning.INK_RANGE + Tuning.DOLPHIN_HIT_SIZE.x / 2.0 + 40.0)
 	var game: LevelHarness = setup[0]
 	var shark: Node2D = setup[1]
 
@@ -264,7 +262,7 @@ func test_the_ink_cloud_fades() -> void:
 
 # Scenario: A stunned predator cannot eat the squid
 func test_a_stunned_predator_cannot_eat_the_squid() -> void:
-	var setup := _level_with_shark(150.0)
+	var setup := _level_with("killer_whale", 250.0)
 	var game: LevelHarness = setup[0]
 	var shark: Node2D = setup[1]
 	game.key(KEY_LEFT, true)
@@ -281,7 +279,7 @@ func test_a_stunned_predator_cannot_eat_the_squid() -> void:
 
 # Scenario: A stunned predator recovers
 func test_a_stunned_predator_recovers() -> void:
-	var setup := _level_with_shark(Tuning.INK_RANGE - 20.0)
+	var setup := _level_with("killer_whale", Tuning.INK_RANGE + 100.0)
 	var game: LevelHarness = setup[0]
 	var shark: Node2D = setup[1]
 	game.level.motion.y = game.level.motion.bottom  # keep the squid out of its way

@@ -62,12 +62,16 @@ func test_a_level_scene_loads_its_definition() -> void:
 	assert_that(level.water_top).is_equal(level.definition.water_top)
 
 
-func test_a_level_scene_spawns_the_predators_that_exist_so_far() -> void:
+func test_a_level_scene_spawns_every_predator_in_its_definition() -> void:
 	var level: Node2D = auto_free(load("res://scenes/level/level.tscn").instantiate())
-	level.definition = Levels.load_level(5)
+	level.definition = Levels.load_level(3)  # sea birds, dolphins and seals
 	level.router = auto_free(preload("res://src/services/input_router.gd").new())
 	add_child(level)
 	level.set_physics_process(false)
 
-	var sharks := Array(level.definition.predator_kinds).count("shark")
-	assert_int(level.predators.get_child_count()).is_equal(sharks)
+	var kinds := Array(level.definition.predator_kinds)
+	var spawned: Array = level.predators.get_children()
+	var birds: Array = spawned.filter(func(p: Node) -> bool: return p.display_name == "a sea bird")
+	assert_int(birds.size()).is_between(kinds.count("sea_bird") * Tuning.SEA_BIRD_FLOCK_MIN,
+		kinds.count("sea_bird") * Tuning.SEA_BIRD_FLOCK_MAX)
+	assert_int(spawned.size() - birds.size()).is_equal(kinds.size() - kinds.count("sea_bird"))
