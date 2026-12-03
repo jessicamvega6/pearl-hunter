@@ -78,6 +78,8 @@ Feature: Predators
   Rule: Sea birds swoop in groups from the sky and only reach the top third of the sea
     # Measured from the waterline down to the bottom of the screen, so it works
     # whatever share of the screen the sky takes up on that level.
+    # "Where the squid was" is its spot on screen: the squid always sits at the
+    # same place across the screen, so it dodges a dive by moving up or down.
 
     Scenario Outline: Sea birds appear on every level with sky
       When level <level> starts

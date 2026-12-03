@@ -70,7 +70,7 @@ When a question is settled, update the scenario, remove its tag, and move the qu
 | 16 | Is the intro a cutscene or interactive? | Interactive. It teaches the controls: swipe to wriggle, hold to push forward, tap the ink button to squirt ink and break free. _Amended 2026-12-01 (see #35)._ |
 | 17 | Can the intro be skipped, and does "Try Again" replay it? | A "Skip" button skips it. "Try Again" goes straight to level 1 without it. |
 | 18 | Where is "1/3 of the screen down" measured from? | From the waterline: sea birds reach the top third of the sea, not of the screen. _Amended 2026-12-01 (see #32)._ |
-| 19 | Do sea birds aim at the squid? | Each bird dives toward where the squid was when its dive began. |
+| 19 | Do sea birds aim at the squid? | Each bird dives toward where the squid was **on screen** when its dive began. The squid always sits at the same place across the screen, so a squid that holds still is hit and the player dodges by moving up or down. _Amended 2026-12-03._ |
 | 20 | Do ink and camouflage work against sea birds? | Yes. |
 | 21 | Is there a warning before the net drops? | **No.** The net just drops. |
 | 22 | What does being caught in the net look like? | The squid is tangled (no blue blood), the net is reeled up to the surface and pulled aboard the same boat from the intro, then Game Over. |
