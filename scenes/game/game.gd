@@ -4,6 +4,7 @@ extends Node
 ## Nothing is saved, so every launch starts on the title screen.
 ## Spec: features/screens_and_settings.feature, features/pearls_and_levels.feature
 ##
+##   (first launch, touch screens) Hand choice --> Title
 ##   Title --Play--> level 1 --Next Level--> level 2 ... level 10 --> You Win
 ##   Game Over --Try Again--> level 1 (pearls reset)   --Title--> Title
 ##   You Win --Play Again--> Title
@@ -15,6 +16,7 @@ const TitleScene := preload("res://scenes/title/title_screen.tscn")
 const LevelScene := preload("res://scenes/level/level.tscn")
 const YouWinScene := preload("res://scenes/screens/you_win.tscn")
 const SettingsScene := preload("res://scenes/screens/settings_screen.tscn")
+const HandChoiceScene := preload("res://scenes/screens/hand_choice.tscn")
 
 ## The input router levels listen to. Defaults to the autoload; tests pass
 ## their own.
@@ -34,7 +36,20 @@ func _ready() -> void:
 	if router == null:
 		router = get_node_or_null("/root/InputRouter")
 	settings = GameSettings.load_from(settings_path)
-	show_title()
+	if touch_screen and settings.hand == "":
+		show_hand_choice()
+	else:
+		show_title()
+
+
+## First launch on a touch screen: which hand does the player tap with?
+## (After the ad consent prompt, once Phase 7 adds it.)
+func show_hand_choice() -> void:
+	var choice := HandChoiceScene.instantiate()
+	choice.hand_chosen.connect(func(hand: String) -> void:
+		settings.set_value("hand", hand)
+		show_title())
+	_show(choice)
 
 
 func show_title() -> void:
