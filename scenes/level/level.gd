@@ -21,23 +21,25 @@ const PearlScene := preload("res://scenes/pearl/pearl.tscn")
 const SharkScene := preload("res://scenes/predators/shark.tscn")
 const InkCloudScene := preload("res://scenes/effects/ink_cloud.tscn")
 const TITLE_SCENE := "res://scenes/title/title_screen.tscn"
-const DEMO_SHARKS := [3000.0, 5200.0, 7400.0]
-const DEMO_FISH_SPACING := 700.0
-const DEMO_PEARL_GROUPS := [2000.0, 4500.0, 7000.0]
 
 const SKY_TOP := Color("#FFE3BE")
 const SKY_BOTTOM := Color("#A8DCEF")
-const WATER_TOP := Color("#2E97C6")
-const WATER_BOTTOM := Color("#1B6E9E")
 const WIDE := 6000.0  # wider than any screen, so wide phones never see an edge
 
 ## The share of the screen that is sky (0.5 on level 1). Set before adding
 ## the level to the tree. Level data replaces this in Phase 2.
 @export_range(0.0, 1.0) var sky_share := 0.0
-## Scatters fish along the way so the level can be played before level data
-## exists (Phase 2). Tests turn it off and place their own.
-@export var demo_layout := true
-@export var level_number := 1
+## Water colour at the top and bottom of the screen; deeper levels are darker.
+@export var water_top := Color("#2E97C6")
+@export var water_bottom := Color("#1B6E9E")
+## The level to play. Left empty, the level loads `level_number`'s data
+## (or the number after `--level=` on the command line).
+@export var definition: LevelDefinition
+## Fills the level from its LevelDefinition. Tests turn it off and place
+## their own pearls, fish and predators.
+@export var load_layout := true
+## Level 5 (sharks only) when the level runs on its own.
+@export var level_number := 5
 ## Where the cave mouth is, in game pixels from the start.
 @export var level_length := 9000.0
 ## Touch screens get a tappable defense button; desktop browsers get a
@@ -95,6 +97,8 @@ var ink_fields: Array[InkField] = []
 func _ready() -> void:
 	if router == null:
 		router = get_node("/root/InputRouter")
+	if load_layout:
+		_use_definition()
 	motion.set_play_area(waterline_y())
 	motion.y = maxf(motion.top, 360.0)
 	scenery.waterline_y = waterline_y()
@@ -113,10 +117,8 @@ func _ready() -> void:
 	router.defend_pressed.connect(_on_defend_pressed)
 	_place_hud()
 	router.enabled = true
-	if demo_layout:
-		_spawn_demo_fish()
-		_spawn_demo_pearls()
-		_spawn_demo_sharks()
+	if load_layout:
+		_spawn_from_definition()
 	_sync()
 
 
@@ -157,6 +159,38 @@ func tick(delta: float) -> void:
 ## True while the squid loops into the cave, before Level Complete shows.
 func is_entering_cave() -> bool:
 	return cave_entry != null and not finished
+
+
+## Which level the command line asks for (`-- --level=7`), or `fallback`.
+static func level_from_command_line(fallback: int) -> int:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--level="):
+			return clampi(arg.get_slice("=", 1).to_int(), 1, Levels.COUNT)
+	return fallback
+
+
+func _use_definition() -> void:
+	if definition == null:
+		definition = Levels.load_level(level_from_command_line(level_number))
+	level_number = definition.number
+	sky_share = definition.sky_share
+	water_top = definition.water_top
+	water_bottom = definition.water_bottom
+	level_length = definition.length
+
+
+## Places the definition's pearls, fish and predators. Kinds that aren't
+## built yet (Phase 2 adds them step by step) are left out for now.
+func _spawn_from_definition() -> void:
+	for at in definition.pearls:
+		spawn_pearl(at)
+	for at in definition.fish:
+		spawn_fish(at)
+	for i in definition.predator_kinds.size():
+		var at := definition.predator_positions[i]
+		match definition.predator_kinds[i]:
+			"shark":
+				spawn_shark(at)
 
 
 func waterline_y() -> float:
@@ -333,11 +367,6 @@ func _on_title_pressed() -> void:
 		title_requested.emit()
 
 
-func _spawn_demo_sharks() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 5
-	for x in DEMO_SHARKS:
-		spawn_shark(Vector2(x, rng.randf_range(motion.top + 40.0, motion.bottom - 40.0)))
 
 
 ## The squid touched the rock: take control away and play the loop.
@@ -381,18 +410,8 @@ func _on_next_level_pressed() -> void:
 		next_level_requested.emit()
 
 
-func _spawn_demo_pearls() -> void:
-	for x in DEMO_PEARL_GROUPS:
-		var y := clampf(360.0 + 80.0 * sin(x), motion.top + 20.0, motion.bottom - 20.0)
-		for i in 3:
-			spawn_pearl(Vector2(x + i * 70.0, y + (i - 1) * 30.0))
 
 
-func _spawn_demo_fish() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 11
-	for i in range(1, 30):
-		spawn_fish(Vector2(i * DEMO_FISH_SPACING, rng.randf_range(motion.top + 20.0, motion.bottom - 20.0)))
 
 
 ## Where the squid is drawn on screen, after scrolling.
@@ -421,7 +440,7 @@ func _draw() -> void:
 	var water_y := waterline_y()
 	if water_y > 0.0:
 		_draw_gradient(Rect2(-WIDE, 0, WIDE * 2, water_y), SKY_TOP, SKY_BOTTOM)
-	_draw_gradient(Rect2(-WIDE, water_y, WIDE * 2, 720.0 - water_y), WATER_TOP, WATER_BOTTOM)
+	_draw_gradient(Rect2(-WIDE, water_y, WIDE * 2, 720.0 - water_y), water_top, water_bottom)
 	if water_y > 0.0:
 		draw_line(Vector2(-WIDE, water_y), Vector2(WIDE, water_y), Color(1, 1, 1, 0.6), 4.0)
 
