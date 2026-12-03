@@ -19,6 +19,7 @@ signal title_requested
 const FishScene := preload("res://scenes/fish/fish.tscn")
 const PearlScene := preload("res://scenes/pearl/pearl.tscn")
 const SharkScene := preload("res://scenes/predators/shark.tscn")
+const SeaBirdScene := preload("res://scenes/predators/sea_bird.tscn")
 const InkCloudScene := preload("res://scenes/effects/ink_cloud.tscn")
 const TITLE_SCENE := "res://scenes/title/title_screen.tscn"
 
@@ -191,6 +192,8 @@ func _spawn_from_definition() -> void:
 		match definition.predator_kinds[i]:
 			"shark":
 				spawn_shark(at)
+			"sea_bird":
+				spawn_sea_bird_flock(at)
 
 
 func waterline_y() -> float:
@@ -221,6 +224,31 @@ func spawn_shark(world_position: Vector2) -> Node2D:
 	shark.position = world_position
 	predators.add_child(shark)
 	return shark
+
+
+## A flock of 5 to 8 sea birds gliding in the sky around `world_position`.
+## The size is picked from the position, so a level always gets the same
+## flocks. Returns the birds.
+func spawn_sea_bird_flock(world_position: Vector2, count: int = -1) -> Array[Node2D]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(world_position)
+	if count < 0:
+		count = rng.randi_range(Tuning.SEA_BIRD_FLOCK_MIN, Tuning.SEA_BIRD_FLOCK_MAX)
+	var birds: Array[Node2D] = []
+	var sky_bottom := maxf(waterline_y() - 12.0, 12.0)
+	for i in count:
+		var at := world_position + Vector2(i * 55.0 + rng.randf_range(-10, 10), rng.randf_range(-30, 30))
+		at.y = clampf(at.y, 10.0, sky_bottom)
+		var ahead := rng.randf_range(Tuning.SEA_BIRD_DIVE_AHEAD_MIN, Tuning.SEA_BIRD_DIVE_AHEAD_MAX)
+		birds.append(spawn_sea_bird(at, ahead))
+	return birds
+
+
+func spawn_sea_bird(world_position: Vector2, dive_ahead: float) -> Node2D:
+	var bird: Node2D = SeaBirdScene.instantiate()
+	bird.setup(world_position, dive_ahead, waterline_y())
+	predators.add_child(bird)
+	return bird
 
 
 ## Predators can't see the squid while it's camouflaged.
