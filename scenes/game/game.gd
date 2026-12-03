@@ -5,7 +5,7 @@ extends Node
 ## Spec: features/screens_and_settings.feature, features/pearls_and_levels.feature
 ##
 ##   (first launch, touch screens) Hand choice --> Title
-##   Title --Play--> level 1 --Next Level--> level 2 ... level 10 --> You Win
+##   Title --Play--> Intro --> level 1 --Next Level--> level 2 ... level 10 --> You Win
 ##   Game Over --Try Again--> level 1 (pearls reset)   --Title--> Title
 ##   You Win --Play Again--> Title
 
@@ -17,6 +17,7 @@ const LevelScene := preload("res://scenes/level/level.tscn")
 const YouWinScene := preload("res://scenes/screens/you_win.tscn")
 const SettingsScene := preload("res://scenes/screens/settings_screen.tscn")
 const HandChoiceScene := preload("res://scenes/screens/hand_choice.tscn")
+const IntroScene := preload("res://scenes/intro/intro.tscn")
 
 ## The input router levels listen to. Defaults to the autoload; tests pass
 ## their own.
@@ -66,10 +67,20 @@ func show_settings() -> void:
 	_show(screen_settings)
 
 
-## Play: a fresh dive from level 1. (The intro comes before it in Phase 3, step 5.)
+## Play: a fresh dive. The intro plays first, then level 1.
 func start_game() -> void:
 	dive.start_over()
-	start_level(dive.level)
+	show_intro()
+
+
+## The squid escapes the net while learning the controls (or the player skips).
+func show_intro() -> void:
+	var intro: Node2D = IntroScene.instantiate()
+	intro.router = router
+	intro.touch_screen = touch_screen
+	intro.left_handed = settings.is_left_handed()
+	intro.finished.connect(func() -> void: start_level(dive.level))
+	_show(intro)
 
 
 func start_level(number: int) -> void:

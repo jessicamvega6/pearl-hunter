@@ -59,7 +59,7 @@ func test_trying_again_starts_over_from_level_1() -> void:
 # Scenario: Returning to the title from Game Over
 func test_returning_to_the_title_from_game_over() -> void:
 	var run := GameHarness.new(self)
-	run.tap(run.screen.get_node("%Play"))
+	run.play_to_level_1()
 	run.get_eaten()
 
 	run.tap(run.screen.game_over.get_node("%Title"))
@@ -153,7 +153,7 @@ func test_changing_hands_in_settings_moves_the_defense_button() -> void:
 
 	run.tap(screen.get_node("%Left"))
 	run.tap(screen.get_node("%Back"))
-	run.tap(run.screen.get_node("%Play"))
+	run.play_to_level_1()
 
 	var level: Node2D = run.screen
 	var middle := level.get_viewport().get_visible_rect().size.x / 2.0
@@ -193,7 +193,7 @@ func test_the_hand_choice_is_remembered() -> void:
 
 	assert_bool(reopened.is_hand_choice()).is_false()
 	assert_bool(reopened.is_title()).is_true()
-	reopened.tap(reopened.screen.get_node("%Play"))
+	reopened.play_to_level_1()
 	var level: Node2D = reopened.screen
 	var middle := level.get_viewport().get_visible_rect().size.x / 2.0
 	assert_float(level.defense_button.get_global_rect().get_center().x).is_less(middle)
@@ -223,7 +223,7 @@ func _visible_buttons(node: Node) -> Array:
 # Scenario: No pause button during play
 func test_no_pause_button_during_play() -> void:
 	var run := GameHarness.new(self)
-	run.tap(run.screen.get_node("%Play"))
+	run.play_to_level_1()
 	run.wait(1.0)
 
 	assert_bool(run.is_level()).is_true()
@@ -236,7 +236,7 @@ func test_no_pause_button_during_play() -> void:
 # Scenario: Leaving the app freezes the game
 func test_leaving_the_app_freezes_the_game() -> void:
 	var run := GameHarness.new(self)
-	run.tap(run.screen.get_node("%Play"))
+	run.play_to_level_1()
 	var level: Node2D = run.screen
 	run.key_hold(KEY_RIGHT)  # boosting when the player leaves
 	run.wait(0.5)
@@ -273,3 +273,27 @@ func test_leaving_the_app_freezes_the_game() -> void:
 	run.wait(0.5)
 	assert_float(level.distance).is_greater(distance)
 	run.dispose()
+
+
+# Scenario: Starting the game
+func test_starting_the_game() -> void:
+	var run := GameHarness.new(self)
+
+	run.tap(run.screen.get_node("%Play"))
+
+	assert_bool(run.is_intro()).is_true()
+	var intro: Node2D = run.screen
+	# Play the whole intro.
+	run.key_hold(KEY_UP)
+	run.key_hold(KEY_DOWN)
+	run.key_hold(KEY_UP, false)
+	run.key_hold(KEY_DOWN, false)
+	run.key_hold(KEY_RIGHT)
+	run.key_hold(KEY_RIGHT, false)
+	run.key_hold(KEY_LEFT)
+	run.wait(intro.FREE_SECONDS + 0.1)
+
+	assert_bool(run.is_level()).is_true()
+	assert_int(run.screen.level_number).is_equal(1)
+	run.dispose()
+
