@@ -19,6 +19,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 
 InputRouter="*res://src/services/input_router.gd"
 Audio="*res://src/services/audio.gd"
+Haptics="*res://src/services/haptics.gd"
 
 [display]
 
