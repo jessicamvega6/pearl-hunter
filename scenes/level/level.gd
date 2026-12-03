@@ -112,6 +112,7 @@ func _ready() -> void:
 	motion.set_play_area(waterline_y())
 	motion.y = maxf(motion.top, 360.0)
 	scenery.waterline_y = waterline_y()
+	_apply_depth_look()
 	cave.waterline_y = waterline_y()
 	place_cave(level_length)
 	level_complete.next_level_pressed.connect(_on_next_level_pressed)
@@ -529,13 +530,48 @@ func _sync() -> void:
 	pearl_counter.total = pearls_total
 
 
+## Deeper levels: fewer sunlight rays, glowing specks, dimmer bubbles and a
+## darker HUD background (see DepthLook).
+func _apply_depth_look() -> void:
+	scenery.bubble_alpha = DepthLook.bubble_alpha(level_number)
+	scenery.glow_specks = DepthLook.glow_specks(level_number)
+	var backdrop := DepthLook.hud_backdrop(level_number)
+	var panel_style: StyleBoxFlat = meters.get_node("Panel").get_theme_stylebox("panel").duplicate()
+	panel_style.bg_color = backdrop
+	meters.get_node("Panel").add_theme_stylebox_override("panel", panel_style)
+	pearl_counter.backdrop = backdrop
+	queue_redraw()
+
+
 func _draw() -> void:
 	var water_y := waterline_y()
 	if water_y > 0.0:
 		_draw_gradient(Rect2(-WIDE, 0, WIDE * 2, water_y), SKY_TOP, SKY_BOTTOM)
 	_draw_gradient(Rect2(-WIDE, water_y, WIDE * 2, 720.0 - water_y), water_top, water_bottom)
+	_draw_light_rays(water_y, DepthLook.light_rays(level_number))
 	if water_y > 0.0:
-		draw_line(Vector2(-WIDE, water_y), Vector2(WIDE, water_y), Color(1, 1, 1, 0.6), 4.0)
+		# A shimmering waterline: alternating bright and soft dashes.
+		var x := -WIDE
+		var bright := true
+		while x < WIDE:
+			draw_line(Vector2(x, water_y), Vector2(x + 40.0, water_y),
+				Color(1, 1, 1, 0.75 if bright else 0.35), 5.0)
+			x += 40.0
+			bright = not bright
+
+
+## Slanted shafts of sunlight coming down from the surface.
+func _draw_light_rays(water_y: float, strength: float) -> void:
+	if strength <= 0.0:
+		return
+	for i in 6:
+		var x := 80.0 + i * 260.0
+		var top_width := 60.0 + (i % 3) * 30.0
+		var shaft := PackedVector2Array([Vector2(x, water_y), Vector2(x + top_width, water_y),
+			Vector2(x + top_width + 260.0, 720.0), Vector2(x + 160.0, 720.0)])
+		var alpha := 0.07 * strength
+		draw_polygon(shaft, PackedColorArray([Color(1, 1, 1, alpha), Color(1, 1, 1, alpha),
+			Color(1, 1, 1, 0.0), Color(1, 1, 1, 0.0)]))
 
 
 func _draw_gradient(rect: Rect2, top_color: Color, bottom_color: Color) -> void:
