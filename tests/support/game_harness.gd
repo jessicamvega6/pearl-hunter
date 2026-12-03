@@ -16,11 +16,16 @@ var now := 0.0
 var settings_path: String
 
 
-func _init(parent: Node, saved_settings: String = "", configure: Callable = Callable()) -> void:
+## Unless `first_launch` is true, the player has already chosen a hand (right),
+## so the game opens on the title screen.
+func _init(parent: Node, saved_settings: String = "", configure: Callable = Callable(),
+		first_launch: bool = false) -> void:
 	router = InputRouterScript.new()
 	router.clock = func() -> float: return now
 	settings_path = saved_settings if saved_settings != "" \
 		else "user://test_settings_%d.cfg" % randi()
+	if saved_settings == "" and not first_launch:
+		GameSettings.load_from(settings_path).set_value("hand", "right")
 	game = GameScene.instantiate()
 	game.router = router
 	game.settings_path = settings_path
@@ -92,3 +97,7 @@ func get_eaten() -> void:
 
 func is_settings() -> bool:
 	return screen.has_signal("back_pressed")
+
+
+func is_hand_choice() -> bool:
+	return screen.has_signal("hand_chosen")

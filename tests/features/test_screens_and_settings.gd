@@ -160,3 +160,50 @@ func test_changing_hands_in_settings_moves_the_defense_button() -> void:
 	assert_float(level.defense_button.get_global_rect().get_center().x).is_less(middle)
 	assert_bool(run.game.settings.is_left_handed()).is_true()
 	run.dispose()
+
+
+# --- Choosing a hand -----------------------------------------------------------
+
+# Scenario: The first launch asks which hand the player uses
+func test_the_first_launch_asks_which_hand_the_player_uses() -> void:
+	var run := GameHarness.new(self, "", Callable(), true)
+
+	assert_bool(run.is_hand_choice()).is_true()
+	assert_str(run.screen.get_node("%Question").text).is_equal("Which hand do you tap with?")
+	assert_str(run.screen.get_node("%Left").text).is_equal("Left")
+	assert_bool(run.screen.get_node("%Left").is_visible_in_tree()).is_true()
+	assert_str(run.screen.get_node("%Right").text).is_equal("Right")
+	assert_bool(run.screen.get_node("%Right").is_visible_in_tree()).is_true()
+
+	run.tap(run.screen.get_node("%Right"))
+
+	assert_bool(run.is_title()).is_true()
+	assert_str(run.game.settings.hand).is_equal("right")
+	run.dispose()
+
+
+# Scenario: The hand choice is remembered
+func test_the_hand_choice_is_remembered() -> void:
+	var first := GameHarness.new(self, "", Callable(), true)
+	first.tap(first.screen.get_node("%Left"))
+	var saved := first.settings_path
+	first.dispose(true)
+
+	var reopened := GameHarness.new(self, saved)
+
+	assert_bool(reopened.is_hand_choice()).is_false()
+	assert_bool(reopened.is_title()).is_true()
+	reopened.tap(reopened.screen.get_node("%Play"))
+	var level: Node2D = reopened.screen
+	var middle := level.get_viewport().get_visible_rect().size.x / 2.0
+	assert_float(level.defense_button.get_global_rect().get_center().x).is_less(middle)
+	reopened.dispose()
+
+
+# Scenario: Desktop browsers do not ask which hand
+func test_desktop_browsers_do_not_ask_which_hand() -> void:
+	var run := GameHarness.new(self, "", func(game: Node) -> void: game.touch_screen = false, true)
+
+	assert_bool(run.is_hand_choice()).is_false()
+	assert_bool(run.is_title()).is_true()
+	run.dispose()
