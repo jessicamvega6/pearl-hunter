@@ -31,6 +31,11 @@ const SEA_BIRD_FLOCK_MAX := 8
 const SEA_BIRD_HIT_SIZE := Vector2(34, 18)
 const SEA_BIRD_DIVE_AHEAD_MIN := 200.0  # a bird starts its dive when the squid is this
 const SEA_BIRD_DIVE_AHEAD_MAX := 520.0  # far behind it (each bird picks its own)
+const FISHING_NET_SIZE := Vector2(380, 330)
+const FISHING_NET_DROP_AHEAD := 520.0  # the net drops when the squid is this far behind it
+const FISHING_NET_REST_SECONDS := 1.0  # on the seabed before it's reeled up
+const FISHING_NET_REEL_SPEED := 1.5    # x squid normal speed, when reeled back up
+const CAUGHT_BOAT_SECONDS := 0.8       # the boat shows this long before Game Over
 
 # Being eaten
 const BLOOD_SECONDS := 3.0           # the blue blood cloud has faded by then
