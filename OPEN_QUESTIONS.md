@@ -38,7 +38,8 @@ When a question is settled, update the scenario, remove its tag, and move the qu
 | Sea bird group size | 5 to 8 birds |
 | When a sea bird dives | Each bird dives once, when the squid is 200–520 game px behind it (random per bird) |
 | Fishing net | 380 × 330 game px; drops when the squid is 520 px behind it; rests 1 s on the seabed, then is reeled up at 1.5 × squid speed |
-| Shark sight range | 200 game px |
+| Sight range (sharks, dolphins, seals, killer whales) | 200 game px each |
+| Body (hit box) sizes | killer whale 310 × 80, dolphin 150 × 32, shark 140 × 36, seal 130 × 40, sea bird 34 × 18 game px |
 | Predators' speed before they see the squid | 0.3 × squid normal speed, drifting toward the squid's side |
 | Death animation before Game Over | 2 s (the blood cloud keeps thinning behind Game Over and is gone by 3 s) |
 | Sky share of the screen | 50%, 45%, 40.5%, 36.45%, 5% for levels 1–5, then none |
