@@ -2,6 +2,8 @@ extends GdUnitTestSuite
 ## Spec: features/predators.feature
 ## Test names must match scenario names (see tools/check_spec_coverage.py).
 
+const Defense = DefenseSystem.Defense
+
 const KIND_NAMES := {
 	"sea_bird": "sea birds",
 	"dolphin": "dolphins",
@@ -154,3 +156,127 @@ func _files(dir_path: String) -> Array[String]:
 	for sub in dir.get_directories():
 		found.append_array(_files(dir_path.path_join(sub)))
 	return found
+
+
+# --- Sea birds ---------------------------------------------------------------
+
+## Level 1 (half sky) with the squid at `squid_y` on screen.
+func _bird_level(squid_y: float) -> LevelHarness:
+	var game := LevelHarness.new(self, 0.5)
+	game.level.motion.y = squid_y
+	return game
+
+
+## A bird gliding at `sky_y`, `ahead` px in front of the squid, that dives
+## when the squid is `dive_ahead` px behind it.
+func _bird_ahead(game: LevelHarness, ahead: float, dive_ahead: float, sky_y := 200.0) -> Node2D:
+	return game.level.spawn_sea_bird(Vector2(game.level.distance + ahead, sky_y), dive_ahead)
+
+
+func _wait_until(game: LevelHarness, done: Callable, limit := 5.0) -> void:
+	var stop := game.now + limit
+	while not done.call() and game.now < stop:
+		game.wait(1.0 / 60.0)
+
+
+# Scenario: Sea birds arrive in a group
+func test_sea_birds_arrive_in_a_group() -> void:
+	var game := LevelHarness.new(self, 0.5)
+	for x in [3000.0, 5200.0, 7400.0, 9100.0, 11300.0]:
+		var flock: Array[Node2D] = game.level.spawn_sea_bird_flock(Vector2(x, 200))
+		assert_int(flock.size()).is_between(Tuning.SEA_BIRD_FLOCK_MIN, Tuning.SEA_BIRD_FLOCK_MAX)
+		for bird in flock:
+			assert_float(bird.position.y).is_less(game.level.waterline_y())
+	assert_int(Tuning.SEA_BIRD_FLOCK_MIN).is_equal(5)
+	assert_int(Tuning.SEA_BIRD_FLOCK_MAX).is_equal(8)
+	game.dispose()
+
+
+# Scenario: A sea bird dives toward the squid
+func test_a_sea_bird_dives_toward_the_squid() -> void:
+	var game := _bird_level(420.0)  # in the top third of the sea (360 to 480)
+	var bird := _bird_ahead(game, 400.0, 300.0)
+
+	_wait_until(game, func() -> bool: return bird.is_diving())
+
+	assert_bool(bird.is_diving()).is_true()
+	var squid_on_screen := Vector2(Tuning.SQUID_SCREEN_X, 420.0)
+	assert_vector(bird.dive.target).is_equal(squid_on_screen)
+	# The squid moving away afterwards doesn't change where the bird dives.
+	game.key(KEY_DOWN, true)
+	game.wait(0.1)
+	assert_vector(bird.dive.target).is_equal(squid_on_screen)
+	game.dispose()
+
+
+# Scenario: Sea birds cannot reach below the top third of the sea
+func test_sea_birds_cannot_reach_below_the_top_third_of_the_sea() -> void:
+	var game := _bird_level(600.0)  # below the top third
+	var reach := SeaBirdDive.reach_y(game.level.waterline_y())
+	var flock: Array[Node2D] = game.level.spawn_sea_bird_flock(
+		Vector2(game.level.distance + 500.0, 200), Tuning.SEA_BIRD_FLOCK_MAX)
+	var deepest := 0.0
+
+	for i in 300:
+		game.wait(1.0 / 60.0)
+		for bird in flock:
+			deepest = maxf(deepest, bird.position.y)
+
+	assert_float(reach).is_equal(480.0)
+	assert_float(deepest).is_less_equal(reach + 0.01)
+	assert_float(deepest).is_greater(game.level.waterline_y())  # they did dive
+	assert_bool(game.level.dead).is_false()
+	game.dispose()
+
+
+# Scenario: Sea birds do not chase the squid
+func test_sea_birds_do_not_chase_the_squid() -> void:
+	var game := _bird_level(600.0)
+	var bird := _bird_ahead(game, 400.0, 300.0)
+	_wait_until(game, func() -> bool: return bird.is_diving())
+
+	_wait_until(game, func() -> bool: return bird.dive.state == SeaBirdDive.State.DONE)
+
+	assert_int(bird.dive.state).is_equal(SeaBirdDive.State.DONE)
+	assert_float(bird.position.y).is_less(game.level.waterline_y())
+	var where := bird.position
+	game.wait(2.0)
+	assert_vector(bird.position).is_equal(where)  # back in the sky, no second dive
+	game.dispose()
+
+
+# Scenario: Camouflage protects the squid from sea birds
+func test_camouflage_protects_the_squid_from_sea_birds() -> void:
+	var game := _bird_level(420.0)
+	var bird := _bird_ahead(game, 400.0, 300.0)
+	_wait_until(game, func() -> bool: return bird.is_diving())
+	game.level.defenses.ink_charges = 0
+	game.key(KEY_LEFT, true)
+	assert_bool(game.level.is_squid_visible()).is_false()
+
+	_wait_until(game, func() -> bool:
+		return bird.dive.state != SeaBirdDive.State.DIVING, 2.0)
+
+	assert_bool(Feeding.squid_hitbox(game.level.squid.position).intersects(bird.hitbox())).is_true()
+	assert_bool(game.level.dead).is_false()
+	game.dispose()
+
+
+# Scenario: Ink stuns a diving sea bird
+func test_ink_stuns_a_diving_sea_bird() -> void:
+	var game := _bird_level(420.0)
+	var bird := _bird_ahead(game, 400.0, 300.0)
+	_wait_until(game, func() -> bool:
+		return bird.is_diving() and bird.position.distance_to(game.level.squid.position) < 120.0)
+
+	game.key(KEY_LEFT, true)
+
+	assert_int(game.last_defense()).is_equal(Defense.INK)
+	assert_bool(bird.is_stunned(game.level.elapsed)).is_true()
+	var where := bird.position
+	game.wait(Tuning.INK_STUN_SECONDS - 0.1)
+	assert_vector(bird.position).is_equal(where)
+	assert_bool(bird.shows_question_marks()).is_true()
+	assert_bool(game.level.dead).is_false()
+	game.dispose()
+
