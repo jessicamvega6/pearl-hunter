@@ -110,6 +110,39 @@ func test_all_settings_are_on_by_default() -> void:
 	run.dispose()
 
 
+# Scenario: Turning music off
+func test_turning_music_off() -> void:
+	var run := GameHarness.new(self)
+	assert_str(run.audio.current_music()).is_equal("title")  # music is playing
+	var screen := _open_settings(run)
+
+	(screen.get_node("%Music") as CheckButton).button_pressed = false
+
+	assert_str(run.audio.current_music()).is_empty()
+	run.dispose()
+
+
+# Scenario: Turning sound effects off
+func test_turning_sound_effects_off() -> void:
+	var run := GameHarness.new(self)
+	var screen := _open_settings(run)
+	var toggle: CheckButton = screen.get_node("%SoundEffects")
+	assert_bool(toggle.button_pressed).is_true()
+
+	toggle.button_pressed = false
+
+	assert_bool(toggle.button_pressed).is_false()
+	run.tap(screen.get_node("%Back"))
+	run.play_to_level_1()
+	var level: Node2D = run.screen
+	level.spawn_pearl(Vector2(level.distance + 80.0, level.motion.y))
+	level.spawn_fish(Vector2(level.distance + 200.0, level.motion.y))
+	run.key_hold(KEY_LEFT)
+	run.wait(1.0)
+	assert_array(run.audio.played).is_empty()  # none from then on
+	run.dispose()
+
+
 # Scenario: The haptics toggle is hidden where vibration is not supported
 func test_the_haptics_toggle_is_hidden_where_vibration_is_not_supported() -> void:
 	var run := GameHarness.new(self, "", func(game: Node) -> void:
