@@ -75,3 +75,29 @@ func test_a_level_scene_spawns_every_predator_in_its_definition() -> void:
 	assert_int(birds.size()).is_between(kinds.count("sea_bird") * Tuning.SEA_BIRD_FLOCK_MIN,
 		kinds.count("sea_bird") * Tuning.SEA_BIRD_FLOCK_MAX)
 	assert_int(spawned.size() - birds.size()).is_equal(kinds.size() - kinds.count("sea_bird"))
+
+
+func test_flocks_fly_well_inside_the_sky_not_against_the_top_edge() -> void:
+	for level in Levels.all():
+		var sky := level.waterline_y()
+		for i in level.predator_kinds.size():
+			if level.predator_kinds[i] != "sea_bird":
+				continue
+			var y := level.predator_positions[i].y
+			if sky >= 100.0:
+				assert_float(y).is_between(sky * 0.3 - 0.5, sky * 0.7 + 0.5)
+			else:
+				assert_float(y).is_equal_approx(sky / 2.0, 1.0)
+
+
+func test_every_bird_in_a_flock_is_fully_on_screen() -> void:
+	var level: Node2D = auto_free(load("res://scenes/level/level.tscn").instantiate())
+	level.definition = Levels.load_level(3)
+	level.router = auto_free(preload("res://src/services/input_router.gd").new())
+	add_child(level)
+	level.set_physics_process(false)
+
+	for bird in level.predators.get_children():
+		if bird.display_name == "a sea bird":
+			assert_float(bird.position.y).is_greater_equal(26.0)  # wings reach 10 px above
+			assert_float(bird.position.y).is_less(level.waterline_y())
