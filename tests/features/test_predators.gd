@@ -280,3 +280,114 @@ func test_ink_stuns_a_diving_sea_bird() -> void:
 	assert_bool(game.level.dead).is_false()
 	game.dispose()
 
+
+
+# --- The fishing net ---------------------------------------------------------
+
+## Level 10 (no sky).
+func _net_level() -> LevelHarness:
+	return LevelHarness.new(self, 0.0, func(level: Node) -> void: level.level_number = 10)
+
+
+# Scenario: The fishing net drops from above without warning
+func test_the_fishing_net_drops_from_above_without_warning() -> void:
+	var game := _net_level()
+	var net: Node2D = game.level.spawn_fishing_net(game.level.distance + 1500.0)
+	var world_nodes: int = game.level.world.get_child_count()
+	var hud_nodes: int = game.level.get_node("HUD").get_child_count()
+
+	# Before it drops there's nothing to see: no net, shadow or warning.
+	game.wait(1.0)
+	assert_int(net.drop.state).is_equal(NetDrop.State.WAITING)
+	assert_bool(net.visible).is_false()
+	assert_bool(net.hitbox().has_area()).is_false()
+	assert_int(game.level.world.get_child_count()).is_equal(world_nodes)
+	assert_int(game.level.get_node("HUD").get_child_count()).is_equal(hud_nodes)
+
+	_wait_until(game, func() -> bool: return net.drop.state == NetDrop.State.FALLING)
+	assert_bool(net.visible).is_true()
+	assert_float(net.drop.bottom()).is_less(30.0)  # it comes from above the screen
+	var top: float = net.drop.top
+	game.wait(0.25)
+	assert_float(net.drop.top - top).is_equal_approx(
+		Tuning.FISHING_NET_FALL_SPEED * Tuning.NORMAL_SWIM_SPEED * 0.25, 1.0)
+	# It falls all the way through the water to the seabed.
+	game.level.motion.y = game.level.motion.top  # (out of its way, for this test)
+	_wait_until(game, func() -> bool: return net.drop.state != NetDrop.State.FALLING)
+	assert_float(net.drop.bottom()).is_equal(720.0)
+	game.dispose()
+
+
+# Scenario Outline: No defense protects the squid from the fishing net
+func test_no_defense_protects_the_squid_from_the_fishing_net(state: String, test_parameters := [
+	["camouflaged"],
+	["inside its own ink cloud"],
+	["boosting"],
+]) -> void:
+	var game := _net_level()
+	match state:
+		"camouflaged":
+			game.level.defenses.ink_charges = 0
+			game.key(KEY_LEFT, true)
+			assert_bool(game.level.is_squid_visible()).is_false()
+		"inside its own ink cloud":
+			game.key(KEY_LEFT, true)
+			assert_int(game.last_defense()).is_equal(Defense.INK)
+		"boosting":
+			game.key(KEY_RIGHT, true)
+			assert_bool(game.is_boosting()).is_true()
+	var net: Node2D = game.level.spawn_fishing_net(game.level.distance + 600.0)
+
+	_wait_until(game, func() -> bool: return game.level.dead, 4.0)
+
+	assert_object(game.level.caught_in).is_same(net)
+	game.dispose()
+
+
+# Scenario: Ink does not stop the fishing net
+func test_ink_does_not_stop_the_fishing_net() -> void:
+	var game := _net_level()
+	var net: Node2D = game.level.spawn_fishing_net(game.level.distance + 500.0)
+	_wait_until(game, func() -> bool: return net.drop.state == NetDrop.State.FALLING)
+	game.wait(0.3)
+	var top: float = net.drop.top
+
+	game.key(KEY_LEFT, true)
+	game.wait(0.1)
+
+	assert_int(game.last_defense()).is_equal(Defense.INK)
+	assert_bool(net.is_stunned(game.level.elapsed)).is_false()
+	assert_float(net.drop.top).is_greater(top)
+	game.dispose()
+
+
+# Scenario: Being caught in the fishing net ends the game
+func test_being_caught_in_the_fishing_net_ends_the_game() -> void:
+	var game := _net_level()
+	var net: Node2D = game.level.spawn_fishing_net(game.level.distance + 600.0)
+	_wait_until(game, func() -> bool: return game.level.dead, 4.0)
+	var squid: Node2D = game.level.squid
+
+	# Tangled in the net, with no blue blood.
+	assert_bool(squid.visible).is_true()
+	assert_float(squid.modulate.a).is_equal(1.0)
+	assert_bool(net.drop.rect().intersects(Feeding.squid_hitbox(squid.position))).is_true()
+	assert_bool(game.level.blood.is_playing()).is_false()
+	# No control.
+	assert_bool(game.router.enabled).is_false()
+	var y := squid.position.y
+	game.key(KEY_DOWN, true)
+	game.wait(0.2)
+	assert_float(squid.position.y).is_less(y)  # it's being reeled up, not steered down
+
+	# Reeled up to the surface and pulled aboard the boat from the intro.
+	_wait_until(game, func() -> bool: return net.drop.state == NetDrop.State.GONE, 5.0)
+	assert_float(squid.position.y).is_less(0.0)
+	assert_bool(game.level.boat.is_in_view()).is_true()
+	assert_bool(game.level.game_over.visible).is_false()
+
+	game.wait(Tuning.CAUGHT_BOAT_SECONDS + 0.05)
+	assert_bool(game.level.game_over.visible).is_true()
+	assert_str(game.level.game_over.get_node("%CauseLabel").text) \
+		.is_equal("Caught in the net on level 10")
+	game.dispose()
