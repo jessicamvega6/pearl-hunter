@@ -9,6 +9,9 @@ const ROCK := Color("#152B3F")
 const ROCK_EDGE := Color("#1F3A52")
 const DARK := Color("#020B14")
 const GLOW := Color(1.0, 0.82, 0.48)
+const SUNLIT_ROCK := Color("#5E6D79")   # the headland above the water, in sunlight
+const SUNLIT_RIM := Color("#8494A0")
+const WET_ROCK := Color("#3A4A57")       # the band just above the waterline
 const DEPTH := 4000.0            # how far the rock reaches past its face (past any screen edge)
 const MOUTH_HALF_HEIGHT := 85.0  # the mouth is about 170 px tall
 const MOUTH_HALF_WIDTH := 70.0   # and 140 px wide
@@ -19,6 +22,12 @@ var waterline_y := 0.0:
 	set(value):
 		waterline_y = value
 		queue_redraw()
+
+
+## On levels with sky, the rock rises out of the water as a headland, up to
+## this height. Returns the waterline when there's no sky.
+func headland_top() -> float:
+	return waterline_y * 0.22 if waterline_y > 0.0 else 0.0
 
 
 ## True once the squid's hitbox touches the rock face, at any height.
@@ -39,6 +48,8 @@ func _draw() -> void:
 	var top := waterline_y
 	var my := _mouth_y()
 	var h := MOUTH_HALF_HEIGHT
+	if top > 0.0:
+		_draw_headland(top)
 	# The rock face: a slightly jagged edge from the waterline to the seabed.
 	var face := PackedVector2Array([Vector2(24, top), Vector2(DEPTH, top), Vector2(DEPTH, 720),
 		Vector2(-6, 720), Vector2(8, 640), Vector2(-4, 560), Vector2(14, my + h + 30.0),
@@ -57,6 +68,34 @@ func _draw() -> void:
 	# A faint golden glow deep inside.
 	for i in 12:
 		draw_circle(center + Vector2(18, 10), h * (0.45 - i * 0.035), Color(GLOW, 0.05))
+
+
+## The rock above the water on levels with sky: a sunlit cliff rising from the
+## waterline to a jagged top, with a highlighted rim and a wet, darker band
+## where the sea meets it, so the cave doesn't end in a flat cut.
+func _draw_headland(waterline: float) -> void:
+	var peak := headland_top()
+	var rise := waterline - peak
+	var outline := [Vector2(-14, waterline), Vector2(6, waterline - rise * 0.25),
+		Vector2(-2, waterline - rise * 0.45), Vector2(22, waterline - rise * 0.62),
+		Vector2(40, waterline - rise * 0.8), Vector2(78, peak + 14.0), Vector2(120, peak + 2.0),
+		Vector2(170, peak + 10.0), Vector2(230, peak), Vector2(300, peak + 8.0),
+		Vector2(380, peak - 4.0), Vector2(470, peak + 6.0), Vector2(DEPTH, peak + 6.0)]
+	var cliff := PackedVector2Array(outline)
+	cliff.append(Vector2(DEPTH, waterline))
+	draw_colored_polygon(cliff, SUNLIT_ROCK)
+	# Sunlit rim along the top and the seaward face.
+	draw_polyline(PackedVector2Array(outline), SUNLIT_RIM, 4.0, true)
+	# A few cracks and ledges.
+	for crack in [[Vector2(60, peak + 50.0), Vector2(90, peak + 90.0)],
+			[Vector2(160, peak + 40.0), Vector2(150, peak + 110.0)],
+			[Vector2(260, peak + 70.0), Vector2(300, peak + 100.0)]]:
+		if crack[1].y < waterline - 10.0:
+			draw_line(crack[0], crack[1], WET_ROCK, 3.0)
+	# Wet, darker rock just above the waterline.
+	var band := minf(26.0, rise * 0.3)
+	draw_colored_polygon(PackedVector2Array([Vector2(-14, waterline), Vector2(-6, waterline - band),
+		Vector2(DEPTH, waterline - band), Vector2(DEPTH, waterline)]), WET_ROCK)
 
 
 ## An uneven arch: taller than wide, flatter along the bottom, with a few bumps.
