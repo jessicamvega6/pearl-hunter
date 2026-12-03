@@ -101,3 +101,10 @@ func is_settings() -> bool:
 
 func is_hand_choice() -> bool:
 	return screen.has_signal("hand_chosen")
+
+
+func key_hold(keycode: Key, pressed: bool = true) -> void:
+	var event := InputEventKey.new()
+	event.keycode = keycode
+	event.pressed = pressed
+	router._input(event)
