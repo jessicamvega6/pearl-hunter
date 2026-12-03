@@ -18,7 +18,12 @@ signal title_requested
 
 const FishScene := preload("res://scenes/fish/fish.tscn")
 const PearlScene := preload("res://scenes/pearl/pearl.tscn")
-const SharkScene := preload("res://scenes/predators/shark.tscn")
+const CreatureScenes := {
+	"shark": preload("res://scenes/predators/shark.tscn"),
+	"dolphin": preload("res://scenes/predators/dolphin.tscn"),
+	"seal": preload("res://scenes/predators/seal.tscn"),
+	"killer_whale": preload("res://scenes/predators/killer_whale.tscn"),
+}
 const SeaBirdScene := preload("res://scenes/predators/sea_bird.tscn")
 const FishingNetScene := preload("res://scenes/fishing/fishing_net.tscn")
 const BoatScene := preload("res://scenes/fishing/boat.tscn")
@@ -200,8 +205,8 @@ func _spawn_from_definition() -> void:
 	for i in definition.predator_kinds.size():
 		var at := definition.predator_positions[i]
 		match definition.predator_kinds[i]:
-			"shark":
-				spawn_shark(at)
+			"shark", "dolphin", "seal", "killer_whale":
+				spawn_sea_creature(definition.predator_kinds[i], at)
 			"sea_bird":
 				spawn_sea_bird_flock(at)
 			"fishing_net":
@@ -230,12 +235,17 @@ func spawn_pearl(world_position: Vector2) -> Node2D:
 	return pearl
 
 
-## Puts a shark in the world at `world_position`.
+## Puts a sea creature ("shark", "dolphin", "seal" or "killer_whale") in the
+## world at `world_position`.
+func spawn_sea_creature(kind: String, world_position: Vector2) -> Node2D:
+	var creature: Node2D = CreatureScenes[kind].instantiate()
+	creature.position = world_position
+	predators.add_child(creature)
+	return creature
+
+
 func spawn_shark(world_position: Vector2) -> Node2D:
-	var shark: Node2D = SharkScene.instantiate()
-	shark.position = world_position
-	predators.add_child(shark)
-	return shark
+	return spawn_sea_creature("shark", world_position)
 
 
 ## A flock of 5 to 8 sea birds gliding in the sky around `world_position`.
