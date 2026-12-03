@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 
 func test_caught_in_the_net_the_music_stops_and_the_sound_waits_for_game_over() -> void:
 	var game := LevelHarness.new(self)
-	game.audio.play_music("level")
+	game.audio.play_music("deep")
 	var net: Node2D = game.level.spawn_fishing_net(game.level.distance + Tuning.FISHING_NET_DROP_AHEAD)
 	var stop := game.now + 9.0
 	while not game.level.dead and game.now < stop:
