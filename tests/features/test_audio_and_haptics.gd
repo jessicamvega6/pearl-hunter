@@ -1,0 +1,118 @@
+extends GdUnitTestSuite
+## Spec: features/audio_and_haptics.feature
+## Test names must match scenario names (see tools/check_spec_coverage.py).
+
+
+## A game on the title screen, with Music and Sound Effects set as given.
+func _game(music: bool = true, sound_effects: bool = true) -> GameHarness:
+	var run := GameHarness.new(self)
+	run.game.settings.set_value("music", music)
+	run.game.settings.set_value("sound_effects", sound_effects)
+	return run
+
+
+# Scenario: Title music plays
+func test_title_music_plays() -> void:
+	var run := _game()
+
+	assert_bool(run.is_title()).is_true()
+	assert_str(run.audio.current_music()).is_equal("title")
+	run.dispose()
+
+
+# Scenario: Level music plays
+func test_level_music_plays() -> void:
+	var run := _game()
+
+	run.play_to_level_1()
+
+	assert_str(run.audio.current_music()).is_equal("level")
+	run.dispose()
+
+
+# Scenario: No music when music is off
+func test_no_music_when_music_is_off() -> void:
+	var run := _game(false)
+
+	run.play_to_level_1()
+
+	assert_str(run.audio.current_music()).is_empty()
+	run.dispose()
+
+
+# Scenario Outline: Sound effects play for game events
+func test_sound_effects_play_for_game_events(event: String, sound: String, test_parameters := [
+	["the squid collects a pearl", "pearl"],
+	["the squid eats a fish", "gulp"],
+	["the squid starts boosting", "whoosh"],
+	["ink is deployed", "ink splash"],
+	["camouflage is deployed", "shimmer"],
+	["the player taps the defense button during cooldown", "denied"],
+	["the squid is eaten", "chomp"],
+	["the squid enters the cave", "level complete"],
+]) -> void:
+	var game := LevelHarness.new(self)
+	match event:
+		"the squid collects a pearl":
+			game.put_pearl_ahead(80.0)
+			game.wait(0.6)
+		"the squid eats a fish":
+			game.put_fish_ahead(80.0)
+			game.wait(0.6)
+		"the squid starts boosting":
+			game.key(KEY_RIGHT, true)
+		"ink is deployed":
+			game.key(KEY_LEFT, true)
+		"camouflage is deployed":
+			game.level.defenses.ink_charges = 0
+			game.key(KEY_LEFT, true)
+		"the player taps the defense button during cooldown":
+			game.tap_defense_button()
+			game.wait(1.0)
+			game.tap_defense_button()
+		"the squid is eaten":
+			game.put_shark_ahead(150.0)
+			game.wait(1.5)
+		"the squid enters the cave":
+			game.level.place_cave(game.level.distance + 150.0)
+			game.wait(1.0)
+
+	assert_array(game.audio.played).contains([sound.replace(" ", "_")])
+	game.dispose()
+
+
+# Scenario: Sound effects still play when only music is off
+func test_sound_effects_still_play_when_only_music_is_off() -> void:
+	var run := _game(false, true)
+	run.play_to_level_1()
+	var level: Node2D = run.screen
+	level.spawn_pearl(Vector2(level.distance + 80.0, level.motion.y))
+
+	run.wait(0.6)
+
+	assert_array(run.audio.played).contains(["pearl"])
+	run.dispose()
+
+
+# Scenario: No sound effects when sound effects are off
+func test_no_sound_effects_when_sound_effects_are_off() -> void:
+	var run := _game(true, false)
+	run.play_to_level_1()
+	var level: Node2D = run.screen
+	level.spawn_pearl(Vector2(level.distance + 80.0, level.motion.y))
+
+	run.wait(0.6)
+
+	assert_int(level.pearls_collected).is_equal(1)
+	assert_array(run.audio.played).is_empty()
+	run.dispose()
+
+
+# Scenario: Music still plays when only sound effects are off
+func test_music_still_plays_when_only_sound_effects_are_off() -> void:
+	var run := _game(true, false)
+
+	run.play_to_level_1()
+
+	assert_str(run.audio.current_music()).is_equal("level")
+	run.dispose()

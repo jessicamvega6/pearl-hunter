@@ -22,6 +22,8 @@ const IntroScene := preload("res://scenes/intro/intro.tscn")
 ## The input router levels listen to. Defaults to the autoload; tests pass
 ## their own.
 var router: Node
+## Music and sound effects. Defaults to the Audio autoload; tests pass their own.
+var audio: Node
 ## Where settings are saved. Tests use their own file.
 var settings_path := GameSettings.DEFAULT_PATH
 var settings: GameSettings
@@ -37,6 +39,10 @@ func _ready() -> void:
 	if router == null:
 		router = get_node_or_null("/root/InputRouter")
 	settings = GameSettings.load_from(settings_path)
+	if audio == null:
+		audio = get_node_or_null("/root/Audio")
+	if audio:
+		audio.settings = settings
 	if touch_screen and settings.hand == "":
 		show_hand_choice()
 	else:
@@ -58,6 +64,7 @@ func show_title() -> void:
 	title.play_pressed.connect(start_game)
 	title.settings_pressed.connect(show_settings)
 	_show(title)
+	_music("title")
 
 
 func show_settings() -> void:
@@ -87,6 +94,7 @@ func start_level(number: int) -> void:
 	var level: Node2D = LevelScene.instantiate()
 	level.definition = Levels.load_level(number)
 	level.router = router
+	level.audio = audio
 	level.touch_screen = touch_screen
 	level.left_handed = settings.is_left_handed()
 	level.is_final_level = number >= Levels.COUNT
@@ -96,6 +104,7 @@ func start_level(number: int) -> void:
 	level.try_again_requested.connect(_on_try_again)
 	level.title_requested.connect(show_title)
 	_show(level)
+	_music("level")
 
 
 func show_you_win() -> void:
@@ -120,6 +129,11 @@ func _on_next_level() -> void:
 func _on_try_again() -> void:
 	dive.start_over()
 	start_level(dive.level)
+
+
+func _music(track: String) -> void:
+	if audio:
+		audio.play_music(track)
 
 
 func _show(next: Node) -> void:

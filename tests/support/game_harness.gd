@@ -5,9 +5,13 @@ extends RefCounted
 
 const GameScene := preload("res://scenes/game/game.tscn")
 const InputRouterScript := preload("res://src/services/input_router.gd")
+const AudioScript := preload("res://src/services/audio.gd")
 
 var game: Node
 var router: Node
+## Records what music and sound effects were asked for (it isn't in the tree,
+## so nothing is heard).
+var audio: Node
 var now := 0.0
 
 
@@ -28,6 +32,8 @@ func _init(parent: Node, saved_settings: String = "", configure: Callable = Call
 		GameSettings.load_from(settings_path).set_value("hand", "right")
 	game = GameScene.instantiate()
 	game.router = router
+	audio = AudioScript.new()
+	game.audio = audio
 	game.settings_path = settings_path
 	game.vibration_supported = true
 	game.touch_screen = true
@@ -39,6 +45,7 @@ func _init(parent: Node, saved_settings: String = "", configure: Callable = Call
 func dispose(keep_settings: bool = false) -> void:
 	game.queue_free()
 	router.free()
+	audio.free()
 	if not keep_settings:
 		DirAccess.remove_absolute(settings_path)
 

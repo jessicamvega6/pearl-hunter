@@ -5,10 +5,13 @@ extends RefCounted
 
 const LevelScene := preload("res://scenes/level/level.tscn")
 const InputRouterScript := preload("res://src/services/input_router.gd")
+const AudioScript := preload("res://src/services/audio.gd")
 const MIDDLE := Vector2(640, 400)
 
 var level: Node2D
 var router: Node
+## Records the sound effects the level asks for (nothing is heard).
+var audio: Node
 var now := 0.0
 
 
@@ -25,6 +28,8 @@ func _init(parent: Node, sky_share: float = 0.0, configure: Callable = Callable(
 	if configure.is_valid():
 		configure.call(level)
 	level.router = router
+	audio = AudioScript.new()
+	level.audio = audio
 	parent.add_child(level)
 	level.set_physics_process(false)
 
@@ -32,6 +37,7 @@ func _init(parent: Node, sky_share: float = 0.0, configure: Callable = Callable(
 func dispose() -> void:
 	level.queue_free()
 	router.free()
+	audio.free()
 
 
 var motion: SquidMotion:
