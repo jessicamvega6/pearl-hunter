@@ -70,7 +70,7 @@ func wait(seconds: float, frame: float = 1.0 / 60.0) -> void:
 		var step := minf(frame, left)
 		now += step
 		router._process(step)
-		if is_level():
+		if screen.has_method("tick"):
 			screen.set_physics_process(false)
 			screen.tick(step)
 		left -= step
@@ -107,4 +107,29 @@ func key_hold(keycode: Key, pressed: bool = true) -> void:
 	var event := InputEventKey.new()
 	event.keycode = keycode
 	event.pressed = pressed
+	router._input(event)
+
+
+func is_intro() -> bool:
+	return screen.has_signal("finished")
+
+
+## Title -> Play -> Skip: straight into level 1.
+func play_to_level_1() -> void:
+	tap(screen.get_node("%Play"))
+	tap(screen.get_node("%Skip"))
+
+
+func touch(index: int, position: Vector2, pressed: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = index
+	event.position = position
+	event.pressed = pressed
+	router._input(event)
+
+
+func drag(index: int, position: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.index = index
+	event.position = position
 	router._input(event)

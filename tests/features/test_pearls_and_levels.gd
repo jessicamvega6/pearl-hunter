@@ -140,7 +140,7 @@ func test_completing_the_final_level() -> void:
 # Scenario: The pearl total counts every level
 func test_the_pearl_total_counts_every_level() -> void:
 	var run := GameHarness.new(self)
-	run.tap(run.screen.get_node("%Play"))
+	run.play_to_level_1()
 	for level in range(1, 10):
 		assert_int(run.screen.level_number).is_equal(level)
 		run.finish_level(9)
@@ -164,7 +164,7 @@ func test_closing_the_game_resets_progress() -> void:
 	var reopened := GameHarness.new(self)
 
 	assert_bool(reopened.is_title()).is_true()
-	reopened.tap(reopened.screen.get_node("%Play"))
+	reopened.play_to_level_1()
 	assert_int(reopened.screen.level_number).is_equal(1)
 	reopened.dispose()
 
