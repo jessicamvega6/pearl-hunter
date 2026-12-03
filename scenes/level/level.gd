@@ -53,6 +53,11 @@ const WIDE := 6000.0  # wider than any screen, so wide phones never see an edge
 ## Touch screens get a tappable defense button; desktop browsers get a
 ## display-only one with a Left arrow hint.
 @export var touch_screen := DisplayServer.is_touchscreen_available()
+## On the last level, reaching the cave goes straight to You Win (the game
+## shows it) instead of Level Complete.
+@export var is_final_level := false
+## Pearls from earlier levels on this dive, so Game Over can show the total.
+@export var dive_pearls_before := 0
 ## Puts the defense button bottom-left and the meters bottom-right.
 ## Set from the player's hand choice (Phase 3).
 @export var left_handed := false
@@ -433,7 +438,7 @@ func _animate_death(delta: float) -> void:
 		_animate_caught(delta)
 		return
 	if _death_time >= Tuning.DEATH_ANIMATION_SECONDS and not game_over.visible:
-		game_over.show_result(_cause, level_number, pearls_collected)
+		game_over.show_result(_cause, level_number, dive_pearls_before + pearls_collected)
 
 
 func _animate_caught(delta: float) -> void:
@@ -453,7 +458,7 @@ func _animate_caught(delta: float) -> void:
 	if drop.state == NetDrop.State.GONE:
 		_boat_time += delta
 		if _boat_time >= Tuning.CAUGHT_BOAT_SECONDS and not game_over.visible:
-			game_over.show_result(_cause, level_number, pearls_collected)
+			game_over.show_result(_cause, level_number, dive_pearls_before + pearls_collected)
 
 
 func _on_try_again_pressed() -> void:
@@ -502,7 +507,8 @@ func _complete() -> void:
 	finished = true
 	squid.visible = false
 	var rating := PearlRating.for_level(pearls_collected, pearls_total)
-	level_complete.show_result(level_number, pearls_collected, pearls_total)
+	if not is_final_level:
+		level_complete.show_result(level_number, pearls_collected, pearls_total)
 	completed.emit(pearls_collected, pearls_total, rating)
 
 
