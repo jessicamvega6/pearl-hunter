@@ -75,21 +75,87 @@ func test_the_fishing_net_falls_as_fast_as_a_sea_bird_dives() -> void:
 	assert_float(Tuning.FISHING_NET_FALL_SPEED).is_equal(Tuning.SEA_BIRD_DIVE_SPEED)
 
 
+# Scenario Outline: Sea creatures hunt a visible squid
+func test_sea_creatures_hunt_a_visible_squid(predator: String, test_parameters := [
+	["killer whale"],
+	["shark"],
+	["dolphin"],
+	["seal"],
+]) -> void:
+	var game := LevelHarness.new(self)
+	var creature := game.put_creature_ahead(predator.replace(" ", "_"), 700.0)
+	game.level.motion.y = 300.0  # a little above it, so "toward the squid" is clear
+	assert_bool(game.level.is_squid_visible()).is_true()
+	assert_bool(creature.is_hunting(game.level.squid.position, true)).is_false()
+
+	_wait_until(game, func() -> bool:
+		return creature.position.distance_to(game.level.squid.position) <= creature.sight_range, 4.0)
+	game.wait(0.05)
+
+	var toward: Vector2 = (game.level.squid.position - creature.position).normalized()
+	assert_bool(creature.is_hunting(game.level.squid.position, true)).is_true()
+	assert_float(creature.velocity.normalized().dot(toward)).is_greater(0.99)
+	assert_float(creature.velocity.length()).is_equal_approx(
+		creature.speed * Tuning.NORMAL_SWIM_SPEED, 0.5)
+	game.dispose()
+
+
+# Scenario: Predators do not hunt a camouflaged squid
+func test_predators_do_not_hunt_a_camouflaged_squid() -> void:
+	var game := LevelHarness.new(self)
+	var dolphin := game.put_creature_ahead("dolphin", Tuning.DOLPHIN_SIGHT_RANGE + 200.0)
+	game.level.motion.y = 250.0
+	game.level.defenses.ink_charges = 0
+	game.key(KEY_LEFT, true)
+	assert_bool(game.level.is_squid_visible()).is_false()
+
+	game.wait(0.8)
+
+	assert_float(dolphin.position.distance_to(game.level.squid.position)).is_less(dolphin.sight_range)
+	assert_bool(dolphin.is_hunting(game.level.squid.position, game.level.is_squid_visible())).is_false()
+	# It only drifts along; it doesn't turn toward the squid above it.
+	assert_float(dolphin.velocity.y).is_equal(0.0)
+	game.dispose()
+
+
+# Scenario: Killer whales have the largest body
+func test_killer_whales_have_the_largest_body() -> void:
+	var whale_area := Tuning.KILLER_WHALE_HIT_SIZE.x * Tuning.KILLER_WHALE_HIT_SIZE.y
+	for size in [Tuning.SHARK_HIT_SIZE, Tuning.DOLPHIN_HIT_SIZE, Tuning.SEAL_HIT_SIZE,
+			Tuning.SEA_BIRD_HIT_SIZE]:
+		assert_float(whale_area).is_greater(size.x * size.y)
+		assert_float(Tuning.KILLER_WHALE_HIT_SIZE.x).is_greater(size.x)
+
+	# Touching the tip of its tail counts too, not just its mouth: the whale
+	# faces left, so its tail is the right-hand end of its body.
+	var game := LevelHarness.new(self)
+	var squid: Vector2 = game.level.squid.position
+	var whale: Node2D = game.level.spawn_sea_creature("killer_whale", squid)
+	whale.position.x = squid.x - Tuning.SQUID_HIT_SIZE.x / 2.0 - Tuning.KILLER_WHALE_HIT_SIZE.x / 2.0 + 10.0
+	var overlap := Feeding.squid_hitbox(squid).intersection(whale.hitbox())
+	assert_float(overlap.size.x).is_equal_approx(10.0, 0.01)
+	assert_float(overlap.position.x).is_greater(whale.position.x + Tuning.KILLER_WHALE_HIT_SIZE.x / 2.0 - 11.0)
+
+	game.level._check_eaten()
+
+	assert_bool(game.level.dead).is_true()
+	game.dispose()
+
+
 # Scenario: The squid is eaten by a predator
-# The spec's example is a killer whale; killer whales arrive in step 8 of
-# PLAN.md, and every predator eats the squid the same way, so this uses a shark.
 func test_the_squid_is_eaten_by_a_predator() -> void:
 	var game := LevelHarness.new(self)
 	var causes := []
 	game.level.died.connect(func(cause: String) -> void: causes.append(cause))
-	game.put_shark_ahead(250.0)
+	var whale := game.put_creature_ahead("killer_whale", 400.0)
+	assert_bool(whale.is_stunned(game.level.elapsed)).is_false()
 	assert_bool(game.level.is_squid_visible()).is_true()
 
 	while not game.level.dead and game.now < 3.0:
 		game.wait(1.0 / 60.0)
 
 	assert_bool(game.level.dead).is_true()
-	assert_array(causes).contains_exactly(["a shark"])
+	assert_array(causes).contains_exactly(["a killer whale"])
 	assert_bool(game.level.blood.is_playing()).is_true()
 	assert_bool(game.router.enabled).is_false()
 	var y := game.squid_y()
