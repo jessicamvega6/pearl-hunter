@@ -6,12 +6,15 @@ extends RefCounted
 const GameScene := preload("res://scenes/game/game.tscn")
 const InputRouterScript := preload("res://src/services/input_router.gd")
 const AudioScript := preload("res://src/services/audio.gd")
+const HapticsScript := preload("res://src/services/haptics.gd")
 
 var game: Node
 var router: Node
 ## Records what music and sound effects were asked for (it isn't in the tree,
 ## so nothing is heard).
 var audio: Node
+## Records the vibrations asked for (nothing buzzes).
+var haptics: Node
 var now := 0.0
 
 
@@ -34,6 +37,8 @@ func _init(parent: Node, saved_settings: String = "", configure: Callable = Call
 	game.router = router
 	audio = AudioScript.new()
 	game.audio = audio
+	haptics = HapticsScript.new()
+	game.haptics = haptics
 	game.settings_path = settings_path
 	game.vibration_supported = true
 	game.touch_screen = true
@@ -46,6 +51,7 @@ func dispose(keep_settings: bool = false) -> void:
 	game.queue_free()
 	router.free()
 	audio.free()
+	haptics.free()
 	if not keep_settings:
 		DirAccess.remove_absolute(settings_path)
 
