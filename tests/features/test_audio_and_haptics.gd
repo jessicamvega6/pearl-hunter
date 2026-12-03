@@ -26,7 +26,22 @@ func test_level_music_plays() -> void:
 
 	run.play_to_level_1()
 
-	assert_str(run.audio.current_music()).is_equal("level")
+	assert_str(run.audio.current_music()).is_equal("shallow")
+	run.dispose()
+
+
+# Scenario Outline: The music turns tense as the squid goes deeper
+func test_the_music_turns_tense_as_the_squid_goes_deeper(level: int, mood: String, test_parameters := [
+	[1, "playful"],
+	[4, "playful"],
+	[5, "tense"],
+	[10, "tense"],
+]) -> void:
+	var run := _game()
+
+	run.game.start_level(level)
+
+	assert_str(run.audio.current_music()).is_equal("shallow" if mood == "playful" else "deep")
 	run.dispose()
 
 
@@ -91,7 +106,7 @@ func test_sound_effects_play_for_game_events(event: String, sound: String, test_
 func test_the_music_stops_for_the_game_over_sound() -> void:
 	var run := _game()
 	run.play_to_level_1()
-	assert_str(run.audio.current_music()).is_equal("level")
+	assert_str(run.audio.current_music()).is_equal("shallow")
 	var level: Node2D = run.screen
 	# Note what's playing at the moment of the chomp.
 	var music_at_chomp := ["?"]
@@ -112,7 +127,7 @@ func test_the_music_stops_for_the_game_over_sound() -> void:
 	assert_array(run.audio.played).contains_exactly(["chomp", "game_over"])  # only once
 	# Try Again brings the level music back.
 	run.tap(level.game_over.get_node("%TryAgain"))
-	assert_str(run.audio.current_music()).is_equal("level")
+	assert_str(run.audio.current_music()).is_equal("shallow")
 	run.dispose()
 
 
@@ -149,7 +164,7 @@ func test_music_still_plays_when_only_sound_effects_are_off() -> void:
 
 	run.play_to_level_1()
 
-	assert_str(run.audio.current_music()).is_equal("level")
+	assert_str(run.audio.current_music()).is_equal("shallow")
 	run.dispose()
 
 

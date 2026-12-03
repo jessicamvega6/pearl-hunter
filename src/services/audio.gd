@@ -7,7 +7,7 @@ extends Node
 
 const SOUND_EFFECTS := ["pearl", "gulp", "whoosh", "ink_splash", "shimmer", "denied", "chomp",
 	"level_complete", "game_over"]
-const MUSIC := ["title", "level"]
+const MUSIC := ["title", "shallow", "deep"]
 const FOLDER := "res://assets/audio/"
 const VOICES := 6  # sound effects that can overlap
 
@@ -24,7 +24,7 @@ var settings: GameSettings:
 			settings.changed.connect(_on_settings_changed)
 		_on_settings_changed()
 
-## The track the game wants ("title", "level"), whether or not Music is on.
+## The track the game wants ("title", "shallow", "deep"), whether or not Music is on.
 var wanted_music := ""
 ## Every sound effect actually played, in order (tests read this).
 var played: Array[String] = []
