@@ -12,4 +12,4 @@ length = 11400
 pearls = PackedVector2Array(3200, 441, 3270, 469, 3340, 497, 6000, 595, 6070, 623, 6140, 651, 8800, 495, 8870, 523, 8940, 551)
 fish = PackedVector2Array(1406, 560, 2057, 494, 2709, 380, 3360, 609, 4011, 615, 4663, 387, 5314, 545, 5966, 563, 6617, 568, 7269, 602, 7920, 615, 8571, 445, 9223, 493, 9874, 570)
 predator_kinds = PackedStringArray("sea_bird", "shark", "seal", "sea_bird", "shark", "seal", "sea_bird", "seal", "sea_bird", "shark")
-predator_positions = PackedVector2Array(2958, 21, 4295, 458, 4430, 357, 4919, 205, 7000, 360, 7055, 507, 7070, 84, 8506, 347, 8778, 43, 9364, 539)
+predator_positions = PackedVector2Array(2958, 82, 4295, 458, 4430, 357, 4919, 167, 7000, 360, 7055, 507, 7070, 111, 8506, 347, 8778, 91, 9364, 539)

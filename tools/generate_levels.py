@@ -84,8 +84,11 @@ def build(n: int) -> str:
         count = 2 + n // 2 if kind == "sea_bird" else 2 + n // 3
         for i in range(count):
             x = start + 600 + (end - start - 600) * (i + rng.uniform(0.2, 0.8)) / count
-            sky_px = SCREEN_H * sky  # flocks fly in the sky band, however thin
-            y = rng.uniform(min(15, sky_px / 3), max(min(15, sky_px / 3), sky_px - 20)) if kind == "sea_bird" \
+            # Flocks fly in the middle of the sky band (30-70% of the way down),
+            # well clear of the top edge; in a thin strip of sky, in its middle.
+            sky_px = SCREEN_H * sky
+            low, high = (sky_px * 0.3, sky_px * 0.7) if sky_px >= 100 else (sky_px / 2, sky_px / 2)
+            y = rng.uniform(low, high) if kind == "sea_bird" \
                 else rng.uniform(top + 30, bottom - 30)
             spawns.append((kind, round(x), round(y)))
     spawns.sort(key=lambda s: s[1])

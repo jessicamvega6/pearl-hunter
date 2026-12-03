@@ -312,10 +312,12 @@ func spawn_sea_bird_flock(world_position: Vector2, count: int = -1) -> Array[Nod
 	if count < 0:
 		count = rng.randi_range(Tuning.SEA_BIRD_FLOCK_MIN, Tuning.SEA_BIRD_FLOCK_MAX)
 	var birds: Array[Node2D] = []
+	# Keep every bird's wings on screen: below the top edge, above the water.
 	var sky_bottom := maxf(waterline_y() - 12.0, 12.0)
+	var sky_top := minf(26.0, sky_bottom)
 	for i in count:
 		var at := world_position + Vector2(i * 55.0 + rng.randf_range(-10, 10), rng.randf_range(-30, 30))
-		at.y = clampf(at.y, 10.0, sky_bottom)
+		at.y = clampf(at.y, sky_top, sky_bottom)
 		var ahead := rng.randf_range(Tuning.SEA_BIRD_DIVE_AHEAD_MIN, Tuning.SEA_BIRD_DIVE_AHEAD_MAX)
 		birds.append(spawn_sea_bird(at, ahead))
 	return birds
