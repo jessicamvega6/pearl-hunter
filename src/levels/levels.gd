@@ -14,6 +14,14 @@ static func load_level(number: int) -> LevelDefinition:
 	return load(path_for(number)) as LevelDefinition
 
 
+## Which level the command line asks for (`-- --level=7`), or `fallback`.
+static func from_command_line(fallback: int) -> int:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--level="):
+			return clampi(arg.get_slice("=", 1).to_int(), 1, COUNT)
+	return fallback
+
+
 static func all() -> Array[LevelDefinition]:
 	var levels: Array[LevelDefinition] = []
 	for n in range(1, COUNT + 1):
