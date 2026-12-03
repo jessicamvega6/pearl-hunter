@@ -10,11 +10,17 @@ func test_the_pearl_sound_is_a_little_quieter() -> void:
 	assert_float(audio.volume_db("pearl")).is_equal(-4.0)
 
 
+func test_the_boost_whoosh_is_a_little_quieter() -> void:
+	var audio: Node = auto_free(AudioScript.new())
+
+	assert_float(audio.volume_db("whoosh")).is_equal(-4.0)
+
+
 func test_other_sounds_play_as_recorded() -> void:
 	var audio: Node = auto_free(AudioScript.new())
 
 	for sound in AudioScript.SOUND_EFFECTS:
-		if sound != "pearl":
+		if sound not in ["pearl", "whoosh"]:
 			assert_float(audio.volume_db(sound)).is_equal(0.0)
 
 

@@ -14,6 +14,7 @@ const VOICES := 6  # sound effects that can overlap
 ## without regenerating it.
 const VOLUME_DB := {
 	"pearl": -4.0,
+	"whoosh": -4.0,  # the boost
 }
 
 ## A sound effect just played (tests listen to this).
