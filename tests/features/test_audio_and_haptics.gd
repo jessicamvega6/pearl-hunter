@@ -131,6 +131,31 @@ func test_the_music_stops_for_the_game_over_sound() -> void:
 	run.dispose()
 
 
+# Scenario: The music stops for the cave
+func test_the_music_stops_for_the_cave() -> void:
+	var run := _game()
+	run.play_to_level_1()
+	assert_str(run.audio.current_music()).is_equal("shallow")
+	var level: Node2D = run.screen
+	var music_at_chime := ["?"]
+	run.audio.played_sound.connect(func(sound: String) -> void:
+		if sound == "level_complete":
+			music_at_chime[0] = run.audio.current_music())
+	level.place_cave(level.distance + 150.0)
+
+	while not level.is_entering_cave():
+		run.wait(1.0 / 60.0)
+
+	assert_str(music_at_chime[0]).is_empty()  # stopped just before the chime
+	run.wait(1.0)
+	assert_bool(level.is_entering_cave()).is_true()  # the loop plays...
+	assert_str(run.audio.current_music()).is_empty()  # ...without music
+	run.finish_level(0)
+	run.tap(level.level_complete.get_node("%NextLevel"))
+	assert_str(run.audio.current_music()).is_equal("shallow")  # back for level 2
+	run.dispose()
+
+
 # Scenario: Sound effects still play when only music is off
 func test_sound_effects_still_play_when_only_music_is_off() -> void:
 	var run := _game(false, true)

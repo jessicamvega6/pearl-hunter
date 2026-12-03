@@ -59,6 +59,14 @@ Feature: Audio and haptic feedback
       Then the level music stops just before the chomp
       And the game over sound effect plays right after the chomp
 
+    Scenario: The music stops for the cave
+      Given "Music" is on
+      And the level music is playing
+      When the squid touches the cave
+      Then the level music stops just before the level complete sound
+      And the squid's loop into the cave plays without music
+      And the music starts again when the next level starts
+
     Scenario: Sound effects still play when only music is off
       Given "Music" is off
       And "Sound Effects" is on

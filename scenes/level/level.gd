@@ -567,6 +567,8 @@ func _start_cave_entry() -> void:
 	motion.end_boost()
 	_sync()
 	cave_entry = CaveEntry.new(squid.position, cave.mouth_target(), motion.top, motion.bottom)
+	# The music stops just before the chime; the next level starts it again.
+	_stop_music()
 	_sound("level_complete")
 	_buzz("success")
 	_cave_time = 0.0
