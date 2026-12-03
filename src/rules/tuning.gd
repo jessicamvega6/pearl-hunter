@@ -26,6 +26,11 @@ const FISHING_NET_FALL_SPEED := 2.0
 const PREDATOR_DRIFT_SPEED := 0.3   # swimming toward the squid's side before it sees the squid
 const SHARK_SIGHT_RANGE := 200.0    # game px
 const SHARK_HIT_SIZE := Vector2(140, 36)
+const SEA_BIRD_FLOCK_MIN := 5
+const SEA_BIRD_FLOCK_MAX := 8
+const SEA_BIRD_HIT_SIZE := Vector2(34, 18)
+const SEA_BIRD_DIVE_AHEAD_MIN := 200.0  # a bird starts its dive when the squid is this
+const SEA_BIRD_DIVE_AHEAD_MAX := 520.0  # far behind it (each bird picks its own)
 
 # Being eaten
 const BLOOD_SECONDS := 3.0           # the blue blood cloud has faded by then
