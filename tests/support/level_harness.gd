@@ -19,7 +19,8 @@ func _init(parent: Node, sky_share: float = 0.0, configure: Callable = Callable(
 	router.clock = func() -> float: return now
 	level = LevelScene.instantiate()
 	level.sky_share = sky_share
-	level.demo_layout = false
+	level.load_layout = false
+	level.level_number = 1
 	level.touch_screen = true
 	if configure.is_valid():
 		configure.call(level)

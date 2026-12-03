@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/levels/level_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+number = 3
+sky_share = 0.405
+water_top = Color(0.1294, 0.4588, 0.6471, 1)
+water_bottom = Color(0.0824, 0.3490, 0.5098, 1)
+length = 10600
+pearls = PackedVector2Array(3067, 477, 3137, 505, 3207, 533, 5600, 443, 5670, 471, 5740, 499, 8133, 533, 8203, 561, 8273, 589)
+fish = PackedVector2Array(1400, 488, 2040, 490, 2680, 350, 3320, 452, 3960, 498, 4600, 490, 5240, 370, 5880, 439, 6520, 453, 7160, 638, 7800, 577, 8440, 637, 9080, 352)
+predator_kinds = PackedStringArray("sea_bird", "dolphin", "seal", "sea_bird", "dolphin", "seal", "seal", "dolphin", "sea_bird")
+predator_positions = PackedVector2Array(3187, 153, 3416, 380, 4143, 601, 5286, 74, 5537, 612, 5557, 486, 7809, 577, 8075, 443, 8317, 15)

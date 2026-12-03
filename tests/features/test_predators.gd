@@ -2,6 +2,15 @@ extends GdUnitTestSuite
 ## Spec: features/predators.feature
 ## Test names must match scenario names (see tools/check_spec_coverage.py).
 
+const KIND_NAMES := {
+	"sea_bird": "sea birds",
+	"dolphin": "dolphins",
+	"seal": "seals",
+	"shark": "sharks",
+	"killer_whale": "killer whales",
+	"fishing_net": "the fishing net",
+}
+
 const SPEEDS := {
 	"killer whale": Tuning.KILLER_WHALE_SPEED,
 	"shark": Tuning.SHARK_SPEED,
@@ -9,6 +18,38 @@ const SPEEDS := {
 	"seal": Tuning.SEAL_SPEED,
 	"sea bird": Tuning.SEA_BIRD_DIVE_SPEED,
 }
+
+
+# Scenario Outline: Predators by level
+func test_predators_by_level(level: int, predators: String, test_parameters := [
+	[1, "sea birds"],
+	[2, "sea birds, dolphins"],
+	[3, "sea birds, dolphins, seals"],
+	[4, "sea birds, seals, sharks"],
+	[5, "sea birds, sharks"],
+	[6, "sharks, killer whales"],
+	[7, "sharks, killer whales"],
+	[8, "sharks, killer whales"],
+	[9, "sharks, killer whales"],
+	[10, "sharks, killer whales, the fishing net"],
+]) -> void:
+	var names := Levels.load_level(level).predator_set().map(func(k: String) -> String:
+		return KIND_NAMES[k])
+
+	assert_str(", ".join(names)).is_equal(predators)
+
+
+# Scenario Outline: Sea birds appear on every level with sky
+func test_sea_birds_appear_on_every_level_with_sky(level: int, appear: String, test_parameters := [
+	[1, "appear"],
+	[5, "appear"],
+	[6, "do not appear"],
+]) -> void:
+	var definition := Levels.load_level(level)
+	var has_birds := definition.predator_kinds.has("sea_bird")
+
+	assert_str("appear" if has_birds else "do not appear").is_equal(appear)
+	assert_bool(has_birds).is_equal(definition.sky_share > 0.0)
 
 
 # Scenario Outline: Predator speeds compare as designed
