@@ -1,0 +1,161 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scenes/screens/settings_screen.gd" id="1_settings"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_card"]
+bg_color = Color(0.031, 0.094, 0.157, 0.78)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+content_margin_left = 48.0
+content_margin_top = 36.0
+content_margin_right = 48.0
+content_margin_bottom = 32.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_back"]
+bg_color = Color(0.031, 0.094, 0.157, 0.72)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_hand"]
+bg_color = Color(1, 1, 1, 0.12)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_hand_on"]
+bg_color = Color(1, 0.824, 0.478, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_hand"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBox_none"]
+
+[node name="SettingsScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_settings")
+
+[node name="Back" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 32.0
+offset_top = 28.0
+offset_right = 96.0
+offset_bottom = 92.0
+tooltip_text = "Back to title"
+theme_override_font_sizes/font_size = 36
+theme_override_styles/normal = SubResource("StyleBox_back")
+theme_override_styles/hover = SubResource("StyleBox_back")
+theme_override_styles/pressed = SubResource("StyleBox_back")
+theme_override_styles/focus = SubResource("StyleBox_back")
+text = "‹"
+
+[node name="Card" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -250.0
+offset_right = 300.0
+offset_bottom = 250.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBox_card")
+
+[node name="Column" type="VBoxContainer" parent="Card"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Title" type="Label" parent="Card/Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 56
+text = "Settings"
+horizontal_alignment = 1
+
+[node name="Music" type="CheckButton" parent="Card/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+theme_override_styles/focus = SubResource("StyleBox_none")
+text = "Music"
+
+[node name="SoundEffects" type="CheckButton" parent="Card/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+theme_override_styles/focus = SubResource("StyleBox_none")
+text = "Sound Effects"
+
+[node name="Haptics" type="CheckButton" parent="Card/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+theme_override_styles/focus = SubResource("StyleBox_none")
+text = "Haptics"
+
+[node name="HandRow" type="HBoxContainer" parent="Card/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Card/Column/HandRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 30
+text = "Defense button"
+
+[node name="Left" type="Button" parent="Card/Column/HandRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 48)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_pressed_color = Color(0.078, 0.129, 0.239, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBox_hand")
+theme_override_styles/hover = SubResource("StyleBox_hand")
+theme_override_styles/pressed = SubResource("StyleBox_hand_on")
+theme_override_styles/focus = SubResource("StyleBox_hand")
+toggle_mode = true
+button_group = SubResource("ButtonGroup_hand")
+text = "Left"
+
+[node name="Right" type="Button" parent="Card/Column/HandRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 48)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_pressed_color = Color(0.078, 0.129, 0.239, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBox_hand")
+theme_override_styles/hover = SubResource("StyleBox_hand")
+theme_override_styles/pressed = SubResource("StyleBox_hand_on")
+theme_override_styles/focus = SubResource("StyleBox_hand")
+toggle_mode = true
+button_group = SubResource("ButtonGroup_hand")
+text = "Right"
+
+[node name="Note" type="Label" parent="Card/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.788, 0.839, 0.886, 1)
+theme_override_font_sizes/font_size = 18
+text = "Saved on this device. No ads on this screen."
+horizontal_alignment = 1
