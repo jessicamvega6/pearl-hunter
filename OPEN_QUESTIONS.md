@@ -40,6 +40,10 @@ When a question is settled, update the scenario, remove its tag, and move the qu
 | Predators' speed before they see the squid | 0.3 × squid normal speed, drifting toward the squid's side |
 | Death animation before Game Over | 2 s (the blood cloud keeps thinning behind Game Over and is gone by 3 s) |
 | Sky share of the screen | 50%, 45%, 40.5%, 36.45%, 5% for levels 1–5, then none |
+| Level length (to the cave) | 9,000 game px on level 1, +800 per level (16,200 on level 10) |
+| Pearls per level | 9 (10 on level 10), in groups of three |
+| Fish per level | 10 + the level number |
+| Predators per level | 2 + level ÷ 3 of each sea creature; 2 + level ÷ 2 sea-bird flocks; 2 nets on level 10 |
 
 ## Decided (2026-11-30)
 
