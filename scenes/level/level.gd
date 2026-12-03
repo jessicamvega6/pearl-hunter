@@ -65,6 +65,8 @@ const WIDE := 6000.0  # wider than any screen, so wide phones never see an edge
 ## The input router to listen to. Defaults to the InputRouter autoload; tests
 ## pass their own.
 var router: Node
+## Plays the sound effects. Defaults to the Audio autoload; tests pass their own.
+var audio: Node
 
 ## Every level starts with full energy and ink.
 var motion := SquidMotion.new()
@@ -121,6 +123,8 @@ var ink_fields: Array[InkField] = []
 func _ready() -> void:
 	if router == null:
 		router = get_node("/root/InputRouter")
+	if audio == null:
+		audio = get_node_or_null("/root/Audio")
 	if load_layout:
 		_use_definition()
 	motion.set_play_area(waterline_y())
@@ -134,7 +138,10 @@ func _ready() -> void:
 	game_over.title_pressed.connect(_on_title_pressed)
 	resume_overlay.resumed.connect(_unfreeze)
 
-	motion.boost_changed.connect(func(on: bool) -> void: squid.boosting = on)
+	motion.boost_changed.connect(func(on: bool) -> void:
+		squid.boosting = on
+		if on:
+			_sound("whoosh"))
 	motion.energy_flash_requested.connect(energy_meter.flash)
 	router.moved_by.connect(motion.move_by)
 	router.move_axis_changed.connect(motion.set_axis)
@@ -213,6 +220,11 @@ func tick(delta: float) -> void:
 ## True while the squid loops into the cave, before Level Complete shows.
 func is_entering_cave() -> bool:
 	return cave_entry != null and not finished
+
+
+func _sound(name: String) -> void:
+	if audio:
+		audio.play(name)
 
 
 ## Which level the command line asks for (`-- --level=7`), or `fallback`.
@@ -343,6 +355,7 @@ func _eat_touching_fish() -> void:
 	for fish in pickups.get_children():
 		if fish.is_in_group("fish") and hitbox.intersects(fish.hitbox()):
 			Feeding.eat_fish(motion, defenses)
+			_sound("gulp")
 			pickups.remove_child(fish)
 			fish.queue_free()
 	_sync()
@@ -353,6 +366,7 @@ func _collect_touching_pearls() -> void:
 	for pearl in pickups.get_children():
 		if pearl.is_in_group("pearls") and hitbox.intersects(pearl.hitbox()):
 			pearls_collected += 1
+			_sound("pearl")
 			pickups.remove_child(pearl)
 			pearl.queue_free()
 	_sync()
@@ -404,10 +418,12 @@ func _on_defend_pressed() -> void:
 	match defenses.try_deploy(elapsed):
 		DefenseSystem.Defense.INK:
 			_deploy_ink()
+			_sound("ink_splash")
 		DefenseSystem.Defense.CAMOUFLAGE:
-			pass  # the squid fades in _sync while camouflaged
+			_sound("shimmer")  # the squid fades in _sync while camouflaged
 		_:
 			defense_button.shake()
+			_sound("denied")
 	_sync()
 
 
@@ -459,6 +475,7 @@ func _die(cause: String) -> void:
 	motion.end_boost()
 	squid.visible = false
 	blood.play_at(squid.position)
+	_sound("chomp")
 	died.emit(cause)
 
 
@@ -517,6 +534,7 @@ func _start_cave_entry() -> void:
 	motion.end_boost()
 	_sync()
 	cave_entry = CaveEntry.new(squid.position, cave.mouth_target(), motion.top, motion.bottom)
+	_sound("level_complete")
 	_cave_time = 0.0
 
 
