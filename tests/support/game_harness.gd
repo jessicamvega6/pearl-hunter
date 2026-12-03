@@ -11,17 +11,31 @@ var router: Node
 var now := 0.0
 
 
-func _init(parent: Node) -> void:
+## A fresh settings file per harness, unless `settings_path` is given (to
+## reopen a game with the same saved settings).
+var settings_path: String
+
+
+func _init(parent: Node, saved_settings: String = "", configure: Callable = Callable()) -> void:
 	router = InputRouterScript.new()
 	router.clock = func() -> float: return now
+	settings_path = saved_settings if saved_settings != "" \
+		else "user://test_settings_%d.cfg" % randi()
 	game = GameScene.instantiate()
 	game.router = router
+	game.settings_path = settings_path
+	game.vibration_supported = true
+	game.touch_screen = true
+	if configure.is_valid():
+		configure.call(game)
 	parent.add_child(game)
 
 
-func dispose() -> void:
+func dispose(keep_settings: bool = false) -> void:
 	game.queue_free()
 	router.free()
+	if not keep_settings:
+		DirAccess.remove_absolute(settings_path)
 
 
 var screen: Node:
@@ -74,3 +88,7 @@ func get_eaten() -> void:
 	var stop := now + 6.0
 	while not level.game_over.visible and now < stop:
 		wait(1.0 / 60.0)
+
+
+func is_settings() -> bool:
+	return screen.has_signal("back_pressed")

@@ -14,10 +14,17 @@ signal screen_changed(screen: Node)
 const TitleScene := preload("res://scenes/title/title_screen.tscn")
 const LevelScene := preload("res://scenes/level/level.tscn")
 const YouWinScene := preload("res://scenes/screens/you_win.tscn")
+const SettingsScene := preload("res://scenes/screens/settings_screen.tscn")
 
 ## The input router levels listen to. Defaults to the autoload; tests pass
 ## their own.
 var router: Node
+## Where settings are saved. Tests use their own file.
+var settings_path := GameSettings.DEFAULT_PATH
+var settings: GameSettings
+## What the device can do. Tests set these.
+var vibration_supported := Platform.supports_vibration()
+var touch_screen := Platform.has_touch_screen()
 var dive := DiveProgress.new()
 ## The screen showing now.
 var screen: Node
@@ -26,13 +33,22 @@ var screen: Node
 func _ready() -> void:
 	if router == null:
 		router = get_node_or_null("/root/InputRouter")
+	settings = GameSettings.load_from(settings_path)
 	show_title()
 
 
 func show_title() -> void:
 	var title := TitleScene.instantiate()
 	title.play_pressed.connect(start_game)
+	title.settings_pressed.connect(show_settings)
 	_show(title)
+
+
+func show_settings() -> void:
+	var screen_settings := SettingsScene.instantiate()
+	screen_settings.setup(settings, vibration_supported, touch_screen)
+	screen_settings.back_pressed.connect(show_title)
+	_show(screen_settings)
 
 
 ## Play: a fresh dive from level 1. (The intro comes before it in Phase 3, step 5.)
@@ -45,6 +61,8 @@ func start_level(number: int) -> void:
 	var level: Node2D = LevelScene.instantiate()
 	level.definition = Levels.load_level(number)
 	level.router = router
+	level.touch_screen = touch_screen
+	level.left_handed = settings.is_left_handed()
 	level.is_final_level = number >= Levels.COUNT
 	level.dive_pearls_before = dive.pearl_total
 	level.completed.connect(_on_level_completed)

@@ -67,3 +67,96 @@ func test_returning_to_the_title_from_game_over() -> void:
 	assert_bool(run.is_title()).is_true()
 	run.dispose()
 
+
+
+# --- Settings ------------------------------------------------------------------
+
+func _open_settings(run: GameHarness) -> Node:
+	run.tap(run.screen.get_node("%Settings"))
+	return run.screen
+
+
+# Scenario: Opening settings
+func test_opening_settings() -> void:
+	var run := GameHarness.new(self)
+
+	var screen := _open_settings(run)
+
+	assert_bool(run.is_settings()).is_true()
+	for name in ["%Music", "%SoundEffects", "%Haptics"]:
+		var toggle: CheckButton = screen.get_node(name)
+		assert_bool(toggle.is_visible_in_tree()).is_true()
+		assert_bool(toggle.toggle_mode).is_true()
+	assert_str(screen.get_node("%Music").text).is_equal("Music")
+	assert_str(screen.get_node("%SoundEffects").text).is_equal("Sound Effects")
+	assert_str(screen.get_node("%Haptics").text).is_equal("Haptics")
+	assert_bool(screen.get_node("%HandRow").is_visible_in_tree()).is_true()
+	run.dispose()
+
+	var desktop := GameHarness.new(self, "", func(game: Node) -> void: game.touch_screen = false)
+	assert_bool(_open_settings(desktop).get_node("%HandRow").is_visible_in_tree()).is_false()
+	desktop.dispose()
+
+
+# Scenario: All settings are on by default
+func test_all_settings_are_on_by_default() -> void:
+	var run := GameHarness.new(self)
+
+	var screen := _open_settings(run)
+
+	assert_bool(screen.get_node("%Music").button_pressed).is_true()
+	assert_bool(screen.get_node("%SoundEffects").button_pressed).is_true()
+	assert_bool(screen.get_node("%Haptics").button_pressed).is_true()
+	run.dispose()
+
+
+# Scenario: The haptics toggle is hidden where vibration is not supported
+func test_the_haptics_toggle_is_hidden_where_vibration_is_not_supported() -> void:
+	var run := GameHarness.new(self, "", func(game: Node) -> void:
+		game.vibration_supported = false)
+
+	var screen := _open_settings(run)
+
+	assert_bool(screen.get_node("%Haptics").is_visible_in_tree()).is_false()
+	assert_bool(screen.get_node("%Music").is_visible_in_tree()).is_true()
+	run.dispose()
+
+
+# Scenario Outline: Settings are remembered between sessions
+func test_settings_are_remembered_between_sessions(setting: String, test_parameters := [
+	["Music"],
+	["Sound Effects"],
+	["Haptics"],
+]) -> void:
+	var node_name := "%" + setting.replace(" ", "")
+	var first := GameHarness.new(self)
+	var toggle: CheckButton = _open_settings(first).get_node(node_name)
+	toggle.button_pressed = false  # what tapping the switch does
+	var saved := first.settings_path
+	first.dispose(true)
+
+	var reopened := GameHarness.new(self, saved)
+	var screen := _open_settings(reopened)
+
+	assert_bool(screen.get_node(node_name).button_pressed).is_false()
+	for other in ["%Music", "%SoundEffects", "%Haptics"]:
+		if other != node_name:
+			assert_bool(screen.get_node(other).button_pressed).is_true()
+	reopened.dispose()
+
+
+# Scenario: Changing hands in settings moves the defense button
+func test_changing_hands_in_settings_moves_the_defense_button() -> void:
+	var run := GameHarness.new(self)
+	run.game.settings.set_value("hand", "right")
+	var screen := _open_settings(run)
+
+	run.tap(screen.get_node("%Left"))
+	run.tap(screen.get_node("%Back"))
+	run.tap(run.screen.get_node("%Play"))
+
+	var level: Node2D = run.screen
+	var middle := level.get_viewport().get_visible_rect().size.x / 2.0
+	assert_float(level.defense_button.get_global_rect().get_center().x).is_less(middle)
+	assert_bool(run.game.settings.is_left_handed()).is_true()
+	run.dispose()
