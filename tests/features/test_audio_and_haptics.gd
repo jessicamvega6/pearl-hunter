@@ -50,7 +50,7 @@ func test_sound_effects_play_for_game_events(event: String, sound: String, test_
 	["the player taps the defense button during cooldown", "denied"],
 	["the squid is eaten", "chomp"],
 	["the squid enters the cave", "level complete"],
-	["the Game Over screen appears", "game over"],
+	["the chomp of being eaten has finished", "game over"],
 ]) -> void:
 	var game := LevelHarness.new(self)
 	match event:
@@ -77,12 +77,11 @@ func test_sound_effects_play_for_game_events(event: String, sound: String, test_
 		"the squid enters the cave":
 			game.level.place_cave(game.level.distance + 150.0)
 			game.wait(1.0)
-		"the Game Over screen appears":
+		"the chomp of being eaten has finished":
 			game.put_shark_ahead(150.0)
-			game.wait(1.0)
-			assert_array(game.audio.played).not_contains(["game_over"])  # not yet: the chomp comes first
-			game.wait(Tuning.DEATH_ANIMATION_SECONDS + 0.5)
-			assert_bool(game.level.game_over.visible).is_true()
+			while not game.level.dead:
+				game.wait(1.0 / 60.0)
+			game.wait(Tuning.GAME_OVER_SOUND_DELAY + 0.05)
 
 	assert_array(game.audio.played).contains([sound.replace(" ", "_")])
 	game.dispose()
@@ -93,14 +92,26 @@ func test_the_music_stops_for_the_game_over_sound() -> void:
 	var run := _game()
 	run.play_to_level_1()
 	assert_str(run.audio.current_music()).is_equal("level")
+	var level: Node2D = run.screen
+	# Note what's playing at the moment of the chomp.
+	var music_at_chomp := ["?"]
+	run.audio.played_sound.connect(func(sound: String) -> void:
+		if sound == "chomp":
+			music_at_chomp[0] = run.audio.current_music())
+	level.spawn_shark(Vector2(level.distance + 150.0, level.motion.y))
+	while not level.dead:
+		run.wait(1.0 / 60.0)
 
-	run.get_eaten()
-
-	assert_bool(run.screen.game_over.visible).is_true()
-	assert_str(run.audio.current_music()).is_empty()
-	assert_array(run.audio.played).contains(["game_over"])
+	assert_str(music_at_chomp[0]).is_empty()  # stopped just before the chomp
+	assert_array(run.audio.played).contains_exactly(["chomp"])
+	run.wait(Tuning.GAME_OVER_SOUND_DELAY + 0.05)
+	assert_array(run.audio.played).contains_exactly(["chomp", "game_over"])  # right after it
+	assert_bool(level.game_over.visible).is_false()
+	run.wait(Tuning.DEATH_ANIMATION_SECONDS)
+	assert_bool(level.game_over.visible).is_true()
+	assert_array(run.audio.played).contains_exactly(["chomp", "game_over"])  # only once
 	# Try Again brings the level music back.
-	run.tap(run.screen.game_over.get_node("%TryAgain"))
+	run.tap(level.game_over.get_node("%TryAgain"))
 	assert_str(run.audio.current_music()).is_equal("level")
 	run.dispose()
 

@@ -11,6 +11,9 @@ const MUSIC := ["title", "level"]
 const FOLDER := "res://assets/audio/"
 const VOICES := 6  # sound effects that can overlap
 
+## A sound effect just played (tests listen to this).
+signal played_sound(sound: String)
+
 ## The player's settings; Music and Sound Effects switches are read from here.
 var settings: GameSettings:
 	set(value):
@@ -75,6 +78,7 @@ func play(sound: String) -> void:
 	if settings and not settings.sound_effects:
 		return
 	played.append(sound)
+	played_sound.emit(sound)
 	if not is_inside_tree():
 		return
 	var voice := _voices[_next_voice]

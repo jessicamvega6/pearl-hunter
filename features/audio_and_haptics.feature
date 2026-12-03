@@ -37,14 +37,16 @@ Feature: Audio and haptic feedback
         | the player taps the defense button during cooldown | denied         |
         | the squid is eaten                                 | chomp          |
         | the squid enters the cave                          | level complete |
-        | the Game Over screen appears                       | game over      |
+        | the chomp of being eaten has finished              | game over      |
 
     Scenario: The music stops for the game over sound
+      # Caught in the fishing net there's no chomp: the music stops when the
+      # squid is caught, and the game over sound plays when Game Over appears.
       Given "Music" is on
       And the level music is playing
-      When the Game Over screen appears
-      Then the level music stops
-      And the game over sound effect plays on its own
+      When the squid is eaten
+      Then the level music stops just before the chomp
+      And the game over sound effect plays right after the chomp
 
     Scenario: Sound effects still play when only music is off
       Given "Music" is off
