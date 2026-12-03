@@ -17,7 +17,7 @@ func test_it_falls_rests_on_the_seabed_then_is_reeled_out_of_sight() -> void:
 	var drop := NetDrop.new(2000.0)
 	drop.step(0.0, 2000.0)
 	var states := {}
-	for i in 600:
+	for i in 900:
 		drop.step(1.0 / 60.0, 2000.0)
 		states[drop.state] = true
 		if drop.state == NetDrop.State.RESTING:

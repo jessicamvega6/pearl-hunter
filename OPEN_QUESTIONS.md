@@ -34,10 +34,11 @@ When a question is settled, update the scenario, remove its tag, and move the qu
 | Killer whale speed | 0.8 × squid normal speed |
 | Shark speed | 1.1 × squid normal speed |
 | Dolphin and seal speed | 1.5 × squid normal speed |
-| Sea bird dive and fishing net fall speed | 2.0 × squid normal speed |
+| Sea bird dive speed | 2.0 × squid normal speed |
+| Fishing net fall speed | 0.5 × squid normal speed |
 | Sea bird group size | 5 to 8 birds |
 | When a sea bird dives | Each bird dives once, when the squid is 200–520 game px behind it (random per bird) |
-| Fishing net | 380 × 330 game px; drops when the squid is 520 px behind it; rests 1 s on the seabed, then is reeled up at 1.5 × squid speed |
+| Fishing net | 380 × 330 game px; drops when the squid is 1,450 px behind it (mostly off screen, so it's already sinking when it comes into view); rests 1 s on the seabed, then is reeled up at 1.5 × squid speed |
 | Sight range (sharks, dolphins, seals, killer whales) | 200 game px each |
 | Body (hit box) sizes | killer whale 310 × 80, dolphin 150 × 32, shark 140 × 36, seal 130 × 40, sea bird 34 × 18 game px |
 | Predators' speed before they see the squid | 0.3 × squid normal speed, drifting toward the squid's side |
@@ -58,7 +59,7 @@ When a question is settled, update the scenario, remove its tag, and move the qu
 | 4 | Which defense comes first in a level? | Ink. |
 | 5 | Ink is next but the squid has no ink? | Camouflage is used instead. |
 | 6 | Can a stunned predator eat the squid? | No. |
-| 7 | Which predators are there, and how do they differ? | Sea birds (levels 1–5, every level with sky; fastest, in groups, dive into the top third of the sea), dolphins (2–3, fast), seals (3–4, fast like dolphins), sharks (4–10, between whales and dolphins), killer whales (6–10, big and slow), and a fishing net (level 10, as fast as the birds, no defense works). All but the birds and the net chase a visible squid. _Amended 2026-12-01 (see #32, #33)._ |
+| 7 | Which predators are there, and how do they differ? | Sea birds (levels 1–5, every level with sky; fastest, in groups, dive into the top third of the sea), dolphins (2–3, fast), seals (3–4, fast like dolphins), sharks (4–10, between whales and dolphins), killer whales (6–10, big and slow), and a fishing net (level 10, sinks at half the squid's speed, no defense works). All but the birds and the net chase a visible squid. _Amended 2026-12-01 (see #32, #33) and 2026-12-03 (net speed)._ |
 | 8 | What does "Try Again" do? | It goes back to **level 1**, and the pearl total resets. |
 | 9 | What happens when the player leaves the app? | The game freezes, then "Tap to continue" and a 3-2-1 countdown. |
 | 10 | Are settings saved between sessions? | Yes. |

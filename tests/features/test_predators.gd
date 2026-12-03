@@ -70,9 +70,10 @@ func test_dolphins_and_seals_move_at_the_same_speed() -> void:
 	assert_float(Tuning.DOLPHIN_SPEED).is_equal(Tuning.SEAL_SPEED)
 
 
-# Scenario: The fishing net falls as fast as a sea bird dives
-func test_the_fishing_net_falls_as_fast_as_a_sea_bird_dives() -> void:
-	assert_float(Tuning.FISHING_NET_FALL_SPEED).is_equal(Tuning.SEA_BIRD_DIVE_SPEED)
+# Scenario: The fishing net falls at half the squid's speed
+func test_the_fishing_net_falls_at_half_the_squid_s_speed() -> void:
+	assert_float(Tuning.FISHING_NET_FALL_SPEED * Tuning.NORMAL_SWIM_SPEED) \
+		.is_equal(Tuning.NORMAL_SWIM_SPEED / 2.0)
 
 
 # Scenario Outline: Sea creatures hunt a visible squid
@@ -358,7 +359,8 @@ func _net_level() -> LevelHarness:
 # Scenario: The fishing net drops from above without warning
 func test_the_fishing_net_drops_from_above_without_warning() -> void:
 	var game := _net_level()
-	var net: Node2D = game.level.spawn_fishing_net(game.level.distance + 1500.0)
+	var net: Node2D = game.level.spawn_fishing_net(
+		game.level.distance + Tuning.FISHING_NET_DROP_AHEAD + 400.0)
 	var world_nodes: int = game.level.world.get_child_count()
 	var hud_nodes: int = game.level.get_node("HUD").get_child_count()
 
@@ -379,7 +381,7 @@ func test_the_fishing_net_drops_from_above_without_warning() -> void:
 		Tuning.FISHING_NET_FALL_SPEED * Tuning.NORMAL_SWIM_SPEED * 0.25, 1.0)
 	# It falls all the way through the water to the seabed.
 	game.level.motion.y = game.level.motion.top  # (out of its way, for this test)
-	_wait_until(game, func() -> bool: return net.drop.state != NetDrop.State.FALLING)
+	_wait_until(game, func() -> bool: return net.drop.state != NetDrop.State.FALLING, 9.0)
 	assert_float(net.drop.bottom()).is_equal(720.0)
 	game.dispose()
 
@@ -391,6 +393,11 @@ func test_no_defense_protects_the_squid_from_the_fishing_net(state: String, test
 	["boosting"],
 ]) -> void:
 	var game := _net_level()
+	var net: Node2D = game.level.spawn_fishing_net(
+		game.level.distance + Tuning.FISHING_NET_DROP_AHEAD + 10.0)
+	# Defend just before the slow net reaches the squid.
+	_wait_until(game, func() -> bool:
+		return net.drop.bottom() >= game.level.squid.position.y - 140.0, 9.0)
 	match state:
 		"camouflaged":
 			game.level.defenses.ink_charges = 0
@@ -402,9 +409,8 @@ func test_no_defense_protects_the_squid_from_the_fishing_net(state: String, test
 		"boosting":
 			game.key(KEY_RIGHT, true)
 			assert_bool(game.is_boosting()).is_true()
-	var net: Node2D = game.level.spawn_fishing_net(game.level.distance + 600.0)
 
-	_wait_until(game, func() -> bool: return game.level.dead, 4.0)
+	_wait_until(game, func() -> bool: return game.level.dead, 5.0)
 
 	assert_object(game.level.caught_in).is_same(net)
 	game.dispose()
@@ -430,8 +436,9 @@ func test_ink_does_not_stop_the_fishing_net() -> void:
 # Scenario: Being caught in the fishing net ends the game
 func test_being_caught_in_the_fishing_net_ends_the_game() -> void:
 	var game := _net_level()
-	var net: Node2D = game.level.spawn_fishing_net(game.level.distance + 600.0)
-	_wait_until(game, func() -> bool: return game.level.dead, 4.0)
+	var net: Node2D = game.level.spawn_fishing_net(
+		game.level.distance + Tuning.FISHING_NET_DROP_AHEAD)
+	_wait_until(game, func() -> bool: return game.level.dead, 9.0)
 	var squid: Node2D = game.level.squid
 
 	# Tangled in the net, with no blue blood.
