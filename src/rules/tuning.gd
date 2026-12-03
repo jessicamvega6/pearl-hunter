@@ -46,6 +46,7 @@ const CAUGHT_BOAT_SECONDS := 0.8       # the boat shows this long before Game Ov
 # Being eaten
 const BLOOD_SECONDS := 3.0           # the blue blood cloud has faded by then
 const DEATH_ANIMATION_SECONDS := 2.0 # then Game Over appears, over the thinning cloud
+const GAME_OVER_SOUND_DELAY := 0.45  # the "wah-wah" follows the chomp after this long
 const BLOOD_BLUE := Color("#3D4DF5")  # vivid ultramarine, used for nothing else
 
 # Entering the cave

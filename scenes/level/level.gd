@@ -94,6 +94,7 @@ var elapsed := 0.0
 var cave_entry: CaveEntry
 var _cave_time := 0.0
 var _death_time := 0.0
+var _game_over_sound_played := false
 var _cause := ""
 var _boat_time := 0.0
 ## Where the tangled squid sits in the net, relative to the net's top centre.
@@ -408,6 +409,7 @@ func _catch(net: Node2D) -> void:
 	dead = true
 	caught_in = net
 	_cause = "Caught in the net"
+	_stop_music()  # no chomp in the net: the "wah-wah" plays with Game Over
 	_death_time = 0.0
 	_boat_time = 0.0
 	router.enabled = false
@@ -487,6 +489,8 @@ func _die(cause: String) -> void:
 	motion.end_boost()
 	squid.visible = false
 	blood.play_at(squid.position)
+	# The music stops just before the chomp; the "wah-wah" follows it.
+	_stop_music()
 	_sound("chomp")
 	_buzz("heavy")
 	died.emit(cause)
@@ -500,8 +504,29 @@ func _animate_death(delta: float) -> void:
 	if caught_in:
 		_animate_caught(delta)
 		return
+	if _death_time >= Tuning.GAME_OVER_SOUND_DELAY:
+		_play_game_over_sound()
 	if _death_time >= Tuning.DEATH_ANIMATION_SECONDS and not game_over.visible:
-		game_over.show_result(_cause, level_number, dive_pearls_before + pearls_collected)
+		_show_game_over()
+
+
+## Game Over. When eaten, its sound has already played right after the chomp;
+## caught in the net, it plays now. The next screen (Try Again or Title)
+## starts its music again.
+func _show_game_over() -> void:
+	game_over.show_result(_cause, level_number, dive_pearls_before + pearls_collected)
+	_play_game_over_sound()
+
+
+func _play_game_over_sound() -> void:
+	if not _game_over_sound_played:
+		_game_over_sound_played = true
+		_sound("game_over")
+
+
+func _stop_music() -> void:
+	if audio:
+		audio.stop_music()
 
 
 func _animate_caught(delta: float) -> void:
@@ -521,7 +546,7 @@ func _animate_caught(delta: float) -> void:
 	if drop.state == NetDrop.State.GONE:
 		_boat_time += delta
 		if _boat_time >= Tuning.CAUGHT_BOAT_SECONDS and not game_over.visible:
-			game_over.show_result(_cause, level_number, dive_pearls_before + pearls_collected)
+			_show_game_over()
 
 
 func _on_try_again_pressed() -> void:
