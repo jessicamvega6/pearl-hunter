@@ -20,6 +20,8 @@ const FishScene := preload("res://scenes/fish/fish.tscn")
 const PearlScene := preload("res://scenes/pearl/pearl.tscn")
 const SharkScene := preload("res://scenes/predators/shark.tscn")
 const SeaBirdScene := preload("res://scenes/predators/sea_bird.tscn")
+const FishingNetScene := preload("res://scenes/fishing/fishing_net.tscn")
+const BoatScene := preload("res://scenes/fishing/boat.tscn")
 const InkCloudScene := preload("res://scenes/effects/ink_cloud.tscn")
 const TITLE_SCENE := "res://scenes/title/title_screen.tscn"
 
@@ -63,8 +65,12 @@ var pearls_collected := 0
 var pearls_total := 0
 ## True once the squid has disappeared into the cave and Level Complete shows.
 var finished := false
-## True once the squid has been eaten.
+## True once the squid has been eaten or caught.
 var dead := false
+## The net the squid is tangled in, if it was caught.
+var caught_in: Node2D
+## The fishing boat that appears when the squid is caught.
+var boat: Node2D
 ## Seconds of play so far; the defenses use it as their clock.
 var elapsed := 0.0
 ## Set while the squid loops into the cave (see CaveEntry).
@@ -72,6 +78,9 @@ var cave_entry: CaveEntry
 var _cave_time := 0.0
 var _death_time := 0.0
 var _cause := ""
+var _boat_time := 0.0
+## Where the tangled squid sits in the net, relative to the net's top centre.
+var _tangle_offset := Vector2.ZERO
 
 @onready var world: Node2D = $World
 @onready var scenery: Node2D = $World/Scenery
@@ -194,6 +203,8 @@ func _spawn_from_definition() -> void:
 				spawn_shark(at)
 			"sea_bird":
 				spawn_sea_bird_flock(at)
+			"fishing_net":
+				spawn_fishing_net(at.x)
 
 
 func waterline_y() -> float:
@@ -242,6 +253,14 @@ func spawn_sea_bird_flock(world_position: Vector2, count: int = -1) -> Array[Nod
 		var ahead := rng.randf_range(Tuning.SEA_BIRD_DIVE_AHEAD_MIN, Tuning.SEA_BIRD_DIVE_AHEAD_MAX)
 		birds.append(spawn_sea_bird(at, ahead))
 	return birds
+
+
+## The level 10 fishing net, waiting unseen above the water at `world_x`.
+func spawn_fishing_net(world_x: float) -> Node2D:
+	var net: Node2D = FishingNetScene.instantiate()
+	net.setup(world_x)
+	predators.add_child(net)
+	return net
 
 
 func spawn_sea_bird(world_position: Vector2, dive_ahead: float) -> Node2D:
@@ -296,17 +315,38 @@ func _move_predators(delta: float) -> void:
 		predator.step(delta, squid.position, squid_visible, elapsed)
 
 
-## A predator touching a visible squid eats it.
+## A predator touching a visible squid eats it. The fishing net catches the
+## squid whatever it's doing: camouflaged, in its own ink, or boosting.
 func _check_eaten() -> void:
-	if not is_squid_visible():
-		return
 	var hitbox := Feeding.squid_hitbox(squid.position)
 	for predator in predators.get_children():
-		if predator.is_stunned(elapsed):
+		if not hitbox.intersects(predator.hitbox()):
 			continue
-		if hitbox.intersects(predator.hitbox()):
+		if predator.get("ignores_defenses"):
+			_catch(predator)
+			return
+		if is_squid_visible() and not predator.is_stunned(elapsed):
 			_die(predator.display_name)
 			return
+
+
+## Caught in the net: tangled (no blood), no control, then the net is reeled
+## up to the surface and the fishing boat from the intro pulls it aboard.
+func _catch(net: Node2D) -> void:
+	dead = true
+	caught_in = net
+	_cause = "Caught in the net"
+	_death_time = 0.0
+	_boat_time = 0.0
+	router.enabled = false
+	motion.end_boost()
+	squid.modulate.a = 1.0
+	var drop: NetDrop = net.drop
+	var inside := drop.rect().grow(-60.0)
+	var tangled := squid.position.clamp(inside.position, inside.end)
+	_tangle_offset = tangled - Vector2(drop.x, drop.top)
+	drop.reel_in()
+	died.emit("the net")
 
 
 ## The defense button or the Left arrow: deploy the next defense, or shake
@@ -364,7 +404,7 @@ func _update_defense_button_rect() -> void:
 
 func _die(cause: String) -> void:
 	dead = true
-	_cause = cause
+	_cause = "Eaten by " + cause
 	_death_time = 0.0
 	router.enabled = false
 	motion.end_boost()
@@ -373,11 +413,36 @@ func _die(cause: String) -> void:
 	died.emit(cause)
 
 
-## The blood cloud blooms, then Game Over appears over it as it thins.
+## Eaten: the blood cloud blooms, then Game Over appears over it as it thins.
+## Caught: the net, with the squid tangled in it, is reeled up and the boat's
+## hull slides into view before Game Over.
 func _animate_death(delta: float) -> void:
 	_death_time += delta
+	if caught_in:
+		_animate_caught(delta)
+		return
 	if _death_time >= Tuning.DEATH_ANIMATION_SECONDS and not game_over.visible:
 		game_over.show_result(_cause, level_number, pearls_collected)
+
+
+func _animate_caught(delta: float) -> void:
+	var drop: NetDrop = caught_in.drop
+	if drop.state != NetDrop.State.GONE:
+		drop.step(delta, squid.position.x)
+		caught_in.queue_redraw()
+	# The squid is pulled into the mesh, then rides up inside the net.
+	var in_net := Vector2(drop.x, drop.top) + _tangle_offset
+	squid.position = squid.position.move_toward(in_net, 900.0 * delta)
+	if boat == null:
+		boat = BoatScene.instantiate()
+		world.add_child(boat)
+		boat.position = Vector2(caught_in.position.x, 0)
+		boat.appear()
+	boat.advance(delta)
+	if drop.state == NetDrop.State.GONE:
+		_boat_time += delta
+		if _boat_time >= Tuning.CAUGHT_BOAT_SECONDS and not game_over.visible:
+			game_over.show_result(_cause, level_number, pearls_collected)
 
 
 func _on_try_again_pressed() -> void:
