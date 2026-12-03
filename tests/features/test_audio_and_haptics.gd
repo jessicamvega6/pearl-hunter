@@ -88,6 +88,23 @@ func test_sound_effects_play_for_game_events(event: String, sound: String, test_
 	game.dispose()
 
 
+# Scenario: The music stops for the game over sound
+func test_the_music_stops_for_the_game_over_sound() -> void:
+	var run := _game()
+	run.play_to_level_1()
+	assert_str(run.audio.current_music()).is_equal("level")
+
+	run.get_eaten()
+
+	assert_bool(run.screen.game_over.visible).is_true()
+	assert_str(run.audio.current_music()).is_empty()
+	assert_array(run.audio.played).contains(["game_over"])
+	# Try Again brings the level music back.
+	run.tap(run.screen.game_over.get_node("%TryAgain"))
+	assert_str(run.audio.current_music()).is_equal("level")
+	run.dispose()
+
+
 # Scenario: Sound effects still play when only music is off
 func test_sound_effects_still_play_when_only_music_is_off() -> void:
 	var run := _game(false, true)

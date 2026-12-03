@@ -505,8 +505,12 @@ func _animate_death(delta: float) -> void:
 
 
 ## Game Over, with its own sound (different from the chomp of being eaten).
+## The level music stops so the game over sound plays on its own; the next
+## screen (Try Again or Title) starts its music again.
 func _show_game_over() -> void:
 	game_over.show_result(_cause, level_number, dive_pearls_before + pearls_collected)
+	if audio:
+		audio.stop_music()
 	_sound("game_over")
 
 

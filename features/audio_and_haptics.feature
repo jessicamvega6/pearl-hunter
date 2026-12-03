@@ -39,6 +39,13 @@ Feature: Audio and haptic feedback
         | the squid enters the cave                          | level complete |
         | the Game Over screen appears                       | game over      |
 
+    Scenario: The music stops for the game over sound
+      Given "Music" is on
+      And the level music is playing
+      When the Game Over screen appears
+      Then the level music stops
+      And the game over sound effect plays on its own
+
     Scenario: Sound effects still play when only music is off
       Given "Music" is off
       And "Sound Effects" is on
