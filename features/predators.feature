@@ -29,7 +29,8 @@ Feature: Predators
 
   Rule: Predators have different speeds
 
-    # Slowest to fastest: killer whale < shark < dolphin = seal < sea bird = fishing net.
+    # Slowest to fastest: killer whale < shark < dolphin = seal < sea bird.
+    # The fishing net sinks slowly, at half the squid's normal speed.
     # Actual speeds are placeholders in OPEN_QUESTIONS.md.
 
     Scenario Outline: Predator speeds compare as designed
@@ -46,8 +47,8 @@ Feature: Predators
     Scenario: Dolphins and seals move at the same speed
       Then the dolphin and the seal move at the same speed
 
-    Scenario: The fishing net falls as fast as a sea bird dives
-      Then the fishing net falls at the same speed a sea bird dives
+    Scenario: The fishing net falls at half the squid's speed
+      Then the fishing net falls at half the squid's normal speed
 
   Rule: Sea creatures chase a visible squid within sight range
 
