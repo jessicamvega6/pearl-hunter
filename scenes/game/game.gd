@@ -24,6 +24,8 @@ const IntroScene := preload("res://scenes/intro/intro.tscn")
 var router: Node
 ## Music and sound effects. Defaults to the Audio autoload; tests pass their own.
 var audio: Node
+## Vibration. Defaults to the Haptics autoload; tests pass their own.
+var haptics: Node
 ## Where settings are saved. Tests use their own file.
 var settings_path := GameSettings.DEFAULT_PATH
 var settings: GameSettings
@@ -43,6 +45,11 @@ func _ready() -> void:
 		audio = get_node_or_null("/root/Audio")
 	if audio:
 		audio.settings = settings
+	if haptics == null:
+		haptics = get_node_or_null("/root/Haptics")
+	if haptics:
+		haptics.settings = settings
+		haptics.supported = vibration_supported
 	if touch_screen and settings.hand == "":
 		show_hand_choice()
 	else:
@@ -95,6 +102,7 @@ func start_level(number: int) -> void:
 	level.definition = Levels.load_level(number)
 	level.router = router
 	level.audio = audio
+	level.haptics = haptics
 	level.touch_screen = touch_screen
 	level.left_handed = settings.is_left_handed()
 	level.is_final_level = number >= Levels.COUNT
