@@ -50,6 +50,7 @@ func test_sound_effects_play_for_game_events(event: String, sound: String, test_
 	["the player taps the defense button during cooldown", "denied"],
 	["the squid is eaten", "chomp"],
 	["the squid enters the cave", "level complete"],
+	["the Game Over screen appears", "game over"],
 ]) -> void:
 	var game := LevelHarness.new(self)
 	match event:
@@ -76,6 +77,12 @@ func test_sound_effects_play_for_game_events(event: String, sound: String, test_
 		"the squid enters the cave":
 			game.level.place_cave(game.level.distance + 150.0)
 			game.wait(1.0)
+		"the Game Over screen appears":
+			game.put_shark_ahead(150.0)
+			game.wait(1.0)
+			assert_array(game.audio.played).not_contains(["game_over"])  # not yet: the chomp comes first
+			game.wait(Tuning.DEATH_ANIMATION_SECONDS + 0.5)
+			assert_bool(game.level.game_over.visible).is_true()
 
 	assert_array(game.audio.played).contains([sound.replace(" ", "_")])
 	game.dispose()

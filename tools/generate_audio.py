@@ -102,6 +102,8 @@ def main():
     save("denied", mix(tone(140, 0.09, 0.5, 2, "square"), tone(120, 0.09, 0.5, 2, "square"),
                        offsets=[0, 0.14]))
     save("chomp", mix(noise(0.25, 0.7, 14, 0.3, seed=3), tone(70, 0.3, 0.6, 9, "sine", end_freq=40)))
+    save("game_over", mix(*[tone(note(n), 0.42, 0.35, 3.5, "triangle", end_freq=note(n) * 0.94)
+                            for n in (67, 63, 58)], offsets=[0, 0.32, 0.64]))
     save("level_complete", mix(*[tone(note(n), 0.35, 0.35, 5, "square") for n in (72, 76, 79, 84)],
                                offsets=[0, 0.12, 0.24, 0.36]))
     save("music_title", music(84, [48, 53, 55, 50], [0, 7, 12, 7], arp_volume=0.12, pad=0.08))

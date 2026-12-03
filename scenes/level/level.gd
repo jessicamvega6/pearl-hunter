@@ -501,7 +501,13 @@ func _animate_death(delta: float) -> void:
 		_animate_caught(delta)
 		return
 	if _death_time >= Tuning.DEATH_ANIMATION_SECONDS and not game_over.visible:
-		game_over.show_result(_cause, level_number, dive_pearls_before + pearls_collected)
+		_show_game_over()
+
+
+## Game Over, with its own sound (different from the chomp of being eaten).
+func _show_game_over() -> void:
+	game_over.show_result(_cause, level_number, dive_pearls_before + pearls_collected)
+	_sound("game_over")
 
 
 func _animate_caught(delta: float) -> void:
@@ -521,7 +527,7 @@ func _animate_caught(delta: float) -> void:
 	if drop.state == NetDrop.State.GONE:
 		_boat_time += delta
 		if _boat_time >= Tuning.CAUGHT_BOAT_SECONDS and not game_over.visible:
-			game_over.show_result(_cause, level_number, dive_pearls_before + pearls_collected)
+			_show_game_over()
 
 
 func _on_try_again_pressed() -> void:

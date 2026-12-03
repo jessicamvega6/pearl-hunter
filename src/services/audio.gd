@@ -6,7 +6,7 @@ extends Node
 ## Spec: features/audio_and_haptics.feature
 
 const SOUND_EFFECTS := ["pearl", "gulp", "whoosh", "ink_splash", "shimmer", "denied", "chomp",
-	"level_complete"]
+	"level_complete", "game_over"]
 const MUSIC := ["title", "level"]
 const FOLDER := "res://assets/audio/"
 const VOICES := 6  # sound effects that can overlap

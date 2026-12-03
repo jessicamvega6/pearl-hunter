@@ -37,6 +37,7 @@ Feature: Audio and haptic feedback
         | the player taps the defense button during cooldown | denied         |
         | the squid is eaten                                 | chomp          |
         | the squid enters the cave                          | level complete |
+        | the Game Over screen appears                       | game over      |
 
     Scenario: Sound effects still play when only music is off
       Given "Music" is off
