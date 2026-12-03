@@ -1,4 +1,49 @@
-[gd_scene format=3]
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scenes/title/title_screen.gd" id="1_title"]
+[ext_resource type="PackedScene" path="res://scenes/squid/squid.tscn" id="2_squid"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_play"]
+bg_color = Color(1, 0.824, 0.478, 1)
+corner_radius_top_left = 44
+corner_radius_top_right = 44
+corner_radius_bottom_right = 44
+corner_radius_bottom_left = 44
+shadow_color = Color(0.788, 0.604, 0.235, 1)
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_play_hover"]
+bg_color = Color(1, 0.9, 0.66, 1)
+corner_radius_top_left = 44
+corner_radius_top_right = 44
+corner_radius_bottom_right = 44
+corner_radius_bottom_left = 44
+shadow_color = Color(0.788, 0.604, 0.235, 1)
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_settings"]
+bg_color = Color(0.059, 0.298, 0.471, 0.35)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_settings_hover"]
+bg_color = Color(1, 1, 1, 0.15)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
 
 [node name="TitleScreen" type="Control"]
 layout_mode = 3
@@ -7,24 +52,74 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_title")
 
-[node name="Background" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.03, 0.2, 0.35, 1)
+[node name="Squid" parent="." instance=ExtResource("2_squid")]
+position = Vector2(300, 405)
+scale = Vector2(2.4, 2.4)
 
-[node name="Title" type="Label" parent="."]
+[node name="Logo" type="Label" parent="."]
 layout_mode = 1
-anchors_preset = 15
+anchors_preset = 10
 anchor_right = 1.0
-anchor_bottom = 1.0
+offset_top = 56.0
+offset_bottom = 180.0
 grow_horizontal = 2
-grow_vertical = 2
-theme_override_font_sizes/font_size = 96
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.059, 0.298, 0.471, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 6
+theme_override_font_sizes/font_size = 112
 text = "Pearl Hunter"
 horizontal_alignment = 1
-vertical_alignment = 1
+
+[node name="Tagline" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 184.0
+offset_bottom = 214.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.059, 0.298, 0.471, 1)
+theme_override_font_sizes/font_size = 22
+text = "ESCAPE THE NET. DIVE FOR PEARLS."
+horizontal_alignment = 1
+
+[node name="Buttons" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -160.0
+offset_top = 330.0
+offset_right = 160.0
+offset_bottom = 510.0
+grow_horizontal = 2
+theme_override_constants/separation = 18
+
+[node name="Play" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 88)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.078, 0.129, 0.239, 1)
+theme_override_colors/font_hover_color = Color(0.078, 0.129, 0.239, 1)
+theme_override_colors/font_pressed_color = Color(0.078, 0.129, 0.239, 1)
+theme_override_colors/font_focus_color = Color(0.078, 0.129, 0.239, 1)
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBox_play")
+theme_override_styles/hover = SubResource("StyleBox_play_hover")
+theme_override_styles/pressed = SubResource("StyleBox_play_hover")
+theme_override_styles/focus = SubResource("StyleBox_play_hover")
+text = "Play"
+
+[node name="Settings" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBox_settings")
+theme_override_styles/hover = SubResource("StyleBox_settings_hover")
+theme_override_styles/pressed = SubResource("StyleBox_settings_hover")
+theme_override_styles/focus = SubResource("StyleBox_settings_hover")
+text = "Settings"

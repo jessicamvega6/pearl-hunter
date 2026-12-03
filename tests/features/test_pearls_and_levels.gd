@@ -101,3 +101,70 @@ func test_pearl_rating(total: int, collected: int, expected: int, test_parameter
 	[10, 10, 3],
 ]) -> void:
 	assert_int(PearlRating.for_level(collected, total)).is_equal(expected)
+
+
+# --- Moving through the dive --------------------------------------------------
+
+# Scenario: Moving to the next level
+func test_moving_to_the_next_level() -> void:
+	var run := GameHarness.new(self)
+	run.game.dive.level = 3
+	run.game.start_level(3)
+	run.finish_level(5)
+	assert_bool(run.screen.level_complete.visible).is_true()
+
+	run.tap(run.screen.level_complete.get_node("%NextLevel"))
+
+	assert_bool(run.is_level()).is_true()
+	assert_int(run.screen.level_number).is_equal(4)
+	assert_int(run.game.dive.level).is_equal(4)
+	run.dispose()
+
+
+# Scenario: Completing the final level
+func test_completing_the_final_level() -> void:
+	var run := GameHarness.new(self)
+	run.game.dive.level = 10
+	run.game.dive.pearl_total = 40
+	run.game.start_level(10)
+
+	run.finish_level(6)
+
+	assert_bool(run.is_you_win()).is_true()
+	assert_int(run.screen.shown_total()).is_equal(46)
+	run.tap(run.screen.get_node("%PlayAgain"))
+	assert_bool(run.is_title()).is_true()
+	run.dispose()
+
+
+# Scenario: The pearl total counts every level
+func test_the_pearl_total_counts_every_level() -> void:
+	var run := GameHarness.new(self)
+	run.tap(run.screen.get_node("%Play"))
+	for level in range(1, 10):
+		assert_int(run.screen.level_number).is_equal(level)
+		run.finish_level(9)
+		run.tap(run.screen.level_complete.get_node("%NextLevel"))
+
+	assert_int(run.screen.level_number).is_equal(10)
+	run.finish_level(7)
+
+	assert_bool(run.is_you_win()).is_true()
+	assert_int(run.screen.shown_total()).is_equal(88)
+	run.dispose()
+
+
+# Scenario: Closing the game resets progress
+func test_closing_the_game_resets_progress() -> void:
+	var first := GameHarness.new(self)
+	first.game.dive.level = 5
+	first.game.start_level(5)
+	first.dispose()
+
+	var reopened := GameHarness.new(self)
+
+	assert_bool(reopened.is_title()).is_true()
+	reopened.tap(reopened.screen.get_node("%Play"))
+	assert_int(reopened.screen.level_number).is_equal(1)
+	reopened.dispose()
+

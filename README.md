@@ -34,9 +34,10 @@ Scenario: The first defense in a level is ink  ->  func test_the_first_defense_i
 
 A Scenario Outline becomes one parameterized test, with its Examples table as `test_parameters`.
 
-## Playing a level
+## Playing
 
 ```sh
+godot --path .                                             # the whole game, from the title screen
 godot --path . res://scenes/level/level.tscn               # level 5
 godot --path . res://scenes/level/level.tscn -- --level=1  # any level, 1 to 10
 ```

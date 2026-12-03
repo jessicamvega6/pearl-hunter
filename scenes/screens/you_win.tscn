@@ -1,0 +1,98 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/screens/you_win.gd" id="1_win"]
+[ext_resource type="PackedScene" path="res://scenes/squid/squid.tscn" id="2_squid"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_play"]
+bg_color = Color(1, 0.824, 0.478, 1)
+corner_radius_top_left = 40
+corner_radius_top_right = 40
+corner_radius_bottom_right = 40
+corner_radius_bottom_left = 40
+shadow_color = Color(0.788, 0.604, 0.235, 1)
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_play_hover"]
+bg_color = Color(1, 0.9, 0.66, 1)
+corner_radius_top_left = 40
+corner_radius_top_right = 40
+corner_radius_bottom_right = 40
+corner_radius_bottom_left = 40
+shadow_color = Color(0.788, 0.604, 0.235, 1)
+shadow_offset = Vector2(0, 6)
+
+[node name="YouWin" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_win")
+
+[node name="Squid" parent="." instance=ExtResource("2_squid")]
+position = Vector2(260, 470)
+scale = Vector2(1.6, 1.6)
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 70.0
+offset_bottom = 560.0
+grow_horizontal = 2
+theme_override_constants/separation = 12
+
+[node name="Kicker" type="Label" parent="Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.824, 0.478, 1)
+theme_override_font_sizes/font_size = 20
+text = "ALL 10 LEVELS"
+horizontal_alignment = 1
+
+[node name="Title" type="Label" parent="Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 96
+text = "You Win!"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.788, 0.839, 0.886, 1)
+theme_override_font_sizes/font_size = 24
+text = "The squid made it to the deep cave."
+horizontal_alignment = 1
+
+[node name="TotalRow" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Total" type="Label" parent="Column/TotalRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 72
+text = "0"
+
+[node name="Caption" type="Label" parent="Column/TotalRow"]
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_colors/font_color = Color(0.788, 0.839, 0.886, 1)
+theme_override_font_sizes/font_size = 26
+text = "pearls collected"
+
+[node name="PlayAgain" type="Button" parent="Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 80)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.078, 0.129, 0.239, 1)
+theme_override_colors/font_hover_color = Color(0.078, 0.129, 0.239, 1)
+theme_override_colors/font_pressed_color = Color(0.078, 0.129, 0.239, 1)
+theme_override_colors/font_focus_color = Color(0.078, 0.129, 0.239, 1)
+theme_override_font_sizes/font_size = 36
+theme_override_styles/normal = SubResource("StyleBox_play")
+theme_override_styles/hover = SubResource("StyleBox_play_hover")
+theme_override_styles/pressed = SubResource("StyleBox_play_hover")
+theme_override_styles/focus = SubResource("StyleBox_play_hover")
+text = "Play Again"
