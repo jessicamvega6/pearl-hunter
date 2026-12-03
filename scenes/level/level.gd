@@ -157,6 +157,9 @@ func _ready() -> void:
 	router.enabled = true
 	if load_layout:
 		_spawn_from_definition()
+	# Running on its own (not inside the Game), a level plays its own music.
+	if audio and get_parent() == get_tree().root:
+		audio.play_music(DepthLook.music(level_number))
 	_sync()
 
 
@@ -237,17 +240,9 @@ func _buzz(pattern: String) -> void:
 		haptics.vibrate(pattern)
 
 
-## Which level the command line asks for (`-- --level=7`), or `fallback`.
-static func level_from_command_line(fallback: int) -> int:
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--level="):
-			return clampi(arg.get_slice("=", 1).to_int(), 1, Levels.COUNT)
-	return fallback
-
-
 func _use_definition() -> void:
 	if definition == null:
-		definition = Levels.load_level(level_from_command_line(level_number))
+		definition = Levels.load_level(Levels.from_command_line(level_number))
 	level_number = definition.number
 	sky_share = definition.sky_share
 	water_top = definition.water_top

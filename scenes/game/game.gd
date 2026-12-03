@@ -33,6 +33,10 @@ var settings: GameSettings
 var vibration_supported := Platform.supports_vibration()
 var touch_screen := Platform.has_touch_screen()
 var dive := DiveProgress.new()
+## Developer only: start the dive at this level, skipping the title, intro and
+## hand question (0 = normal start). Set from `-- --level=N` in debug runs;
+## release builds ignore it, so players always start at level 1.
+var start_at_level := 0
 ## The screen showing now.
 var screen: Node
 
@@ -50,7 +54,13 @@ func _ready() -> void:
 	if haptics:
 		haptics.settings = settings
 		haptics.supported = vibration_supported
-	if touch_screen and settings.hand == "":
+	if start_at_level == 0 and OS.is_debug_build():
+		start_at_level = Levels.from_command_line(0)
+	if start_at_level > 0:
+		dive.start_over()
+		dive.level = clampi(start_at_level, 1, Levels.COUNT)
+		start_level(dive.level)
+	elif touch_screen and settings.hand == "":
 		show_hand_choice()
 	else:
 		show_title()
