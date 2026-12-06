@@ -67,7 +67,7 @@ func _draw() -> void:
 		# A ragged hole where the squid pushed through.
 		var hole := PackedVector2Array([Vector2(70, -40), Vector2(118, -20), Vector2(128, 30),
 			Vector2(96, 60), Vector2(62, 30), Vector2(80, 0)])
-		draw_colored_polygon(hole, Color(0.106, 0.431, 0.62, 1.0))
+		draw_colored_polygon(hole, Color("#2A95CC"))
 		for p in hole:
 			draw_line(p, p + Vector2(10, 6), ROPE, 2.0)
 

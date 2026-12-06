@@ -305,5 +305,9 @@
   </g>
 </g>
 
+<!-- Particles: one ink puff (overlapping puffs make the outlined ink cloud) and a sparkle. -->
+<g id="inkPuff"><circle r="28" fill="#2A1E3C" stroke="#120A1C" stroke-width="3"></circle><circle cx="-8" cy="-9" r="11" fill="#4A3A66"></circle><circle cx="-11" cy="-12" r="3.5" fill="#7A66A0"></circle></g>
+<g id="sparkle"><use href="#spark" fill="#FFFFFF"></use></g>
+
 </defs>
 </svg>

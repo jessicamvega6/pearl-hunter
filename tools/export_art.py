@@ -47,6 +47,9 @@ ASSETS = {
     "cave_mouth_deep": dict(source="caveMouthDeep", box=(-80, -84, 160, 152), scale=1.2, anchor=(0, 0)),
     "lighthouse": dict(source="lighthouse", box=(622, -14, 94, 86), scale=1.1, anchor=(644, 68)),
     "cloud": dict(source="cloud", box=(-2, -14, 200, 118), scale=1.0, anchor=(98, 50)),
+    "kelp": dict(source="kelp", box=(-34, -244, 124, 250), scale=0.6, anchor=(40, 0)),
+    "ink_puff": dict(source="inkPuff", box=(-32, -32, 64, 64), scale=0.5, anchor=(0, 0)),
+    "sparkle": dict(source="sparkle", box=(-13, -13, 26, 26), scale=0.5, anchor=(0, 0)),
 }
 
 ET.register_namespace("", SVG_NS)

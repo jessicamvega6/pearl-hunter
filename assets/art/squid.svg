@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="317" height="66" viewBox="-54 25 288 60">
   <defs>
+    <clipPath id="sleekClip">
+      <path d="M72 26 C130 10 220 16 300 44 C220 72 130 80 72 62 C64 52 64 36 72 26 Z" />
+    </clipPath>
     <linearGradient id="irisBlue" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#0E1E3A" />
       <stop offset="0.55" stop-color="#2B6CB0" />
       <stop offset="1" stop-color="#8FD8FF" />
     </linearGradient>
-    <clipPath id="sleekClip">
-      <path d="M72 26 C130 10 220 16 300 44 C220 72 130 80 72 62 C64 52 64 36 72 26 Z" />
-    </clipPath>
   </defs>
   <g>
     <g transform="translate(30.5 27.7) scale(0.62)">

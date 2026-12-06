@@ -8,10 +8,10 @@ extends Node2D
 ## The squid is free (or the player skipped); level 1 can start.
 signal finished
 
-const SKY_TOP := Color("#FFD9AE")
-const SKY_BOTTOM := Color("#A8DCEF")
-const WATER_TOP := Color("#2E97C6")
-const WATER_BOTTOM := Color("#0F4C78")
+const SKY_TOP := Color("#3FA2EA")
+const SKY_BOTTOM := Color("#BFE7FB")
+const WATER_TOP := Color("#3CCBE8")
+const WATER_BOTTOM := Color("#0E4E8C")
 const WATERLINE := 200.0
 ## The boat is drawn at this size (the art is exported at 1.5) with its crane
 ## tip right above the net bag's rope.
@@ -167,7 +167,12 @@ func _draw() -> void:
 	Art.draw(self, "boat")
 	draw_set_transform(Vector2.ZERO)
 	_gradient(Rect2(-w, WATERLINE, w * 2, 720.0 - WATERLINE), WATER_TOP, WATER_BOTTOM)
-	draw_line(Vector2(-w, WATERLINE), Vector2(w, WATERLINE), Color(1, 1, 1, 0.55), 4.0)
+	draw_line(Vector2(-w, WATERLINE + 12.0), Vector2(w, WATERLINE + 12.0), Color("#A6F0FF", 0.7), 3.0)
+	draw_line(Vector2(-w, WATERLINE), Vector2(w, WATERLINE), Color.WHITE, 5.0)
+	for at in [Vector2(120, 40), Vector2(980, 70)]:
+		draw_set_transform(at, 0.0, Vector2.ONE * 0.7)
+		Art.draw(self, "cloud")
+	draw_set_transform(Vector2.ZERO)
 
 
 func _gradient(rect: Rect2, top: Color, bottom: Color) -> void:
