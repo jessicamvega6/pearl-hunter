@@ -4,7 +4,8 @@ extends Node2D
 ## ReelUpPath for the timing). The camera follows the net up through each
 ## level's water, while that level's sea predators wait at the sides and turn
 ## to watch it go by, past the level's own scenery: rock ledges with kelp,
-## its fish and pearls, and glowing specks in the deep. At the surface the sea birds circle the boat, the net is
+## its fish and pearls, and glowing specks in the deep. At the surface, by
+## the lighthouse headland, the sea birds circle the boat, the net is
 ## hauled up on its crane, and then the level shows Game Over. A tap or a key
 ## press skips straight to the end.
 ## Spec: features/predators.feature
@@ -31,6 +32,12 @@ const SPECK := Color("#7CF5C8")
 ## Rock ledges stick out of the walls between the watchers' places.
 const LEDGES := [[380.0, true], [420.0, false], [20.0, false], [700.0, true]]
 const FISH_SPEED := 90.0
+## The lighthouse headland at the surface: its seaward face this far in from
+## the right edge, so the lighthouse (230 px in) is on screen.
+const HEADLAND_IN := 310.0
+const HEADLAND_RISE := 156.0  # as tall as above the cave on level 1
+const HEADLAND_FOOT := 520.0  # how far its rock reaches down into the water
+const UNDERWATER_ROCK := [Color("#3A6280"), Color("#0F2738")]  # the cave's rock on sky levels
 
 var path := ReelUpPath.new()
 var screen_width := 1280.0
@@ -69,6 +76,8 @@ func _lay_out_scenery(level: LevelDefinition) -> Dictionary:
 	var ledges := []
 	for ledge in LEDGES:
 		var left: bool = ledge[1]
+		if n == 1 and ledge[0] < 100.0:
+			continue  # the lighthouse headland's rock is there, at the surface
 		ledges.append({"y": float(ledge[0]) + rng.randf_range(-20, 20), "left": left,
 			"radius": rng.randf_range(70, 105), "kelp": rng.randf_range(0.55, 0.85)})
 	var pearls := []
@@ -175,6 +184,30 @@ func boat_in_view() -> bool:
 	return waterline_on_screen() > 0.0
 
 
+## Is the lighthouse headland on screen? Its rock comes into view under
+## the water before the surface does.
+func headland_in_view() -> bool:
+	return waterline_on_screen() > -HEADLAND_FOOT
+
+
+## The headland from the cave on level 1, at the right edge: granite with the
+## lighthouse above the water and the cave's rock going down into it.
+func _draw_headland(water_y: float) -> void:
+	var face := screen_width - HEADLAND_IN
+	var rock := PackedVector2Array([Vector2(face - 14, water_y), Vector2(face - 2, water_y + 90.0),
+		Vector2(face + 30, water_y + 170.0), Vector2(face + 18, water_y + 260.0),
+		Vector2(face + 70, water_y + 330.0), Vector2(face + 140, water_y + 400.0),
+		Vector2(face + 230, water_y + 470.0), Vector2(screen_width + 20.0, water_y + HEADLAND_FOOT)])
+	var body := rock.duplicate()
+	body.append(Vector2(WIDE, water_y + HEADLAND_FOOT))
+	body.append(Vector2(WIDE, water_y))
+	draw_colored_polygon(body, UNDERWATER_ROCK[0])
+	draw_polyline(rock, UNDERWATER_ROCK[1], 4.0, true)
+	draw_set_transform(Vector2(face, 0))
+	Headland.draw(self, water_y, water_y - HEADLAND_RISE, WIDE)
+	draw_set_transform(Vector2.ZERO)
+
+
 ## The sea predators on screen: [{kind, position, facing}], `facing` being a
 ## unit vector the way its head points.
 func watchers() -> Array:
@@ -227,6 +260,8 @@ func _draw() -> void:
 	if water_y > -20.0:
 		draw_line(Vector2(-WIDE, water_y + 12.0), Vector2(WIDE, water_y + 12.0), Color("#A6F0FF", 0.7), 3.0)
 		draw_line(Vector2(-WIDE, water_y), Vector2(WIDE, water_y), Color.WHITE, 5.0)
+	if headland_in_view():
+		_draw_headland(water_y)
 	_draw_bubbles(water_y)
 	for watcher in watchers():
 		var s: float = WATCHER_SCALE[watcher.kind]

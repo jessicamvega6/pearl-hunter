@@ -525,6 +525,7 @@ func test_the_net_is_reeled_up_through_every_level() -> void:
 		assert_array(reel.water_colors(n)).is_equal([level.water_top, level.water_bottom])
 	# Beside the intro's boat, hanging from its crane with the squid in it.
 	assert_bool(reel.boat_in_view()).is_true()
+	assert_bool(reel.headland_in_view()).is_true()
 	assert_float(reel.waterline_on_screen()).is_equal_approx(200.0, 1.0)  # as in the intro
 	assert_float(reel.net_top().distance_to(reel.crane_on_screen())).is_less(30.0)
 	assert_float(reel.net_top().y).is_less(reel.waterline_on_screen())  # out of the water
