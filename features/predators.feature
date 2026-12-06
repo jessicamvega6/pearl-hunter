@@ -176,7 +176,7 @@ Feature: Predators
       When the net is reeled up
       Then it passes levels 10 to 1 in turn, each in that level's water colours
       And it takes about half a second to pass each level
-      And it comes up beside the fishing boat from the intro
+      And it comes up beside the fishing boat from the intro, by the lighthouse headland
       And the net is hauled up on the boat's crane with the squid in it
       And then the Game Over screen appears
 
