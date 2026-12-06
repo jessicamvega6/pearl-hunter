@@ -33,7 +33,7 @@
     <clipPath id="sealClip"><path d="M0 40 C0 20 20 8 44 10 C90 0 170 10 220 34 C236 42 246 48 250 52 L250 58 C230 66 180 80 110 78 C60 76 20 66 6 54 C2 50 0 46 0 40 Z"></path></clipPath>
     <clipPath id="orcaClip"><path d="M0 52 C4 24 40 8 90 10 C170 4 280 20 340 44 C352 50 360 54 366 56 L366 64 C340 74 260 96 160 96 C80 96 24 84 6 68 C2 62 0 58 0 52 Z"></path></clipPath>
     <clipPath id="hullClip"><path d="M-210 -40 L210 -40 L180 40 C120 56 -120 56 -170 40 Z"></path></clipPath>
-    <clipPath id="netClip"><path d="M110 80 L490 80 L480 330 C400 352 200 352 120 330 Z"></path></clipPath>
+    <clipPath id="netClip"><path d="M110 80 L490 80 L480 388 C400 410 200 410 120 388 Z"></path></clipPath>
 
 <linearGradient id="irisBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1E3A"></stop><stop offset="0.55" stop-color="#2B6CB0"></stop><stop offset="1" stop-color="#8FD8FF"></stop></linearGradient>
 <linearGradient id="seaLow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36BFE2"></stop><stop offset="1" stop-color="#0E4E8C"></stop></linearGradient>
@@ -227,19 +227,19 @@
         <path d="M300 0 L130 80 M300 0 L470 80" stroke="#6E5A36" stroke-width="1.5" stroke-dasharray="6 6"></path>
       </g>
       <g clip-path="url(#netClip)">
-        <rect x="100" y="70" width="400" height="300" fill="#0E4E8C" opacity="0.25"></rect>
-        <rect x="100" y="70" width="400" height="300" fill="url(#meshShade)" opacity="0.6"></rect>
-        <rect x="100" y="70" width="400" height="300" fill="url(#mesh)"></rect>
+        <rect x="100" y="70" width="400" height="360" fill="#0E4E8C" opacity="0.25"></rect>
+        <rect x="100" y="70" width="400" height="360" fill="url(#meshShade)" opacity="0.6"></rect>
+        <rect x="100" y="70" width="400" height="360" fill="url(#mesh)"></rect>
       </g>
-      <path d="M110 80 L490 80 L480 330 C400 352 200 352 120 330 Z" fill="none" stroke="#6E5A36" stroke-width="7" stroke-linejoin="round"></path>
-      <path d="M110 80 L490 80 L480 330 C400 352 200 352 120 330 Z" fill="none" stroke="#CDBB92" stroke-width="4" stroke-linejoin="round"></path>
+      <path d="M110 80 L490 80 L480 388 C400 410 200 410 120 388 Z" fill="none" stroke="#6E5A36" stroke-width="7" stroke-linejoin="round"></path>
+      <path d="M110 80 L490 80 L480 388 C400 410 200 410 120 388 Z" fill="none" stroke="#CDBB92" stroke-width="4" stroke-linejoin="round"></path>
       <!-- Floats along the top rope, weights along the bottom -->
       <g stroke="#5A2A0A" stroke-width="3">
         <circle cx="130" cy="80" r="13" fill="#F2A33A"></circle><circle cx="215" cy="80" r="13" fill="#F2A33A"></circle><circle cx="300" cy="80" r="13" fill="#F2A33A"></circle><circle cx="385" cy="80" r="13" fill="#F2A33A"></circle><circle cx="470" cy="80" r="13" fill="#F2A33A"></circle>
       </g>
       <g fill="#FFD9A0"><circle cx="126" cy="75" r="4"></circle><circle cx="211" cy="75" r="4"></circle><circle cx="296" cy="75" r="4"></circle><circle cx="381" cy="75" r="4"></circle><circle cx="466" cy="75" r="4"></circle></g>
       <g fill="#5A6270" stroke="#22262E" stroke-width="2.5">
-        <rect x="150" y="332" width="16" height="12" rx="3"></rect><rect x="240" y="340" width="16" height="12" rx="3"></rect><rect x="340" y="340" width="16" height="12" rx="3"></rect><rect x="430" y="332" width="16" height="12" rx="3"></rect>
+        <rect x="150" y="390" width="16" height="12" rx="3"></rect><rect x="240" y="398" width="16" height="12" rx="3"></rect><rect x="340" y="398" width="16" height="12" rx="3"></rect><rect x="430" y="390" width="16" height="12" rx="3"></rect>
       </g></g>
 <g id="ink"><g stroke="#120A1C" stroke-width="3">
         <circle cx="170" cy="200" r="70" fill="#2A1E3C"></circle><circle cx="250" cy="160" r="54" fill="#2A1E3C"></circle><circle cx="110" cy="150" r="48" fill="#2A1E3C"></circle>

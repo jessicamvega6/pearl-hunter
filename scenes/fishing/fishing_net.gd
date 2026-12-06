@@ -1,13 +1,15 @@
 extends Node2D
 ## The fishing net on level 10 (see NetDrop). Hidden until it drops, with no
 ## shadow or warning. No defense stops it: it ignores camouflage, isn't
-## stunned by ink, and catches a boosting squid too. Placeholder art
-## matching the Level 10 mockup: a rope mesh with orange floats along the
-## top and ropes up to the boat.
+## stunned by ink, and catches a boosting squid too. A rope mesh with
+## orange floats along the top and ropes up to the boat.
 ## Spec: features/predators.feature
 
 const ROPE := Color("#CDBB92")
-const FLOAT := Color("#F2A33A")
+const ROPE_DARK := Color("#6E5A36")
+## The part of the net drawing that covers the net's area: from the floats
+## along the top rope down to the weighted bottom (game pixels from its anchor).
+const ART_BODY := Rect2(0, 0, 380, 330)
 
 var display_name := "the net"
 ## Nothing protects the squid from the net (see the level's _check_eaten).
@@ -50,20 +52,8 @@ func _draw() -> void:
 	var r := drop.rect()
 	r.position -= position
 	# Ropes up to the boat, above the screen.
-	draw_line(Vector2(r.position.x + 60, r.position.y), Vector2(-40, r.position.y - 400), ROPE, 3.0)
-	draw_line(Vector2(r.end.x - 60, r.position.y), Vector2(40, r.position.y - 400), ROPE, 3.0)
-	# Rope mesh.
-	var mesh := Color(ROPE, 0.75)
-	var gap := 26.0
-	var x := r.position.x + gap
-	while x < r.end.x:
-		draw_line(Vector2(x, r.position.y), Vector2(x, r.end.y), mesh, 2.0)
-		x += gap
-	var y := r.position.y + gap
-	while y < r.end.y:
-		draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), mesh, 2.0)
-		y += gap
-	draw_rect(r, ROPE, false, 4.0)
-	draw_line(r.position, Vector2(r.end.x, r.position.y), ROPE, 8.0)
-	for i in 5:
-		draw_circle(r.position + Vector2(r.size.x * i / 4.0, 0), 11.0, FLOAT)
+	for rope in [[Vector2(r.position.x + 60, r.position.y), Vector2(-40, r.position.y - 400)],
+			[Vector2(r.end.x - 60, r.position.y), Vector2(40, r.position.y - 400)]]:
+		draw_line(rope[0], rope[1], ROPE_DARK, 6.0)
+		draw_line(rope[0], rope[1], ROPE, 3.5)
+	Art.draw_fitted(self, "net", ART_BODY, r)

@@ -41,7 +41,7 @@ ASSETS = {
     "pearl": dict(source="pearlS", box=(-32, -32, 64, 64), scale=14 / 19, anchor=(0, 0)),
     "fish": dict(source="fish", box=(-2, -8, 80, 52), scale=0.4, anchor=(37, 20)),
     "boat": dict(source="boat", box=(-216, -262, 432, 322), scale=1.5, anchor=(0, 0), drop=["M196 -130 L196 150"]),
-    "net": dict(source="net", box=(96, 64, 408, 296), scale=1.0, anchor=(110, 80),
+    "net": dict(source="net", box=(96, 64, 408, 354), scale=1.0, anchor=(110, 80),
                 drop=["M300 0 L130 80 M300 0 L470 80"]),
     "cave_mouth_sky": dict(source="caveMouthSky", box=(-80, -84, 160, 152), scale=1.2, anchor=(0, 0)),
     "cave_mouth_deep": dict(source="caveMouthDeep", box=(-80, -84, 160, 152), scale=1.2, anchor=(0, 0)),

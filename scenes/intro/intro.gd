@@ -13,9 +13,10 @@ const SKY_BOTTOM := Color("#A8DCEF")
 const WATER_TOP := Color("#2E97C6")
 const WATER_BOTTOM := Color("#0F4C78")
 const WATERLINE := 200.0
-const HULL := Color("#3B2F2A")
-const CABIN := Color("#5A4639")
-const WINDOW := Color("#A8DCEF")
+## The boat is drawn at this size (the art is exported at 1.5) with its crane
+## tip right above the net bag's rope.
+const BOAT_SCALE := 0.78
+const BOAT_AT := Vector2(780.0 - 196.0 * BOAT_SCALE, WATERLINE)
 const SQUID_HOME := Vector2(780, 455)
 const FREE_SECONDS := 1.3  # the squid swims off before level 1 starts
 
@@ -160,16 +161,13 @@ func _update_ink_rect() -> void:
 func _draw() -> void:
 	var w := 6000.0
 	_gradient(Rect2(-w, 0, w * 2, WATERLINE), SKY_TOP, SKY_BOTTOM)
+	# The fishing boat at the surface, with a crane holding the net. The sea
+	# is drawn after it, so it hides the hull below the waterline.
+	draw_set_transform(BOAT_AT, 0.0, Vector2.ONE * BOAT_SCALE / 1.5)
+	Art.draw(self, "boat")
+	draw_set_transform(Vector2.ZERO)
 	_gradient(Rect2(-w, WATERLINE, w * 2, 720.0 - WATERLINE), WATER_TOP, WATER_BOTTOM)
 	draw_line(Vector2(-w, WATERLINE), Vector2(w, WATERLINE), Color(1, 1, 1, 0.55), 4.0)
-	# The fishing boat at the surface, with a crane holding the net.
-	draw_colored_polygon(PackedVector2Array([Vector2(280, 166), Vector2(800, 166), Vector2(750, 216),
-		Vector2(330, 216)]), HULL)
-	draw_rect(Rect2(410, 110, 170, 56), CABIN)
-	draw_rect(Rect2(430, 124, 34, 24), WINDOW)
-	draw_rect(Rect2(480, 124, 34, 24), WINDOW)
-	draw_rect(Rect2(670, 70, 8, 96), HULL)
-	draw_line(Vector2(674, 76), Vector2(780, 166), HULL, 4.0)
 
 
 func _gradient(rect: Rect2, top: Color, bottom: Color) -> void:
