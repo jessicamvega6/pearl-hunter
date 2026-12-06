@@ -348,6 +348,36 @@ func test_ink_stuns_a_diving_sea_bird() -> void:
 	game.dispose()
 
 
+# Scenario: A stunned sea bird gives up its dive
+func test_a_stunned_sea_bird_gives_up_its_dive() -> void:
+	var game := _bird_level(420.0)
+	var bird := _bird_ahead(game, 400.0, 300.0)
+	_wait_until(game, func() -> bool:
+		return bird.is_diving() and bird.position.distance_to(game.level.squid.position) < 120.0)
+	game.key(KEY_LEFT, true)
+	game.wait(Tuning.INK_STUN_SECONDS + 0.05)
+	assert_bool(bird.is_stunned(game.level.elapsed)).is_false()
+
+	var behind: float = game.level.squid.position.x - bird.position.x
+	var last_y: float = bird.position.y
+	var climbed := true
+	for i in 240:  # 4 seconds
+		game.wait(1.0 / 60.0)
+		climbed = climbed and bird.position.y <= last_y
+		last_y = bird.position.y
+		if bird.dive.state == SeaBirdDive.State.DONE:
+			break
+
+	assert_bool(climbed).is_true()  # never back down toward the squid
+	# Straight up: it stays as far behind the squid as the stun left it.
+	assert_float(game.level.squid.position.x - bird.position.x).is_equal_approx(behind, 1.0)
+	assert_float(behind).is_greater(320.0)  # off the left of the screen
+	assert_int(bird.dive.state).is_equal(SeaBirdDive.State.DONE)
+	assert_float(bird.position.y).is_less(game.level.waterline_y())
+	assert_bool(game.level.dead).is_false()
+	game.dispose()
+
+
 
 # --- The fishing net ---------------------------------------------------------
 
