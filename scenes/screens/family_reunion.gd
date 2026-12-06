@@ -2,8 +2,8 @@ class_name FamilyReunion
 extends Node2D
 ## The You Win screen's opening: the squid comes home to its family in the
 ## deep cave. It jets in, turns upright, its mate and four babies come out from
-## behind the pearl hoard, the two grown-ups hug, and the babies each take a
-## pearl (one tosses its pearl up and catches it). Then the family hovers over
+## behind the pearl hoard, the two grown-ups hug and then the babies join the
+## hug, and the babies each take a pearl (one tosses its pearl up and catches it). Then the family hovers over
 ## the hoard while You Win fades in, and keeps moving. Laid out for a 1280 px
 ## wide screen; the You Win screen centres it.
 ## Spec: features/story_and_depth.feature
@@ -13,7 +13,7 @@ signal finished
 
 const FamilySquid := preload("res://scenes/screens/family_squid.gd")
 ## How long the reunion plays before You Win fades in, and how long the fade takes.
-const SECONDS := 8.0
+const SECONDS := 9.6
 const FADE_SECONDS := 0.8
 const GROWN_UP := 0.72
 const BABY := 0.6
@@ -35,29 +35,33 @@ const MOVES := {
 		[1.6, Vector2(400, 300), 0.0, {"trail": 0.85}],
 		[2.4, Vector2(400, 300), -90.0, {}],
 		[3.2, Vector2(400, 300), -90.0, {}],
-		[4.6, Vector2(590, 330), -100.0, {"sweep": -1.6}],
-		[5.6, Vector2(590, 330), -100.0, {"sweep": -1.6}],
-		[6.6, Vector2(300, 300), -84.0, {}],
-		[7.6, Vector2(230, 470), -90.0, {}],
+		[4.4, Vector2(590, 330), -100.0, {"sweep": -1.6}],
+		[7.0, Vector2(590, 330), -100.0, {"sweep": -1.6}],
+		[8.0, Vector2(300, 300), -84.0, {}],
+		[9.0, Vector2(230, 470), -90.0, {}],
 	],
 	"mate": [
 		[0.0, Vector2(640, 940), -90.0, {}],
 		[2.0, Vector2(640, 940), -90.0, {}],
 		[3.2, Vector2(880, 300), -90.0, {}],
-		[4.6, Vector2(690, 330), -80.0, {"sweep": 1.6}],
-		[5.6, Vector2(690, 330), -80.0, {"sweep": 1.6}],
-		[6.6, Vector2(980, 300), -96.0, {}],
-		[7.6, Vector2(1050, 470), -90.0, {}],
+		[4.4, Vector2(690, 330), -80.0, {"sweep": 1.6}],
+		[7.0, Vector2(690, 330), -80.0, {"sweep": 1.6}],
+		[8.0, Vector2(980, 300), -96.0, {}],
+		[9.0, Vector2(1050, 470), -90.0, {}],
 	],
+	# The babies pop up, wait at the sides while the grown-ups hug, join the
+	# hug (leaning in, arms reaching to the middle), then take their pearls.
 	"baby_peach": [
 		[0.0, Vector2(575, 535), -90.0, {}],
 		[2.2, Vector2(575, 535), -90.0, {}],
 		[2.8, Vector2(560, 470), -90.0, {}],
 		[3.4, Vector2(390, 560), -70.0, {}],
 		[4.6, Vector2(390, 520), -70.0, {}],
-		[5.0, Vector2(560, 500), -90.0, {}],
-		[5.6, Vector2(500, 400), -90.0, {"curl": 1.6}],
-		[7.6, Vector2(420, 590), -90.0, {"curl": 1.6}],
+		[5.6, Vector2(525, 440), -110.0, {"sweep": -1.4}],
+		[7.0, Vector2(525, 440), -110.0, {"sweep": -1.4}],
+		[7.4, Vector2(560, 500), -90.0, {}],
+		[8.0, Vector2(500, 400), -90.0, {"curl": 1.6}],
+		[9.0, Vector2(420, 590), -90.0, {"curl": 1.6}],
 	],
 	"baby_mint": [
 		[0.0, Vector2(705, 540), -90.0, {}],
@@ -65,9 +69,11 @@ const MOVES := {
 		[2.8, Vector2(720, 476), -90.0, {}],
 		[3.4, Vector2(890, 560), -110.0, {}],
 		[4.6, Vector2(890, 520), -110.0, {}],
-		[5.0, Vector2(640, 490), -90.0, {}],
-		[5.6, Vector2(640, 370), -90.0, {"curl": 1.6}],
-		[7.6, Vector2(560, 572), -90.0, {"curl": 1.6}],
+		[5.7, Vector2(608, 468), -96.0, {"sweep": -0.9}],
+		[7.0, Vector2(608, 468), -96.0, {"sweep": -0.9}],
+		[7.4, Vector2(640, 490), -90.0, {}],
+		[8.0, Vector2(640, 370), -90.0, {"curl": 1.6}],
+		[9.0, Vector2(560, 572), -90.0, {"curl": 1.6}],
 	],
 	"baby_rose": [
 		[0.0, Vector2(600, 800), -90.0, {}],
@@ -75,9 +81,11 @@ const MOVES := {
 		[3.0, Vector2(440, 600), -70.0, {}],
 		[3.6, Vector2(420, 230), -100.0, {}],
 		[4.6, Vector2(440, 210), -100.0, {}],
-		[5.0, Vector2(720, 500), -90.0, {}],
-		[5.6, Vector2(780, 400), -90.0, {"curl": 1.6}],
-		[7.6, Vector2(720, 572), -90.0, {"curl": 1.6}],
+		[5.8, Vector2(672, 468), -84.0, {"sweep": 0.9}],
+		[7.0, Vector2(672, 468), -84.0, {"sweep": 0.9}],
+		[7.4, Vector2(720, 500), -90.0, {}],
+		[8.0, Vector2(780, 400), -90.0, {"curl": 1.6}],
+		[9.0, Vector2(720, 572), -90.0, {"curl": 1.6}],
 	],
 	"baby_lilac": [
 		[0.0, Vector2(680, 800), -90.0, {}],
@@ -85,9 +93,11 @@ const MOVES := {
 		[3.0, Vector2(840, 600), -110.0, {}],
 		[3.6, Vector2(860, 220), -80.0, {}],
 		[4.6, Vector2(840, 210), -80.0, {}],
-		[5.0, Vector2(760, 520), -90.0, {}],
-		[5.6, Vector2(880, 520), -90.0, {"reach": 40.0}],
-		[7.6, Vector2(860, 590), -90.0, {"reach": 40.0}],
+		[5.6, Vector2(755, 440), -70.0, {"sweep": 1.4}],
+		[7.0, Vector2(755, 440), -70.0, {"sweep": 1.4}],
+		[7.4, Vector2(760, 520), -90.0, {}],
+		[8.0, Vector2(880, 520), -90.0, {"reach": 40.0}],
+		[9.0, Vector2(860, 590), -90.0, {"reach": 40.0}],
 	],
 }
 ## Colours for each squid's arms: [arm, outline].
@@ -100,10 +110,11 @@ const ARMS := {
 	"baby_lilac": [Color("#EADCFF"), Color("#3E2A5A")],
 }
 ## When the babies take their pearls, and the lilac baby starts tossing its own.
-const TAKE_PEARLS := 5.1
-const TOSS_FROM := 5.6
-## When the grown-ups hug: hearts float up.
-const HEARTS := [4.2, 6.2]
+const TAKE_PEARLS := 7.5
+const TOSS_FROM := 8.0
+## While the family hugs, hearts keep floating up, more once the babies join.
+const HEARTS := [4.2, 7.0]
+const BABIES_JOIN := 5.6
 ## When the babies pop up and spot the squid: "!" over the first two.
 const SPOTTED := [2.4, 3.3]
 const BABIES := ["baby_peach", "baby_mint", "baby_rose", "baby_lilac"]
@@ -180,6 +191,8 @@ func _pose_all() -> void:
 		squid.reach = deg_to_rad(move.reach) if not is_nan(move.reach) else NAN
 	for name in BABIES:
 		var baby: Node2D = squids[name]
+		# In the hug the babies snuggle in front of the grown-ups.
+		baby.z_index = 1 if time >= BABIES_JOIN - 0.6 and time < TAKE_PEARLS else 0
 		baby.holding = time >= TAKE_PEARLS
 		if name == "baby_lilac" and time >= TOSS_FROM:
 			_toss(baby)
@@ -248,14 +261,18 @@ func _draw_effects() -> void:
 			var at: Vector2 = squids[name].position + Vector2(-10, -120)
 			_effects.draw_string_outline(font, at, "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 44, 8, Color("#3A2410"))
 			_effects.draw_string(font, at, "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 44, MARK)
-	if time >= HEARTS[0] and time <= HEARTS[1]:
-		for i in 3:
-			var age := time - HEARTS[0] - i * 0.5
-			if age < 0.0:
-				continue
+	# A new heart every so often while they hug, twice as often once the
+	# babies join; each rises and fades over 1.6 s.
+	var born: float = HEARTS[0]
+	var count := 0
+	while born < HEARTS[1]:
+		var age := time - born
+		if age >= 0.0 and age <= 1.6:
 			var fade := clampf(1.0 - age / 1.6, 0.0, 1.0)
-			var at := Vector2(640 + (i - 1) * 46 + sin(age * 3.0 + i) * 10.0, 240 - age * 70.0)
-			_draw_heart(at, 1.4 - i * 0.3, fade)
+			var at := Vector2(640 + ((count % 3) - 1) * 50 + sin(age * 3.0 + count) * 10.0, 250 - age * 70.0)
+			_draw_heart(at, 1.4 - (count % 3) * 0.3, fade)
+		born += 0.25 if born >= BABIES_JOIN else 0.5
+		count += 1
 	if time < 1.6:
 		var hero: Node2D = squids["hero"]
 		for i in 2:

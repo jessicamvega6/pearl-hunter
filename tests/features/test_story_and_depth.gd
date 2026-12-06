@@ -256,6 +256,15 @@ func test_the_squid_comes_home_to_its_family() -> void:
 		for b in mate.arm_tips():
 			closest = minf(closest, a.distance_to(b))
 	assert_float(closest).is_less(40.0)
+	# Then the four babies join the hug: each reaches in among the grown-ups' arms.
+	_play(win, FamilyReunion.BABIES_JOIN + 0.6 - win.reunion.time)
+	var grown_ups: Array[Vector2] = hero.arm_tips() + mate.arm_tips()
+	for name in FamilyReunion.BABIES:
+		var nearest := INF
+		for a in family[name].arm_tips():
+			for b in grown_ups:
+				nearest = minf(nearest, a.distance_to(b))
+		assert_float(nearest).is_less(60.0)
 	assert_bool(win.column.visible).is_false()
 	# Then You Win, the total and Play Again fade in.
 	_play(win, FamilyReunion.SECONDS - win.reunion.time + 0.05)
