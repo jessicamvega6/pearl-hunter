@@ -51,6 +51,14 @@ ASSETS = {
     "kelp": dict(source="kelp", box=(-34, -244, 124, 250), scale=0.6, anchor=(40, 0)),
     "ink_puff": dict(source="inkPuff", box=(-32, -32, 64, 64), scale=0.5, anchor=(0, 0)),
     "sparkle": dict(source="sparkle", box=(-13, -13, 26, 26), scale=0.5, anchor=(0, 0)),
+    # The family on the You Win screen: bodies without arms, anchored where the
+    # arms join the head, at full drawing size (FamilySquid scales them down).
+    "squid_body": dict(source="squidBody", box=(26, 0, 300, 94), scale=1.0, anchor=(50, 44)),
+    "mate_body": dict(source="mateBody", box=(26, 0, 300, 94), scale=1.0, anchor=(50, 44)),
+    "baby_peach": dict(source="babyPeach", box=(26, -4, 214, 98), scale=1.0, anchor=(50, 44)),
+    "baby_mint": dict(source="babyMint", box=(26, -4, 214, 98), scale=1.0, anchor=(50, 44)),
+    "baby_rose": dict(source="babyRose", box=(26, -4, 214, 98), scale=1.0, anchor=(50, 44)),
+    "baby_lilac": dict(source="babyLilac", box=(26, -4, 214, 98), scale=1.0, anchor=(50, 44)),
 }
 
 ET.register_namespace("", SVG_NS)
