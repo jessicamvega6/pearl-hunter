@@ -16,8 +16,9 @@ var trail := 0.0
 var curl := 0.0
 var sweep := 0.0
 var reach := NAN
-## Seconds of arm movement so far.
+## Seconds of arm movement so far, and how fast it runs (fast when flailing).
 var time := 0.0
+var speed := 1.0
 ## Holding a pearl in its arms, at hold_point().
 var holding := false
 ## Where a held pearl is, in the squid's own coordinates (when not in its arms).
@@ -33,7 +34,7 @@ func _ready() -> void:
 
 
 func advance(delta: float) -> void:
-	time += delta
+	time += delta * speed
 	queue_redraw()
 
 
