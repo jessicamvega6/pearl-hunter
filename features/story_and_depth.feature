@@ -87,3 +87,43 @@ Feature: Story intro and ocean depth
       And the squid is at the water's surface
       When the player swipes up
       Then the squid stays at the water's surface
+
+  Rule: Winning brings the squid home to its family
+    # After the squid swims into the cave at the end of level 10, about 9
+    # seconds of the family reunion play in the deep cave, then the You Win
+    # title, the pearl total and "Play Again" fade in over it. The family
+    # keeps moving behind them.
+
+    Scenario: The squid comes home to its family
+      When the squid enters the cave at the end of level 10
+      Then the squid swims into its home cave, by the pearl hoard
+      And its mate and four baby squid come out to meet it
+      And the squid and its mate hug
+      And then the four babies join the hug
+      And then the "You Win" title, the pearl total and "Play Again" fade in
+
+    Scenario: The baby squid play with the pearls
+      Given the squid collected at least 5 pearls in all
+      And the squid is home with its family
+      When the babies come to the pearl hoard
+      Then each baby squid holds a pearl from the hoard in its arms
+
+    Scenario: With fewer than 5 pearls the babies fight over them
+      # Not enough for one each: the cave holds only the pearls the squid
+      # collected (none at all if it collected none), and the babies scuffle.
+      Given the squid collected fewer than 5 pearls in all
+      And the squid is home with its family
+      When the babies come to the pearls
+      Then the cave holds only the pearls the squid collected
+      And the babies fight over them in a cloud of bubbles instead of taking one each
+      And the fight goes on while "You Win" shows
+
+    Scenario: The squids' arms move like a real squid's
+      Then every squid in the family has eight arms and two longer tentacles with clubs
+      And a wave runs along each arm from its base to its tip, out of step with the other arms
+      And the arms stream out behind a squid while it jets forward
+
+    Scenario: Tapping skips to Play Again
+      Given the family reunion is playing
+      When the player taps the screen or presses a key
+      Then the "You Win" title, the pearl total and "Play Again" appear straight away

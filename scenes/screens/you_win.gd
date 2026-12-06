@@ -1,20 +1,58 @@
 extends Control
-## The You Win screen after level 10 (spec: features/pearls_and_levels.feature):
-## the pearl total across all ten levels and Play Again, matching the mockup.
+## The You Win screen after level 10 (spec: features/pearls_and_levels.feature,
+## features/story_and_depth.feature): first the squid comes home to its family
+## (see FamilyReunion), then the pearl total across all ten levels and Play
+## Again fade in over them. A tap or key press skips straight to the buttons.
 
 signal play_again_pressed
 
 @onready var total_label: Label = %Total
 @onready var play_again_button: Button = %PlayAgain
+@onready var reunion: Node2D = %Reunion
+@onready var column: Control = $Column
 
 
 func _ready() -> void:
 	play_again_button.pressed.connect(play_again_pressed.emit)
-	play_again_button.grab_focus()
+	reunion.finished.connect(play_again_button.grab_focus)
+	resized.connect(_centre_reunion)
+	_centre_reunion()
+	tick(0.0)
+
+
+func _physics_process(delta: float) -> void:
+	tick(delta)
+
+
+## Moves the reunion on and fades You Win in at its end. Tests call this directly.
+func tick(delta: float) -> void:
+	reunion.advance(delta)
+	var alpha: float = reunion.you_win_alpha()
+	column.modulate.a = alpha
+	column.visible = alpha > 0.0
+
+
+## A tap, click or key press during the reunion skips to the buttons.
+func _unhandled_input(event: InputEvent) -> void:
+	if reunion.is_finished():
+		return
+	var pressed := (event is InputEventScreenTouch or event is InputEventMouseButton \
+		or (event is InputEventKey and not event.is_echo())) and event.is_pressed()
+	if pressed:
+		reunion.skip()
+		tick(0.0)
+		get_viewport().set_input_as_handled()
+
+
+## The reunion is laid out for 1280 px; wider screens show more cave either side.
+func _centre_reunion() -> void:
+	reunion.position.x = (size.x - 1280.0) / 2.0
 
 
 func show_total(pearls: int) -> void:
 	total_label.text = str(pearls)
+	reunion.set_pearls(pearls)
+	queue_redraw()
 
 
 func shown_total() -> int:
@@ -49,7 +87,10 @@ func _draw() -> void:
 		draw_polyline(PackedVector2Array([tip[0], tip[2], tip[1]]), line, 3.0, true)
 	draw_colored_polygon(_at(o, [Vector2(-o.x - 10, 720), Vector2(-o.x - 10, 640), Vector2(320, 630),
 		Vector2(640, 642), Vector2(960, 628), Vector2(1290 + o.x, 640), Vector2(1290 + o.x, 720)]), Color("#0F2B42"))
-	# The hoard: a heap of pearls with sparkles.
+	# The hoard: a heap of pearls with sparkles. With too few pearls to go
+	# round there's no hoard; the reunion draws just those few.
+	if reunion.is_fight():
+		return
 	for pearl in [[520, 600, 1.1], [560, 590, 1.2], [600, 578, 1.35], [640, 570, 1.5], [680, 578, 1.35],
 			[720, 590, 1.2], [760, 600, 1.1], [540, 560, 1.1], [580, 548, 1.2], [620, 536, 1.35], [660, 536, 1.35],
 			[700, 548, 1.2], [740, 560, 1.1], [600, 510, 1.15], [640, 500, 1.35], [680, 510, 1.15]]:

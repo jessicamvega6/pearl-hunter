@@ -201,3 +201,206 @@ func test_try_again_does_not_replay_the_intro() -> void:
 	assert_int(run.screen.level_number).is_equal(1)
 	assert_int(intros[0]).is_equal(1)  # only the one from Play
 	run.dispose()
+
+
+# --- Winning: home to the family ----------------------------------------------
+
+const YouWinScene := preload("res://scenes/screens/you_win.tscn")
+
+
+## The You Win screen, with the reunion just starting.
+func _you_win() -> Control:
+	var win: Control = YouWinScene.instantiate()
+	add_child(win)
+	win.size = Vector2(1280, 720)
+	win.set_physics_process(false)
+	win.show_total(88)
+	return win
+
+
+func _play(win: Control, seconds: float) -> void:
+	var left := seconds
+	while left > 0.0001:
+		var step := minf(1.0 / 60.0, left)
+		win.tick(step)
+		left -= step
+
+
+func _on_screen(at: Vector2) -> bool:
+	return Rect2(0, 0, 1280, 720).has_point(at)
+
+
+# Scenario: The squid comes home to its family
+func test_the_squid_comes_home_to_its_family() -> void:
+	var win := _you_win()
+	var family: Dictionary = win.reunion.squids
+	var hero: Node2D = family.hero
+	assert_bool(_on_screen(hero.position)).is_false()  # it swims in from off screen
+	assert_bool(win.column.visible).is_false()
+
+	# It swims into the cave, to the pearl hoard.
+	_play(win, 1.7)
+	assert_float(hero.position.x).is_between(250.0, 640.0)
+	# Its mate and four babies come out to meet it.
+	_play(win, 1.8)
+	assert_int(family.size()).is_equal(6)
+	for name in ["mate", "baby_peach", "baby_mint", "baby_rose", "baby_lilac"]:
+		assert_bool(_on_screen(family[name].position)).is_true()
+		assert_float(family[name].position.y).is_less(620.0)  # out from behind the hoard
+	# The squid and its mate hug: their arms wrap round each other.
+	_play(win, 1.5)
+	var mate: Node2D = family.mate
+	assert_float(hero.position.distance_to(mate.position)).is_less(140.0)
+	var closest := INF
+	for a in hero.arm_tips():
+		for b in mate.arm_tips():
+			closest = minf(closest, a.distance_to(b))
+	assert_float(closest).is_less(40.0)
+	# Then the four babies join the hug: each reaches in among the grown-ups' arms.
+	_play(win, FamilyReunion.BABIES_JOIN + 0.6 - win.reunion.time)
+	var grown_ups: Array[Vector2] = hero.arm_tips() + mate.arm_tips()
+	for name in FamilyReunion.BABIES:
+		var nearest := INF
+		for a in family[name].arm_tips():
+			for b in grown_ups:
+				nearest = minf(nearest, a.distance_to(b))
+		assert_float(nearest).is_less(60.0)
+	assert_bool(win.column.visible).is_false()
+	# Then You Win, the total and Play Again fade in.
+	_play(win, FamilyReunion.SECONDS - win.reunion.time + 0.05)
+	assert_bool(win.column.visible).is_true()
+	assert_float(win.column.modulate.a).is_equal(1.0)
+	assert_int(win.shown_total()).is_equal(88)
+	assert_bool(win.play_again_button.visible).is_true()
+	win.free()
+
+
+# Scenario: The baby squid play with the pearls
+func test_the_baby_squid_play_with_the_pearls() -> void:
+	var win := _you_win()
+	var family: Dictionary = win.reunion.squids
+	for name in FamilyReunion.BABIES:
+		assert_bool(family[name].holding).is_false()
+
+	_play(win, FamilyReunion.TAKE_PEARLS + 0.6)
+
+	for name in FamilyReunion.BABIES:
+		var baby: Node2D = family[name]
+		assert_bool(baby.holding).is_true()
+		if baby.pearl_in_arms:
+			# Held among its arms, below its head.
+			assert_float(baby.pearl_position().distance_to(baby.position)).is_less(80.0)
+			assert_float(baby.pearl_position().y).is_greater(baby.position.y)
+	# One tosses its pearl up and catches it again.
+	var tosser: Node2D = family.baby_lilac
+	var heights: Array[float] = []
+	for i in 20:
+		_play(win, FamilyReunion.TOSS_SECONDS / 20.0)
+		heights.append(tosser.pearl_position().y)
+	assert_float(heights.max() - heights.min()).is_greater(60.0)
+	win.free()
+
+
+# Scenario: With fewer than 5 pearls the babies fight over them
+func test_with_fewer_than_5_pearls_the_babies_fight_over_them() -> void:
+	for pearls in [0, 3, 4]:
+		var win := _you_win()
+		win.show_total(pearls)
+		var reunion: Node2D = win.reunion
+		assert_bool(reunion.is_fight()).is_true()
+		# Only the pearls the squid collected: no hoard.
+		assert_int(reunion.pile_count()).is_equal(pearls)
+
+		_play(win, FamilyReunion.FIGHT_FROM + 0.6)
+
+		assert_bool(reunion.is_fighting()).is_true()
+		var babies: Array = FamilyReunion.BABIES.map(func(n: String) -> Node2D: return reunion.squids[n])
+		for baby in babies:
+			assert_bool(baby.holding).is_false()  # nobody gets one each
+			assert_float(baby.position.distance_to(FamilyReunion.FIGHT_AT)).is_less(130.0)
+			assert_float(baby.speed).is_greater(2.0)  # arms flailing
+		# The pearls pop in and out of the scuffle.
+		var before: Array[Vector2] = reunion.fight_pearls()
+		assert_int(before.size()).is_equal(pearls)
+		var spots: Array[Vector2] = []
+		for baby in babies:
+			spots.append(baby.position)
+		_play(win, 0.2)
+		for i in babies.size():
+			assert_vector(babies[i].position).is_not_equal(spots[i])  # tumbling round
+		if pearls > 0:
+			assert_vector(reunion.fight_pearls()[0]).is_not_equal(before[0])
+		# And it goes on while You Win shows.
+		_play(win, FamilyReunion.SECONDS + 1.0 - reunion.time)
+		assert_bool(win.column.visible).is_true()
+		assert_bool(reunion.is_fighting()).is_true()
+		win.free()
+
+	# With 5 or more there's one each, and no fight.
+	var enough := _you_win()
+	enough.show_total(5)
+	assert_bool(enough.reunion.is_fight()).is_false()
+	enough.free()
+
+
+# Scenario: The squids' arms move like a real squid's
+func test_the_squids_arms_move_like_a_real_squid_s() -> void:
+	# Eight arms and two longer tentacles.
+	assert_int(SquidArms.COUNT).is_equal(10)
+	var tentacles := range(SquidArms.COUNT).filter(func(a: int) -> bool: return SquidArms.is_tentacle(a))
+	assert_int(tentacles.size()).is_equal(2)
+	for arm in SquidArms.COUNT:
+		if not SquidArms.is_tentacle(arm):
+			assert_float(SquidArms.length(arm, false)).is_less(SquidArms.length(tentacles[0], false))
+	# A wave runs from base to tip: what one joint does, the next does a moment later.
+	var lag := SquidArms.JOINT_LAG / SquidArms.WAVE_SPEED
+	for joint in range(1, SquidArms.JOINTS):
+		assert_float(SquidArms.wave(3, joint + 1, 1.0 + lag)).is_equal_approx(SquidArms.wave(3, joint, 1.0), 0.0001)
+	# Out of step with the other arms.
+	assert_float(absf(SquidArms.wave(3, 5, 1.0) - SquidArms.wave(4, 5, 1.0))).is_greater(0.05)
+	# The arms really move.
+	var before := SquidArms.points(3, 1.0)
+	var after := SquidArms.points(3, 1.4)
+	assert_float(before[SquidArms.JOINTS].distance_to(after[SquidArms.JOINTS])).is_greater(5.0)
+
+	# Jetting forward, they stream out behind, close together.
+	var hovering := _tip_spread(0.0)
+	var jetting := _tip_spread(1.0)
+	assert_float(jetting).is_less(hovering * 0.6)
+	for arm in SquidArms.COUNT:
+		var joints := SquidArms.points(arm, 1.0, false, 1.0)
+		assert_float(joints[SquidArms.JOINTS].x).is_less(joints[0].x - 100.0)  # behind the head
+
+	# Every squid in the family has them, with clubs drawn on the tentacles.
+	var win := _you_win()
+	for squid in win.reunion.squids.values():
+		assert_int(squid.arms().size()).is_equal(10)
+	win.free()
+
+
+## How far apart the arms' tips are, across the squid.
+func _tip_spread(trail: float) -> float:
+	var ys: Array[float] = []
+	for arm in range(1, SquidArms.COUNT - 1):
+		ys.append(SquidArms.points(arm, 1.0, false, trail)[SquidArms.JOINTS].y)
+	return ys.max() - ys.min()
+
+
+# Scenario: Tapping skips to Play Again
+func test_tapping_skips_to_play_again() -> void:
+	var tap := InputEventScreenTouch.new()
+	tap.pressed = true
+	var key := InputEventKey.new()
+	key.keycode = KEY_SPACE
+	key.pressed = true
+	for event in [tap, key]:
+		var win := _you_win()
+		_play(win, 1.0)
+		assert_bool(win.column.visible).is_false()
+
+		win._unhandled_input(event)
+
+		assert_bool(win.column.visible).is_true()
+		assert_float(win.column.modulate.a).is_equal(1.0)
+		assert_bool(win.reunion.is_finished()).is_true()
+		win.free()
