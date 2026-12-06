@@ -3,7 +3,8 @@ extends Node2D
 ## dives once at the squid's spot on screen, no deeper than the top third of
 ## the sea, and flies back up (see SeaBirdDive). While gliding it stays put in
 ## the world, so the scrolling brings it toward the squid; while diving and
-## climbing it keeps pace with the screen. Drawn gliding with its wings up,
+## climbing it keeps pace with the screen. A bird stunned by ink gives up its
+## dive and climbs straight back up once the stun wears off. Drawn gliding with its wings up,
 ## or diving with them swept back and speed streaks behind it, so the dive
 ## stands out against the pale sky near the horizon.
 ## Spec: features/predators.feature
@@ -18,6 +19,7 @@ var dive: SeaBirdDive
 var velocity := Vector2.ZERO
 var stunned_until := -INF
 var _stunned := false
+var _was_stunned := false
 
 
 func setup(start: Vector2, dive_ahead: float, waterline: float) -> void:
@@ -55,18 +57,23 @@ func step(delta: float, squid_position: Vector2, squid_visible: bool, now: float
 	# us how far the world has scrolled.
 	var scroll := Vector2(squid_position.x - Tuning.SQUID_SCREEN_X, 0)
 	if stunned:
+		_was_stunned = true
 		velocity = Vector2.ZERO
+		return
+	if _was_stunned:
+		_was_stunned = false
 		# A stunned bird hangs where it is in the world while the screen moves
-		# on. Keep its screen position in step, so when the stun wears off it
-		# carries on from there instead of jumping back to where it was stunned.
+		# on, so by now the squid is far ahead. Ink broke off the dive: climb
+		# straight up from here, without going after the squid.
 		if dive.is_flying():
 			dive.position = position - scroll
-		return
+			dive.give_up()
 	var squid_on_screen := squid_position - scroll
 	if dive.should_dive(position - scroll, squid_on_screen, squid_visible):
 		dive.start_dive(position - scroll, squid_on_screen, waterline_y)
+	var was_flying := dive.is_flying()
 	velocity = dive.step(delta)
-	if dive.is_flying():
+	if was_flying:  # including the frame it gets back to the sky
 		position = dive.position + scroll
 	queue_redraw()
 

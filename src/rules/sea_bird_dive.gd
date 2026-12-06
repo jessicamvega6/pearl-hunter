@@ -51,6 +51,14 @@ func start_dive(bird_on_screen: Vector2, squid_on_screen: Vector2, waterline_y: 
 	target = Vector2(squid_on_screen.x, minf(squid_on_screen.y, reach_y(waterline_y)))
 
 
+## Abandons the dive (after an ink stun): the bird flies straight up from
+## where it is to its height in the sky, without going after the squid.
+func give_up() -> void:
+	if is_flying():
+		state = State.RETURNING
+		target = Vector2(position.x, target.y)
+
+
 func is_flying() -> bool:
 	return state == State.DIVING or state == State.RETURNING
 
