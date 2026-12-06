@@ -3,9 +3,8 @@ extends Node2D
 ## reeled up past every level to the fishing boat from the intro (see
 ## ReelUpPath for the timing). The camera follows the net up through each
 ## level's water, while that level's sea predators wait at the sides and turn
-## to watch it go by, past the level's own scenery: small clumps of seaweed
-## at the sides with bubbles rising from them, its fish and pearls, and
-## glowing specks in the deep. At the surface, by
+## to watch it go by, past the level's own scenery: trails of bubbles rising
+## at the sides, its fish and pearls, and glowing specks in the deep. At the surface, by
 ## the lighthouse headland, the sea birds circle the boat, the net is
 ## hauled up on its crane, and then the level shows Game Over. A tap or a key
 ## press skips straight to the end.
@@ -28,12 +27,11 @@ const WATCHER_SCALE := {"shark": 0.85, "killer_whale": 0.7, "dolphin": 0.95, "se
 const MAX_TURN := 0.6  # how far a watcher turns its head toward the net, in radians
 const BIRDS := 5
 const SPECK := Color("#7CF5C8")
-## Clumps of seaweed at the sides, between the watchers' places:
-## [y in the band, on the left].
-const CLUMPS := [[390.0, true], [700.0, true], [60.0, false], [400.0, false]]
-const CLUMP_STALKS := 3
-## The bubbles rising from each clump: how many, how fast and how high.
-const CLUMP_BUBBLES := 7
+## Where trails of bubbles rise at the sides, between the watchers' places:
+## [y in the band where a trail starts, on the left].
+const TRAILS := [[390.0, true], [700.0, true], [60.0, false], [400.0, false]]
+## The bubbles in each trail: how many, how fast they rise and how high.
+const TRAIL_BUBBLES := 7
 const BUBBLE_RISE := 70.0
 const BUBBLE_TRAIL := 300.0
 const FISH_SPEED := 90.0
@@ -71,23 +69,19 @@ func setup(net_top_on_screen: Vector2, tangle_offset: Vector2, width: float) -> 
 	queue_redraw()
 
 
-## Where a level's scenery goes in its band, the same every time: small
-## clumps of seaweed at the sides, a few of its pearls, a shoal of its fish (if it has
+## Where a level's scenery goes in its band, the same every time: trails of
+## bubbles at the sides, a few of its pearls, a shoal of its fish (if it has
 ## any) and its glowing specks, as many to a screen as the level has.
 func _lay_out_scenery(level: LevelDefinition) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = level.number * 101
 	var n := level.number
-	var clumps := []
-	for clump in CLUMPS:
-		var left: bool = clump[1]
-		if n == 1 and not left and clump[0] < HEADLAND_FOOT:
+	var trails := []
+	for trail in TRAILS:
+		var left: bool = trail[1]
+		if n == 1 and not left and trail[0] < HEADLAND_FOOT:
 			continue  # the lighthouse headland's rock is there, at the surface
-		var stalks := []
-		for i in CLUMP_STALKS:
-			stalks.append({"x": rng.randf_range(0, 44), "size": rng.randf_range(0.45, 0.75),
-				"lean": rng.randf_range(-10, 10), "flip": rng.randf() < 0.5})
-		clumps.append({"y": float(clump[0]) + rng.randf_range(-20, 20), "left": left, "stalks": stalks,
+		trails.append({"y": float(trail[0]) + rng.randf_range(-20, 20), "left": left,
 			"phase": rng.randf_range(0, TAU)})
 	var pearls := []
 	for i in clampi(level.pearls.size() / 8, 1, 3):
@@ -102,44 +96,43 @@ func _lay_out_scenery(level: LevelDefinition) -> Dictionary:
 	for i in DepthLook.glow_specks(n):
 		specks.append(Vector3(rng.randf_range(0, screen_width), rng.randf_range(0, ReelUpPath.BAND),
 			rng.randf_range(1.4, 2.6)))
-	return {"clumps": clumps, "pearls": pearls, "fish": fish, "fish_start": rng.randf_range(0, screen_width),
-		"specks": specks, "kelp_tint": Color.WHITE.lerp(level.water_bottom, 0.25 + 0.55 * (n - 1) / 9.0),
+	return {"trails": trails, "pearls": pearls, "fish": fish, "fish_start": rng.randf_range(0, screen_width),
+		"specks": specks,
 		"bubble_alpha": DepthLook.bubble_alpha(n)}
 
 
-## What of level `n`'s scenery is drawn: how many clumps of seaweed,
-## bubbles rising from them, pearls, fish and specks, and the seaweed's tint.
+## What of level `n`'s scenery is drawn: how many trails of bubbles and
+## bubbles in them, pearls, fish and specks.
 func scenery_of(n: int) -> Dictionary:
 	var scenery: Dictionary = _scenery[n - 1]
-	return {"clumps": scenery.clumps.size(), "bubbles": scenery.clumps.size() * CLUMP_BUBBLES,
+	return {"trails": scenery.trails.size(), "bubbles": scenery.trails.size() * TRAIL_BUBBLES,
 		"pearls": scenery.pearls.size(),
-		"fish": scenery.fish.size(), "specks": scenery.specks.size(), "kelp_tint": scenery.kelp_tint}
+		"fish": scenery.fish.size(), "specks": scenery.specks.size()}
 
 
-## Where the bubbles rising from level `n`'s clumps of seaweed are on
-## screen now: {position, radius, alpha}. Each rises from its clump, wobbling,
-## and fades out as it goes, then starts again.
+## Where the bubbles in level `n`'s trails are on screen now: {position,
+## radius, alpha}. Each rises from the start of its trail, wobbling, and fades
+## out as it goes, then starts again.
 func bubbles_of(n: int) -> Array:
 	var scenery: Dictionary = _scenery[n - 1]
 	var found := []
-	for clump in scenery.clumps:
-		var base := _clump_base(n, clump)
-		for i in CLUMP_BUBBLES:
-			var risen := fposmod(i * BUBBLE_TRAIL / CLUMP_BUBBLES + path.time * BUBBLE_RISE + clump.phase * 30.0,
+	for trail in scenery.trails:
+		var base := _trail_start(n, trail)
+		for i in TRAIL_BUBBLES:
+			var risen := fposmod(i * BUBBLE_TRAIL / TRAIL_BUBBLES + path.time * BUBBLE_RISE + trail.phase * 30.0,
 				BUBBLE_TRAIL)
-			var wobble := sin(risen / 30.0 + clump.phase + i) * 10.0
+			var wobble := sin(risen / 30.0 + trail.phase + i) * 10.0
 			var fade := 1.0 - risen / BUBBLE_TRAIL
-			var middle := Vector2(26.0 if clump.left else -26.0, -70.0)
-			found.append({"position": base + middle + Vector2(wobble, -risen), "radius": 4.0 + 5.0 * fade + (i % 2),
+			found.append({"position": base + Vector2(wobble, -risen), "radius": 4.0 + 5.0 * fade + (i % 2),
 				"alpha": maxf(scenery.bubble_alpha, 0.14) * minf(1.0, fade * 2.5)})
 	return found
 
 
-## Where a clump of seaweed grows from, on screen.
-func _clump_base(n: int, clump: Dictionary) -> Vector2:
+## Where a trail of bubbles starts, on screen.
+func _trail_start(n: int, trail: Dictionary) -> Vector2:
 	var top := ReelUpPath.band_top(n) - path.view_top()
-	var x: float = 22.0 if clump.left else screen_width - 22.0
-	return Vector2(x, top + clump.y)
+	var x: float = 48.0 if trail.left else screen_width - 48.0
+	return Vector2(x, top + trail.y)
 
 
 ## Where level `n`'s fish are on screen now: swimming across, round and round.
@@ -343,8 +336,8 @@ func _draw_rays(from_y: float) -> void:
 			PackedColorArray([Color(1, 1, 1, alpha), Color(1, 1, 1, alpha), Color(1, 1, 1, 0), Color(1, 1, 1, 0)]))
 
 
-## Each band's scenery: glowing specks, clumps of seaweed at the sides with
-## bubbles rising from them, pearls glinting and a shoal of fish swimming across.
+## Each band's scenery: glowing specks, trails of bubbles rising at the
+## sides, pearls glinting and a shoal of fish swimming across.
 func _draw_scenery() -> void:
 	for n in range(1, ReelUpPath.LEVELS + 1):
 		var top := ReelUpPath.band_top(n) - path.view_top()
@@ -355,15 +348,6 @@ func _draw_scenery() -> void:
 			var at := Vector2(speck.x, top + speck.y)
 			draw_circle(at, speck.z * 3.0, Color(SPECK, 0.08))
 			draw_circle(at, speck.z, Color(SPECK, 0.5))
-		for clump in scenery.clumps:
-			var base := _clump_base(n, clump)
-			for stalk in clump.stalks:
-				var sway: float = sin(path.time * 1.6 + clump.phase + stalk.x) * 4.0
-				var at: Vector2 = base + Vector2(stalk.x if clump.left else -stalk.x, 0)
-				var s: float = stalk.size
-				draw_set_transform(at, deg_to_rad(stalk.lean + sway), Vector2(-s if stalk.flip else s, s))
-				Art.draw(self, "kelp", Vector2.ZERO, scenery.kelp_tint)
-			draw_set_transform(Vector2.ZERO)
 		for bubble in bubbles_of(n):
 			if bubble.alpha <= 0.01:
 				continue

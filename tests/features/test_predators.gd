@@ -587,13 +587,11 @@ func test_each_level_s_scenery_goes_by() -> void:
 	for n in range(1, 11):
 		var level := Levels.load_level(n)
 		var scenery: Dictionary = reel.scenery_of(n)
-		assert_int(scenery.clumps).is_greater(0)  # small clumps of seaweed at the sides
-		assert_int(scenery.bubbles).is_greater(0)  # with bubbles rising from them
+		assert_int(scenery.trails).is_greater(0)  # trails of bubbles at the sides
+		assert_int(scenery.bubbles).is_greater(0)
 		assert_int(scenery.pearls).is_greater(0)
 		assert_bool(scenery.fish > 0).is_equal(not level.fish.is_empty())
 		assert_bool(scenery.specks > 0).is_equal(n >= 7)  # glowing specks from level 7 down
-	# The kelp darkens with each level's water, as in the levels.
-	assert_object(reel.scenery_of(10).kelp_tint).is_not_equal(reel.scenery_of(1).kelp_tint)
 
 	# The fish swim across while the net passes their level.
 	_wait_until(game, func() -> bool: return reel.level_shown() == 4, ReelUpPath.total_seconds())
