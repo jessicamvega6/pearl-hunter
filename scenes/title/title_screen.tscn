@@ -9,8 +9,13 @@ corner_radius_top_left = 44
 corner_radius_top_right = 44
 corner_radius_bottom_right = 44
 corner_radius_bottom_left = 44
-shadow_color = Color(0.788, 0.604, 0.235, 1)
+shadow_color = Color(0.604, 0.416, 0.11, 1)
 shadow_offset = Vector2(0, 6)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.227, 0.141, 0.063, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_play_hover"]
 bg_color = Color(1, 0.9, 0.66, 1)
@@ -18,8 +23,13 @@ corner_radius_top_left = 44
 corner_radius_top_right = 44
 corner_radius_bottom_right = 44
 corner_radius_bottom_left = 44
-shadow_color = Color(0.788, 0.604, 0.235, 1)
+shadow_color = Color(0.604, 0.416, 0.11, 1)
 shadow_offset = Vector2(0, 6)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.227, 0.141, 0.063, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_settings"]
 bg_color = Color(0.059, 0.298, 0.471, 0.35)
@@ -55,10 +65,11 @@ grow_vertical = 2
 script = ExtResource("1_title")
 
 [node name="Squid" parent="." instance=ExtResource("2_squid")]
-position = Vector2(300, 405)
-scale = Vector2(2.4, 2.4)
+position = Vector2(262, 410)
+scale = Vector2(1.9, 1.9)
 
 [node name="Logo" type="Label" parent="."]
+theme_type_variation = &"HeadingLabel"
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -66,9 +77,11 @@ offset_top = 56.0
 offset_bottom = 180.0
 grow_horizontal = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0.059, 0.298, 0.471, 1)
+theme_override_colors/font_shadow_color = Color(0.043, 0.133, 0.22, 1)
+theme_override_colors/font_outline_color = Color(0.043, 0.133, 0.22, 1)
 theme_override_constants/shadow_offset_x = 0
-theme_override_constants/shadow_offset_y = 6
+theme_override_constants/shadow_offset_y = 8
+theme_override_constants/outline_size = 18
 theme_override_font_sizes/font_size = 112
 text = "Pearl Hunter"
 horizontal_alignment = 1
@@ -80,7 +93,9 @@ anchor_right = 1.0
 offset_top = 184.0
 offset_bottom = 214.0
 grow_horizontal = 2
-theme_override_colors/font_color = Color(0.059, 0.298, 0.471, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.043, 0.133, 0.22, 1)
+theme_override_constants/outline_size = 7
 theme_override_font_sizes/font_size = 22
 text = "ESCAPE THE NET. DIVE FOR PEARLS."
 horizontal_alignment = 1

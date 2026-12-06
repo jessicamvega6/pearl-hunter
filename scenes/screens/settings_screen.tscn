@@ -12,6 +12,11 @@ content_margin_left = 48.0
 content_margin_top = 36.0
 content_margin_right = 48.0
 content_margin_bottom = 32.0
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.024, 0.082, 0.145, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_back"]
 bg_color = Color(0.031, 0.094, 0.157, 0.72)
@@ -19,6 +24,11 @@ corner_radius_top_left = 32
 corner_radius_top_right = 32
 corner_radius_bottom_right = 32
 corner_radius_bottom_left = 32
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.024, 0.082, 0.145, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_hand"]
 bg_color = Color(1, 1, 1, 0.12)
@@ -33,6 +43,11 @@ corner_radius_top_left = 24
 corner_radius_top_right = 24
 corner_radius_bottom_right = 24
 corner_radius_bottom_left = 24
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.227, 0.141, 0.063, 1)
 
 [sub_resource type="ButtonGroup" id="ButtonGroup_hand"]
 
@@ -83,6 +98,7 @@ theme_override_constants/separation = 10
 alignment = 1
 
 [node name="Title" type="Label" parent="Card/Column"]
+theme_type_variation = &"HeadingLabel"
 layout_mode = 2
 theme_override_font_sizes/font_size = 56
 text = "Settings"
@@ -118,6 +134,7 @@ custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 
 [node name="Label" type="Label" parent="Card/Column/HandRow"]
+theme_type_variation = &"HeadingLabel"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 30
