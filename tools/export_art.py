@@ -37,7 +37,7 @@ ASSETS = {
     "seal": dict(source="seal", box=(-20, -4, 316, 104), scale=0.58, anchor=(125, 44)),
     "killer_whale": dict(source="orca", box=(-6, -102, 422, 232), scale=0.83, anchor=(180, 52)),
     "sea_bird": dict(source="gull", box=(-92, -90, 208, 112), scale=0.26, anchor=(0, -10)),
-    "sea_bird_dive": dict(source="gullDive", box=(-92, -30, 216, 52), scale=0.2, anchor=(16, -6), flip=True),
+    "sea_bird_dive": dict(source="gullDive", box=(-92, -30, 216, 52), scale=0.34, anchor=(16, -6), flip=True),
     "pearl": dict(source="pearlS", box=(-32, -32, 64, 64), scale=14 / 19, anchor=(0, 0)),
     "fish": dict(source="fish", box=(-2, -8, 80, 52), scale=0.4, anchor=(37, 20)),
     "boat": dict(source="boat", box=(-216, -262, 432, 322), scale=1.5, anchor=(0, 0), drop=["M196 -130 L196 150"]),

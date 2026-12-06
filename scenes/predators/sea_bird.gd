@@ -3,12 +3,13 @@ extends Node2D
 ## dives once at the squid's spot on screen, no deeper than the top third of
 ## the sea, and flies back up (see SeaBirdDive). While gliding it stays put in
 ## the world, so the scrolling brings it toward the squid; while diving and
-## climbing it keeps pace with the screen. Placeholder art matching the Level 1
-## mockup: white wings while gliding, a tucked white shape with an orange
-## beak while diving.
+## climbing it keeps pace with the screen. Drawn gliding with its wings up,
+## or diving with them swept back and speed streaks behind it, so the dive
+## stands out against the pale sky near the horizon.
 ## Spec: features/predators.feature
 
 const QUESTION := Color("#FFD27A")
+const STREAK := Color("#2B3442", 0.45)
 
 var display_name := "a sea bird"
 ## The level's waterline, which sets how deep the bird can reach.
@@ -69,6 +70,9 @@ func _draw() -> void:
 	if is_diving() or (dive.state == SeaBirdDive.State.RETURNING and velocity.length() > 1.0):
 		# Wings swept back, beak pointing the way it's flying.
 		draw_set_transform(Vector2.ZERO, velocity.angle() if velocity.length() > 1.0 else PI / 2.0)
+		if velocity.length() > 1.0:
+			for streak in [[-6.0, 26.0], [0.0, 36.0], [6.0, 24.0]]:
+				draw_line(Vector2(-34, streak[0]), Vector2(-34 - streak[1], streak[0]), STREAK, 2.5, true)
 		Art.draw(self, "sea_bird_dive")
 	else:
 		Art.draw(self, "sea_bird")
