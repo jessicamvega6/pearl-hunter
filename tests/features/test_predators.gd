@@ -587,8 +587,8 @@ func test_each_level_s_scenery_goes_by() -> void:
 	for n in range(1, 11):
 		var level := Levels.load_level(n)
 		var scenery: Dictionary = reel.scenery_of(n)
-		assert_int(scenery.ledges).is_greater(0)
-		assert_int(scenery.kelp).is_greater(0)
+		assert_int(scenery.clumps).is_greater(0)  # small clumps of seaweed at the sides
+		assert_int(scenery.bubbles).is_greater(0)  # with bubbles rising from them
 		assert_int(scenery.pearls).is_greater(0)
 		assert_bool(scenery.fish > 0).is_equal(not level.fish.is_empty())
 		assert_bool(scenery.specks > 0).is_equal(n >= 7)  # glowing specks from level 7 down
@@ -598,8 +598,21 @@ func test_each_level_s_scenery_goes_by() -> void:
 	# The fish swim across while the net passes their level.
 	_wait_until(game, func() -> bool: return reel.level_shown() == 4, ReelUpPath.total_seconds())
 	var fish: Array = reel.fish_of(4)
+	var bubbles: Array = reel.bubbles_of(4)
+	var view_top: float = reel.path.view_top()
 	game.wait(0.1)
 	assert_float(reel.fish_of(4)[0].x).is_not_equal(fish[0].x)
+	# The bubbles rise through the water (allowing for the camera rising too),
+	# at the sides of the screen.
+	var scrolled: float = view_top - reel.path.view_top()
+	var later: Array = reel.bubbles_of(4)
+	var rose := 0
+	for i in bubbles.size():
+		var x: float = bubbles[i].position.x
+		assert_bool(x < 120.0 or x > reel.screen_width - 120.0).is_true()
+		if later[i].position.y - scrolled < bubbles[i].position.y:
+			rose += 1
+	assert_int(rose).is_greater(bubbles.size() / 2)
 	game.dispose()
 
 

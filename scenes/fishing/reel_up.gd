@@ -3,8 +3,9 @@ extends Node2D
 ## reeled up past every level to the fishing boat from the intro (see
 ## ReelUpPath for the timing). The camera follows the net up through each
 ## level's water, while that level's sea predators wait at the sides and turn
-## to watch it go by, past the level's own scenery: rock ledges with kelp,
-## its fish and pearls, and glowing specks in the deep. At the surface, by
+## to watch it go by, past the level's own scenery: small clumps of seaweed
+## at the sides with bubbles rising from them, its fish and pearls, and
+## glowing specks in the deep. At the surface, by
 ## the lighthouse headland, the sea birds circle the boat, the net is
 ## hauled up on its crane, and then the level shows Game Over. A tap or a key
 ## press skips straight to the end.
@@ -26,11 +27,15 @@ const SLOTS := [[150.0, 170.0, true], [150.0, 190.0, false], [130.0, 560.0, fals
 const WATCHER_SCALE := {"shark": 0.85, "killer_whale": 0.7, "dolphin": 0.95, "seal": 1.0}
 const MAX_TURN := 0.6  # how far a watcher turns its head toward the net, in radians
 const BIRDS := 5
-const ROCK := Color(0, 0, 0, 0.26)
-const ROCK_LINE := Color(0, 0, 0, 0.34)
 const SPECK := Color("#7CF5C8")
-## Rock ledges stick out of the walls between the watchers' places.
-const LEDGES := [[380.0, true], [420.0, false], [20.0, false], [700.0, true]]
+## Clumps of seaweed at the sides, between the watchers' places:
+## [y in the band, on the left].
+const CLUMPS := [[390.0, true], [700.0, true], [60.0, false], [400.0, false]]
+const CLUMP_STALKS := 3
+## The bubbles rising from each clump: how many, how fast and how high.
+const CLUMP_BUBBLES := 7
+const BUBBLE_RISE := 70.0
+const BUBBLE_TRAIL := 300.0
 const FISH_SPEED := 90.0
 ## The lighthouse headland at the surface: its seaward face this far in from
 ## the right edge, so the lighthouse (230 px in) is on screen.
@@ -66,20 +71,24 @@ func setup(net_top_on_screen: Vector2, tangle_offset: Vector2, width: float) -> 
 	queue_redraw()
 
 
-## Where a level's scenery goes in its band, the same every time: rock ledges
-## with kelp on the walls, a few of its pearls, a shoal of its fish (if it has
+## Where a level's scenery goes in its band, the same every time: small
+## clumps of seaweed at the sides, a few of its pearls, a shoal of its fish (if it has
 ## any) and its glowing specks, as many to a screen as the level has.
 func _lay_out_scenery(level: LevelDefinition) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = level.number * 101
 	var n := level.number
-	var ledges := []
-	for ledge in LEDGES:
-		var left: bool = ledge[1]
-		if n == 1 and ledge[0] < 100.0:
+	var clumps := []
+	for clump in CLUMPS:
+		var left: bool = clump[1]
+		if n == 1 and not left and clump[0] < HEADLAND_FOOT:
 			continue  # the lighthouse headland's rock is there, at the surface
-		ledges.append({"y": float(ledge[0]) + rng.randf_range(-20, 20), "left": left,
-			"radius": rng.randf_range(70, 105), "kelp": rng.randf_range(0.55, 0.85)})
+		var stalks := []
+		for i in CLUMP_STALKS:
+			stalks.append({"x": rng.randf_range(0, 44), "size": rng.randf_range(0.45, 0.75),
+				"lean": rng.randf_range(-10, 10), "flip": rng.randf() < 0.5})
+		clumps.append({"y": float(clump[0]) + rng.randf_range(-20, 20), "left": left, "stalks": stalks,
+			"phase": rng.randf_range(0, TAU)})
 	var pearls := []
 	for i in clampi(level.pearls.size() / 8, 1, 3):
 		var x := rng.randf_range(280, 520) if i % 2 == 0 else screen_width - rng.randf_range(280, 480)
@@ -93,17 +102,44 @@ func _lay_out_scenery(level: LevelDefinition) -> Dictionary:
 	for i in DepthLook.glow_specks(n):
 		specks.append(Vector3(rng.randf_range(0, screen_width), rng.randf_range(0, ReelUpPath.BAND),
 			rng.randf_range(1.4, 2.6)))
-	return {"ledges": ledges, "pearls": pearls, "fish": fish, "fish_start": rng.randf_range(0, screen_width),
+	return {"clumps": clumps, "pearls": pearls, "fish": fish, "fish_start": rng.randf_range(0, screen_width),
 		"specks": specks, "kelp_tint": Color.WHITE.lerp(level.water_bottom, 0.25 + 0.55 * (n - 1) / 9.0),
 		"bubble_alpha": DepthLook.bubble_alpha(n)}
 
 
-## What of level `n`'s scenery is drawn: how many ledges, kelp, pearls,
-## fish and specks, and the kelp's tint.
+## What of level `n`'s scenery is drawn: how many clumps of seaweed,
+## bubbles rising from them, pearls, fish and specks, and the seaweed's tint.
 func scenery_of(n: int) -> Dictionary:
 	var scenery: Dictionary = _scenery[n - 1]
-	return {"ledges": scenery.ledges.size(), "kelp": scenery.ledges.size(), "pearls": scenery.pearls.size(),
+	return {"clumps": scenery.clumps.size(), "bubbles": scenery.clumps.size() * CLUMP_BUBBLES,
+		"pearls": scenery.pearls.size(),
 		"fish": scenery.fish.size(), "specks": scenery.specks.size(), "kelp_tint": scenery.kelp_tint}
+
+
+## Where the bubbles rising from level `n`'s clumps of seaweed are on
+## screen now: {position, radius, alpha}. Each rises from its clump, wobbling,
+## and fades out as it goes, then starts again.
+func bubbles_of(n: int) -> Array:
+	var scenery: Dictionary = _scenery[n - 1]
+	var found := []
+	for clump in scenery.clumps:
+		var base := _clump_base(n, clump)
+		for i in CLUMP_BUBBLES:
+			var risen := fposmod(i * BUBBLE_TRAIL / CLUMP_BUBBLES + path.time * BUBBLE_RISE + clump.phase * 30.0,
+				BUBBLE_TRAIL)
+			var wobble := sin(risen / 30.0 + clump.phase + i) * 10.0
+			var fade := 1.0 - risen / BUBBLE_TRAIL
+			var middle := Vector2(26.0 if clump.left else -26.0, -70.0)
+			found.append({"position": base + middle + Vector2(wobble, -risen), "radius": 4.0 + 5.0 * fade + (i % 2),
+				"alpha": maxf(scenery.bubble_alpha, 0.14) * minf(1.0, fade * 2.5)})
+	return found
+
+
+## Where a clump of seaweed grows from, on screen.
+func _clump_base(n: int, clump: Dictionary) -> Vector2:
+	var top := ReelUpPath.band_top(n) - path.view_top()
+	var x: float = 22.0 if clump.left else screen_width - 22.0
+	return Vector2(x, top + clump.y)
 
 
 ## Where level `n`'s fish are on screen now: swimming across, round and round.
@@ -307,8 +343,8 @@ func _draw_rays(from_y: float) -> void:
 			PackedColorArray([Color(1, 1, 1, alpha), Color(1, 1, 1, alpha), Color(1, 1, 1, 0), Color(1, 1, 1, 0)]))
 
 
-## Each band's scenery: rock ledges with kelp on the walls, glowing specks,
-## pearls glinting and a shoal of fish swimming across.
+## Each band's scenery: glowing specks, clumps of seaweed at the sides with
+## bubbles rising from them, pearls glinting and a shoal of fish swimming across.
 func _draw_scenery() -> void:
 	for n in range(1, ReelUpPath.LEVELS + 1):
 		var top := ReelUpPath.band_top(n) - path.view_top()
@@ -319,15 +355,21 @@ func _draw_scenery() -> void:
 			var at := Vector2(speck.x, top + speck.y)
 			draw_circle(at, speck.z * 3.0, Color(SPECK, 0.08))
 			draw_circle(at, speck.z, Color(SPECK, 0.5))
-		for ledge in scenery.ledges:
-			var x: float = -ledge.radius * 0.3 if ledge.left else screen_width + ledge.radius * 0.3
-			var at := Vector2(x, top + ledge.y)
-			draw_set_transform(at + Vector2(ledge.radius * (0.45 if ledge.left else -0.45), -ledge.radius * 0.55),
-				0.0, Vector2.ONE * ledge.kelp)
-			Art.draw(self, "kelp", Vector2.ZERO, scenery.kelp_tint)
+		for clump in scenery.clumps:
+			var base := _clump_base(n, clump)
+			for stalk in clump.stalks:
+				var sway: float = sin(path.time * 1.6 + clump.phase + stalk.x) * 4.0
+				var at: Vector2 = base + Vector2(stalk.x if clump.left else -stalk.x, 0)
+				var s: float = stalk.size
+				draw_set_transform(at, deg_to_rad(stalk.lean + sway), Vector2(-s if stalk.flip else s, s))
+				Art.draw(self, "kelp", Vector2.ZERO, scenery.kelp_tint)
 			draw_set_transform(Vector2.ZERO)
-			draw_circle(at, ledge.radius, ROCK)
-			draw_arc(at, ledge.radius, 0.0, TAU, 28, ROCK_LINE, 3.0, true)
+		for bubble in bubbles_of(n):
+			if bubble.alpha <= 0.01:
+				continue
+			draw_circle(bubble.position, bubble.radius, Color(1, 1, 1, bubble.alpha))
+			draw_arc(bubble.position, bubble.radius, 0.0, TAU, 14,
+				Color(0.91, 0.98, 1.0, minf(1.0, bubble.alpha * 4.5)), 2.5, true)
 		for i in scenery.pearls.size():
 			var at: Vector2 = scenery.pearls[i] + Vector2(0, top)
 			draw_set_transform(at, 0.0, Vector2.ONE * 1.2)
