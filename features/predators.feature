@@ -196,7 +196,7 @@ Feature: Predators
     Scenario: Each level's scenery goes by
       Given the squid is caught in the fishing net
       When the net passes a level
-      Then that level's rock ledges and kelp go by at the sides
+      Then small clumps of that level's seaweed go by at the sides, with bubbles rising from them
       And that level's fish swim across and its pearls glint
       And glowing specks drift in the water from level 7 down
 
