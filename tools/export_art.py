@@ -172,15 +172,16 @@ def build(name, spec, lib):
     svg = ET.Element(f"{{{SVG_NS}}}svg", {
         "width": f"{w * s * DENSITY:.0f}", "height": f"{h * s * DENSITY:.0f}", "viewBox": f"{x} {y} {w} {h}"})
     defs = ET.SubElement(svg, f"{{{SVG_NS}}}defs")
-    pending, seen = references(body), set()
+    # Shared gradients and clips, in a fixed order so re-exporting is stable.
+    pending, seen = sorted(references(body)), set()
     while pending:
-        ref = pending.pop()
+        ref = pending.pop(0)
         if ref in seen or ref not in lib:
             continue
         seen.add(ref)
         d = expand(lib[ref], lib, {})
         defs.append(d)
-        pending |= references(d)
+        pending += sorted(references(d))
     svg.append(body)
     ET.indent(svg)
     (OUT / f"{name}.svg").write_text(ET.tostring(svg, encoding="unicode") + "\n")
