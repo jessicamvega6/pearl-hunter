@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="398" height="169" viewBox="-6 -36 316 134">
+  <defs>
+    <clipPath id="dolphinClip">
+      <path d="M0 42 C6 34 26 30 48 30 C60 18 90 8 130 8 C190 8 240 26 272 46 L272 54 C240 66 190 78 130 78 C80 78 40 68 18 54 C8 50 0 48 0 42 Z" />
+    </clipPath>
+  </defs>
+  <g stroke="#1E3046" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M128 12 C138 -18 158 -30 172 -30 C162 -14 160 0 176 16 Z" fill="#5F8DB3" />
+    <path d="M266 48 L302 22 C306 30 302 42 292 50 C302 58 306 70 302 78 L266 54 Z" fill="#5F8DB3" />
+    <path d="M0 42 C6 34 26 30 48 30 C60 18 90 8 130 8 C190 8 240 26 272 46 L272 54 C240 66 190 78 130 78 C80 78 40 68 18 54 C8 50 0 48 0 42 Z" fill="#7FAED3" stroke="none" />
+    <g clip-path="url(#dolphinClip)" stroke="none">
+      <path d="M0 50 C80 54 180 58 280 44 L280 100 L0 100 Z" fill="#5F8DB3" />
+      <path d="M0 46 C30 66 90 78 150 74 C200 72 240 62 280 52 L280 100 L0 100 Z" fill="#E6EFF6" />
+      <path d="M44 28 C90 10 170 10 240 32 C170 20 100 20 54 34 Z" fill="#B5D4EC" />
+    </g>
+    <path d="M0 42 C6 34 26 30 48 30 C60 18 90 8 130 8 C190 8 240 26 272 46 L272 54 C240 66 190 78 130 78 C80 78 40 68 18 54 C8 50 0 48 0 42 Z" fill="none" />
+    <path d="M96 64 L112 92 L124 68 Z" fill="#5F8DB3" />
+    <path d="M4 44 C20 50 44 50 60 42 Q64 40 66 36" fill="none" stroke-width="2.5" />
+    <ellipse cx="66" cy="32" rx="6.5" ry="7.5" fill="#FFFFFF" stroke-width="2" />
+    <ellipse cx="67" cy="33" rx="4.5" ry="6" fill="#1E3046" stroke="none" />
+    <circle cx="65.5" cy="30.5" r="1.8" fill="#FFFFFF" stroke="none" />
+    <path d="M56 26 Q66 21 76 27" fill="none" stroke-width="3.5" />
+    <path d="M100 12 l6 -2" stroke-width="2.5" />
+  </g>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="701" height="385" viewBox="-6 -102 422 232">
+  <defs>
+    <clipPath id="orcaClip">
+      <path d="M0 52 C4 24 40 8 90 10 C170 4 280 20 340 44 C352 50 360 54 366 56 L366 64 C340 74 260 96 160 96 C80 96 24 84 6 68 C2 62 0 58 0 52 Z" />
+    </clipPath>
+  </defs>
+  <g stroke="#0A0E16" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M170 14 C176 -40 190 -80 206 -96 C204 -60 210 -20 236 18 Z" fill="#1E2433" />
+    <path d="M206 -96 C204 -60 210 -20 236 18" fill="none" stroke="#5E6A86" stroke-width="3" />
+    <path d="M360 56 L404 26 C410 36 404 50 392 58 C404 66 410 80 404 92 L360 64 Z" fill="#1E2433" />
+    <path d="M0 52 C4 24 40 8 90 10 C170 4 280 20 340 44 C352 50 360 54 366 56 L366 64 C340 74 260 96 160 96 C80 96 24 84 6 68 C2 62 0 58 0 52 Z" fill="#1E2433" stroke="none" />
+    <g clip-path="url(#orcaClip)" stroke="none">
+      <path d="M30 18 C120 0 260 10 340 42 C260 26 120 20 40 30 Z" fill="#3A4560" />
+      <path d="M8 66 C40 88 100 94 170 90 C140 80 120 72 100 70 C60 70 30 68 8 66 Z" fill="#F4F7FA" />
+      <path d="M196 82 C230 68 262 64 296 70 C266 82 232 90 196 82 Z" fill="#F4F7FA" />
+      <path d="M8 66 C40 80 90 84 130 80 C90 88 40 84 8 66 Z" fill="#C9D3DE" />
+      <path d="M196 22 C220 14 252 18 274 28 C250 34 220 32 196 22 Z" fill="#6B7590" />
+    </g>
+    <path d="M0 52 C4 24 40 8 90 10 C170 4 280 20 340 44 C352 50 360 54 366 56 L366 64 C340 74 260 96 160 96 C80 96 24 84 6 68 C2 62 0 58 0 52 Z" fill="none" />
+    <ellipse cx="78" cy="34" rx="22" ry="8.5" transform="rotate(-10 78 34)" fill="#F4F7FA" stroke-width="2.5" />
+    <path d="M110 84 C108 110 124 126 142 122 C138 108 136 96 138 84 Z" fill="#1E2433" />
+    <path d="M34 46 L56 40 L50 50 Z" fill="#FFFFFF" stroke-width="2" />
+    <circle cx="49" cy="45" r="3" fill="#FFB020" stroke="none" />
+    <circle cx="49.5" cy="44.2" r="1" fill="#FFFFFF" stroke="none" />
+    <path d="M30 40 L60 34" stroke-width="4" />
+    <path d="M4 60 C40 72 90 74 120 68" fill="none" stroke-width="2.5" />
+    <path d="M10 62 L13 67 L17 63 L20 68 L24 64 L27 69 L31 65" fill="none" stroke="#F4F7FA" stroke-width="1.8" />
+  </g>
+</svg>

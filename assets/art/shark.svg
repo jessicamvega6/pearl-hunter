@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="387" height="243" viewBox="-6 -80 312 196">
+  <defs>
+    <clipPath id="sharkClip">
+      <path d="M0 50 C20 0 140 -10 270 30 C280 50 280 60 270 70 C140 110 20 100 0 50 Z" />
+    </clipPath>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M260 10 L300 -40 L290 40 L300 110 L262 70 Z" fill="#6C8BA8" stroke="#1E2A3C" stroke-width="3.5" />
+    <path d="M120 -2 L156 -74 L190 4 Z" fill="#6C8BA8" stroke="#1E2A3C" stroke-width="3.5" />
+    <path d="M0 50 C20 0 140 -10 270 30 C280 50 280 60 270 70 C140 110 20 100 0 50 Z" fill="#83A3C2" />
+    <g clip-path="url(#sharkClip)">
+      <path d="M0 56 C80 66 180 66 280 46 L280 120 L0 120 Z" fill="#5E7E9E" />
+      <path d="M10 66 C60 94 170 98 250 72 L250 120 L10 120 Z" fill="#EAF2F8" />
+      <path d="M10 66 C60 80 160 82 250 72 C170 92 60 90 10 66 Z" fill="#C9D8E6" />
+      <path d="M30 20 C90 0 180 4 250 26 C180 14 90 14 40 28 Z" fill="#B5CDE2" />
+    </g>
+    <path d="M0 50 C20 0 140 -10 270 30 C280 50 280 60 270 70 C140 110 20 100 0 50 Z" fill="none" stroke="#1E2A3C" stroke-width="3.5" />
+    <path d="M150 64 L178 100 L188 70 Z" fill="#5E7E9E" stroke="#1E2A3C" stroke-width="3" />
+    <path d="M40 30 L76 22 L66 38 Z" fill="#FFFFFF" stroke="#1E2A3C" stroke-width="2.5" />
+    <circle cx="62" cy="29" r="5" fill="#E0304A" />
+    <circle cx="63" cy="28" r="1.6" fill="#FFFFFF" />
+    <path d="M36 22 L80 12" stroke="#1E2A3C" stroke-width="5" />
+    <path d="M90 40 L86 58 M100 38 L96 58 M110 38 L106 58" stroke="#3C5470" stroke-width="2.5" />
+    <path d="M6 58 C30 72 60 74 84 66" fill="none" stroke="#1E2A3C" stroke-width="3" />
+    <path d="M18 64 L22 71 L28 66 L33 74 L39 68 L45 75 L51 69 L57 75 L63 69 L69 73" fill="none" stroke="#1E2A3C" stroke-width="2" />
+  </g>
+</svg>
