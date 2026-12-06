@@ -89,7 +89,7 @@ Feature: Story intro and ocean depth
       Then the squid stays at the water's surface
 
   Rule: Winning brings the squid home to its family
-    # After the squid swims into the cave at the end of level 10, about 8
+    # After the squid swims into the cave at the end of level 10, about 9
     # seconds of the family reunion play in the deep cave, then the You Win
     # title, the pearl total and "Play Again" fade in over it. The family
     # keeps moving behind them.
@@ -99,6 +99,7 @@ Feature: Story intro and ocean depth
       Then the squid swims into its home cave, by the pearl hoard
       And its mate and four baby squid come out to meet it
       And the squid and its mate hug
+      And then the four babies join the hug
       And then the "You Win" title, the pearl total and "Play Again" fade in
 
     Scenario: The baby squid play with the pearls
