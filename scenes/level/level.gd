@@ -26,7 +26,7 @@ const CreatureScenes := {
 }
 const SeaBirdScene := preload("res://scenes/predators/sea_bird.tscn")
 const FishingNetScene := preload("res://scenes/fishing/fishing_net.tscn")
-const BoatScene := preload("res://scenes/fishing/boat.tscn")
+const ReelUpScene := preload("res://scenes/fishing/reel_up.tscn")
 const InkCloudScene := preload("res://scenes/effects/ink_cloud.tscn")
 const TITLE_SCENE := "res://scenes/title/title_screen.tscn"
 
@@ -86,8 +86,8 @@ var frozen := false
 var dead := false
 ## The net the squid is tangled in, if it was caught.
 var caught_in: Node2D
-## The fishing boat that appears when the squid is caught.
-var boat: Node2D
+## Caught in the net: the reel-up past every level to the boat (see ReelUpPath).
+var reel_up: Node2D
 ## Seconds of play so far; the defenses use it as their clock.
 var elapsed := 0.0
 ## Set while the squid loops into the cave (see CaveEntry).
@@ -96,7 +96,6 @@ var _cave_time := 0.0
 var _death_time := 0.0
 var _game_over_sound_played := false
 var _cause := ""
-var _boat_time := 0.0
 ## Where the tangled squid sits in the net, relative to the net's top centre.
 var _tangle_offset := Vector2.ZERO
 
@@ -401,14 +400,13 @@ func _check_eaten() -> void:
 
 
 ## Caught in the net: tangled (no blood), no control, then the net is reeled
-## up to the surface and the fishing boat from the intro pulls it aboard.
+## up past every level to the fishing boat from the intro.
 func _catch(net: Node2D) -> void:
 	dead = true
 	caught_in = net
 	_cause = "Caught in the net"
 	_stop_music()  # no chomp in the net: the "wah-wah" plays with Game Over
 	_death_time = 0.0
-	_boat_time = 0.0
 	router.enabled = false
 	motion.end_boost()
 	squid.modulate.a = 1.0
@@ -494,8 +492,8 @@ func _die(cause: String) -> void:
 
 
 ## Eaten: the blood cloud blooms, then Game Over appears over it as it thins.
-## Caught: the net, with the squid tangled in it, is reeled up and the boat's
-## hull slides into view before Game Over.
+## Caught: the squid is pulled into the net, which is then reeled up past
+## every level to the intro's boat before Game Over.
 func _animate_death(delta: float) -> void:
 	_death_time += delta
 	if caught_in:
@@ -534,16 +532,24 @@ func _animate_caught(delta: float) -> void:
 	# The squid is pulled into the mesh, then rides up inside the net.
 	var in_net := Vector2(drop.x, drop.top) + _tangle_offset
 	squid.position = squid.position.move_toward(in_net, 900.0 * delta)
-	if boat == null:
-		boat = BoatScene.instantiate()
-		world.add_child(boat)
-		boat.position = Vector2(caught_in.position.x, 0)
-		boat.appear()
-	boat.advance(delta)
-	if drop.state == NetDrop.State.GONE:
-		_boat_time += delta
-		if _boat_time >= Tuning.CAUGHT_BOAT_SECONDS and not game_over.visible:
-			_show_game_over()
+	if reel_up == null:
+		if _death_time >= Tuning.REEL_UP_START_SECONDS:
+			_start_reel_up(drop)
+		return
+	reel_up.advance(delta)
+	if reel_up.is_done() and not game_over.visible:
+		_show_game_over()
+
+
+## Covers the level with the reel-up, starting from where the net is now.
+func _start_reel_up(drop: NetDrop) -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = resume_overlay.layer - 1  # under "Tap to continue" and Game Over
+	add_child(layer)
+	reel_up = ReelUpScene.instantiate()
+	layer.add_child(reel_up)
+	reel_up.setup(world.position + Vector2(drop.x, drop.top), _tangle_offset, get_viewport_rect().size.x)
+	$HUD.visible = false
 
 
 func _on_try_again_pressed() -> void:

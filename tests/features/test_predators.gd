@@ -483,14 +483,135 @@ func test_being_caught_in_the_fishing_net_ends_the_game() -> void:
 	game.wait(0.2)
 	assert_float(squid.position.y).is_less(y)  # it's being reeled up, not steered down
 
-	# Reeled up to the surface and pulled aboard the boat from the intro.
-	_wait_until(game, func() -> bool: return net.drop.state == NetDrop.State.GONE, 5.0)
-	assert_float(squid.position.y).is_less(0.0)
-	assert_bool(game.level.boat.is_in_view()).is_true()
+	# Reeled up past every level to the boat from the intro, then Game Over.
+	_wait_until(game, func() -> bool: return game.level.reel_up != null, 2.0)
 	assert_bool(game.level.game_over.visible).is_false()
-
-	game.wait(Tuning.CAUGHT_BOAT_SECONDS + 0.05)
+	_wait_until(game, func() -> bool: return game.level.game_over.visible, ReelUpPath.total_seconds() + 1.0)
+	assert_bool(game.level.reel_up.boat_in_view()).is_true()
 	assert_bool(game.level.game_over.visible).is_true()
 	assert_str(game.level.game_over.get_node("%CauseLabel").text) \
 		.is_equal("Caught in the net on level 10")
 	game.dispose()
+
+
+# --- Caught: reeled up past every level ---------------------------------------
+
+## A level 10 game where the squid has just been caught and the reel-up has begun.
+func _caught() -> LevelHarness:
+	var game := _net_level()
+	game.level.spawn_fishing_net(game.level.distance + Tuning.FISHING_NET_DROP_AHEAD)
+	_wait_until(game, func() -> bool: return game.level.dead, 9.0)
+	_wait_until(game, func() -> bool: return game.level.reel_up != null, 2.0)
+	return game
+
+
+# Scenario: The net is reeled up through every level
+func test_the_net_is_reeled_up_through_every_level() -> void:
+	var game := _caught()
+	var reel: Node2D = game.level.reel_up
+	var shown: Array[int] = []
+	var started := game.now
+	while not game.level.game_over.visible and game.now - started < ReelUpPath.total_seconds() + 1.0:
+		if shown.is_empty() or shown.back() != reel.level_shown():
+			shown.append(reel.level_shown())
+		game.wait(1.0 / 60.0)
+
+	# Levels 10 to 1 in turn, about a second each, in each level's own water.
+	assert_array(shown).is_equal([10, 9, 8, 7, 6, 5, 4, 3, 2, 1])
+	assert_float(game.now - started).is_greater_equal(ReelUpPath.rise_seconds())
+	for n in range(1, 11):
+		var level := Levels.load_level(n)
+		assert_array(reel.water_colors(n)).is_equal([level.water_top, level.water_bottom])
+	# Beside the intro's boat, hanging from its crane with the squid in it.
+	assert_bool(reel.boat_in_view()).is_true()
+	assert_float(reel.waterline_on_screen()).is_equal_approx(200.0, 1.0)  # as in the intro
+	assert_float(reel.net_top().distance_to(reel.crane_on_screen())).is_less(30.0)
+	assert_float(reel.net_top().y).is_less(reel.waterline_on_screen())  # out of the water
+	# And then Game Over.
+	assert_bool(game.level.game_over.visible).is_true()
+	assert_str(game.level.game_over.get_node("%CauseLabel").text) \
+		.is_equal("Caught in the net on level 10")
+	game.dispose()
+
+
+# Scenario Outline: Each level's sea predators watch the squid go by
+func test_each_level_s_sea_predators_watch_the_squid_go_by(level: int, predators: String, test_parameters := [
+	[9, "sharks and killer whales"],
+	[5, "sharks"],
+	[4, "seals and sharks"],
+	[3, "dolphins and seals"],
+	[2, "dolphins"],
+]) -> void:
+	var game := _caught()
+	var reel: Node2D = game.level.reel_up
+	_wait_until(game, func() -> bool:
+		return reel.level_shown() == level and reel.path.through_level() >= 0.3, ReelUpPath.total_seconds())
+	var before := _watchers_of(reel, level)
+	game.wait(0.3)
+	var after := _watchers_of(reel, level)
+
+	var names := {}
+	for watcher in after:
+		names[KIND_NAMES[watcher.kind]] = true
+		# At the sides of the screen, looking at the net.
+		var at: Vector2 = watcher.position
+		assert_bool(at.x < 300.0 or at.x > reel.screen_width - 300.0).is_true()
+		var to_net: Vector2 = (reel.net_center() - at).normalized()
+		assert_float(watcher.facing.dot(to_net)).is_greater(0.8)
+	var expected := Array(predators.split(" and "))
+	expected.sort()
+	var found := names.keys()
+	found.sort()
+	assert_array(found).is_equal(expected)
+	# They turn to follow the net as it goes by.
+	var turned := false
+	for i in after.size():
+		turned = turned or absf(after[i].turn - before[i].turn) > 0.02
+	assert_bool(turned).is_true()
+	game.dispose()
+
+
+## The watchers in level `n`'s water: the ones within its band on screen.
+func _watchers_of(reel: Node2D, n: int) -> Array:
+	var top: float = ReelUpPath.band_top(n) - reel.path.view_top()
+	return reel.watchers().filter(func(w: Dictionary) -> bool:
+		return w.position.y >= top and w.position.y < top + ReelUpPath.BAND)
+
+
+# Scenario: Sea birds circle the boat as the net comes up
+func test_sea_birds_circle_the_boat_as_the_net_comes_up() -> void:
+	var game := _caught()
+	var reel: Node2D = game.level.reel_up
+	assert_array(reel.birds()).is_empty()  # deep down there's no sky
+	_wait_until(game, func() -> bool: return not reel.path.is_rising(), ReelUpPath.total_seconds())
+	var birds: Array = reel.birds()
+	assert_int(birds.size()).is_greater_equal(5)
+	var middle := 0.0
+	for bird in birds:
+		assert_float(bird.position.y).is_less(reel.waterline_on_screen())  # in the sky
+		middle += bird.position.x / birds.size()
+	assert_float(middle).is_equal_approx(reel.crane_on_screen().x, 80.0)  # over the boat
+	game.wait(0.5)
+	assert_vector(reel.birds()[0].position).is_not_equal(birds[0].position)  # circling
+	game.dispose()
+
+
+# Scenario: Tapping skips to Game Over
+func test_tapping_skips_to_game_over() -> void:
+	var tap := InputEventScreenTouch.new()
+	tap.pressed = true
+	var key := InputEventKey.new()
+	key.keycode = KEY_SPACE
+	key.pressed = true
+	for event in [tap, key]:
+		var game := _caught()
+		game.wait(2.0)
+		assert_bool(game.level.reel_up.path.is_rising()).is_true()
+		assert_bool(game.level.game_over.visible).is_false()
+
+		game.level.reel_up._input(event)
+		game.wait(1.0 / 60.0)
+
+		assert_bool(game.level.game_over.visible).is_true()
+		assert_bool(game.level.reel_up.boat_in_view()).is_true()  # it ends at the boat
+		game.dispose()

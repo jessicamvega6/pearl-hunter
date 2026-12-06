@@ -13,7 +13,7 @@ func test_caught_in_the_net_the_music_stops_and_the_sound_waits_for_game_over() 
 	assert_object(game.level.caught_in).is_same(net)
 	assert_str(game.audio.current_music()).is_empty()
 	assert_array(game.audio.played).not_contains(["game_over", "chomp"])
-	stop = game.now + 6.0
+	stop = game.now + Tuning.REEL_UP_START_SECONDS + ReelUpPath.total_seconds() + 1.0
 	while not game.level.game_over.visible and game.now < stop:
 		game.wait(1.0 / 60.0)
 	assert_array(game.audio.played).contains_exactly(["game_over"])
