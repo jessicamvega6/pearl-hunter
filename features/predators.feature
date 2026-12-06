@@ -161,9 +161,55 @@ Feature: Predators
       Then the squid is shown tangled in the net
       And no blue blood is shown
       And the player can no longer control the squid
-      And the net is reeled up to the surface
-      And the net is pulled aboard the same fishing boat from the intro
+      And the net is reeled up past every level to the same fishing boat from the intro
       And the Game Over screen appears
+
+  Rule: Caught in the net, the squid is reeled up past every level to the boat
+    # About half a second per level, through the water of levels 10 to 1,
+    # deepest first, past each level's scenery while its predators watch it
+    # go by. Then the net is
+    # hauled up on the intro boat's crane and Game Over appears. Seeing it on
+    # every loss could get tiring, so a tap skips it.
+
+    Scenario: The net is reeled up through every level
+      Given the squid is caught in the fishing net
+      When the net is reeled up
+      Then it passes levels 10 to 1 in turn, each in that level's water colours
+      And it takes about half a second to pass each level
+      And it comes up beside the fishing boat from the intro, by the lighthouse headland
+      And the net is hauled up on the boat's crane with the squid in it
+      And then the Game Over screen appears
+
+    Scenario Outline: Each level's sea predators watch the squid go by
+      Given the squid is caught in the fishing net
+      When the net passes level <level>
+      Then <predators> wait at the sides and turn to watch the net go by
+
+      Examples:
+        | level | predators                |
+        | 9     | sharks and killer whales |
+        | 5     | sharks                   |
+        | 4     | seals and sharks         |
+        | 3     | dolphins and seals       |
+        | 2     | dolphins                 |
+
+    Scenario: Each level's scenery goes by
+      Given the squid is caught in the fishing net
+      When the net passes a level
+      Then trails of bubbles rise at the sides
+      And that level's fish swim across and its pearls glint
+      And glowing specks drift in the water from level 7 down
+
+    Scenario: Sea birds circle the boat as the net comes up
+      Given the squid is caught in the fishing net
+      When the net reaches the surface
+      Then sea birds circle above the boat
+
+    Scenario: Tapping skips to Game Over
+      Given the squid is caught in the fishing net
+      And the net is being reeled up
+      When the player taps the screen or presses a key
+      Then the Game Over screen appears straight away
 
   Rule: Being eaten ends the game
 
