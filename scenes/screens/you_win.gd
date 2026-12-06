@@ -1,16 +1,52 @@
 extends Control
-## The You Win screen after level 10 (spec: features/pearls_and_levels.feature):
-## the pearl total across all ten levels and Play Again, matching the mockup.
+## The You Win screen after level 10 (spec: features/pearls_and_levels.feature,
+## features/story_and_depth.feature): first the squid comes home to its family
+## (see FamilyReunion), then the pearl total across all ten levels and Play
+## Again fade in over them. A tap or key press skips straight to the buttons.
 
 signal play_again_pressed
 
 @onready var total_label: Label = %Total
 @onready var play_again_button: Button = %PlayAgain
+@onready var reunion: Node2D = %Reunion
+@onready var column: Control = $Column
 
 
 func _ready() -> void:
 	play_again_button.pressed.connect(play_again_pressed.emit)
-	play_again_button.grab_focus()
+	reunion.finished.connect(play_again_button.grab_focus)
+	resized.connect(_centre_reunion)
+	_centre_reunion()
+	tick(0.0)
+
+
+func _physics_process(delta: float) -> void:
+	tick(delta)
+
+
+## Moves the reunion on and fades You Win in at its end. Tests call this directly.
+func tick(delta: float) -> void:
+	reunion.advance(delta)
+	var alpha: float = reunion.you_win_alpha()
+	column.modulate.a = alpha
+	column.visible = alpha > 0.0
+
+
+## A tap, click or key press during the reunion skips to the buttons.
+func _unhandled_input(event: InputEvent) -> void:
+	if reunion.is_finished():
+		return
+	var pressed := (event is InputEventScreenTouch or event is InputEventMouseButton \
+		or (event is InputEventKey and not event.is_echo())) and event.is_pressed()
+	if pressed:
+		reunion.skip()
+		tick(0.0)
+		get_viewport().set_input_as_handled()
+
+
+## The reunion is laid out for 1280 px; wider screens show more cave either side.
+func _centre_reunion() -> void:
+	reunion.position.x = (size.x - 1280.0) / 2.0
 
 
 func show_total(pearls: int) -> void:
