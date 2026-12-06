@@ -124,6 +124,14 @@ Feature: Predators
       Then the sea bird stops moving for 3 seconds
       And "?" symbols appear around the sea bird
 
+    Scenario: A stunned sea bird gives up its dive
+      # The stunned bird stays put while the squid swims on, so by the time
+      # the stun wears off it's far behind. It must not chase the squid.
+      Given a sea bird was stunned by ink while diving at the squid
+      When the stun wears off
+      Then the sea bird flies straight back up into the sky
+      And it never goes below the waterline again
+
   Rule: The fishing net on level 10 cannot be stopped by any defense
 
     Scenario: The fishing net drops from above without warning
