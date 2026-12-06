@@ -3,7 +3,8 @@ extends Node2D
 ## reeled up past every level to the fishing boat from the intro (see
 ## ReelUpPath for the timing). The camera follows the net up through each
 ## level's water, while that level's sea predators wait at the sides and turn
-## to watch it go by. At the surface the sea birds circle the boat, the net is
+## to watch it go by, past the level's own scenery: rock ledges with kelp,
+## its fish and pearls, and glowing specks in the deep. At the surface the sea birds circle the boat, the net is
 ## hauled up on its crane, and then the level shows Game Over. A tap or a key
 ## press skips straight to the end.
 ## Spec: features/predators.feature
@@ -24,6 +25,12 @@ const SLOTS := [[150.0, 170.0, true], [150.0, 190.0, false], [130.0, 560.0, fals
 const WATCHER_SCALE := {"shark": 0.85, "killer_whale": 0.7, "dolphin": 0.95, "seal": 1.0}
 const MAX_TURN := 0.6  # how far a watcher turns its head toward the net, in radians
 const BIRDS := 5
+const ROCK := Color(0, 0, 0, 0.26)
+const ROCK_LINE := Color(0, 0, 0, 0.34)
+const SPECK := Color("#7CF5C8")
+## Rock ledges stick out of the walls between the watchers' places.
+const LEDGES := [[380.0, true], [420.0, false], [20.0, false], [700.0, true]]
+const FISH_SPEED := 90.0
 
 var path := ReelUpPath.new()
 var screen_width := 1280.0
@@ -31,6 +38,8 @@ var screen_width := 1280.0
 var _waters := []
 var _watchers := []
 var _rays := []
+## Each level's scenery, laid out in its band (see _lay_out_scenery).
+var _scenery := []
 ## Where the net's top middle was on screen when it was caught.
 var _net_from := Vector2.ZERO
 ## Where the squid is tangled, relative to the net's top middle.
@@ -46,7 +55,58 @@ func setup(net_top_on_screen: Vector2, tangle_offset: Vector2, width: float) -> 
 		_waters.append([level.water_top, level.water_bottom])
 		_watchers.append(ReelUpPath.watcher_kinds(level.predator_set()))
 		_rays.append(DepthLook.light_rays(n))
+		_scenery.append(_lay_out_scenery(level))
 	queue_redraw()
+
+
+## Where a level's scenery goes in its band, the same every time: rock ledges
+## with kelp on the walls, a few of its pearls, a shoal of its fish (if it has
+## any) and its glowing specks, as many to a screen as the level has.
+func _lay_out_scenery(level: LevelDefinition) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = level.number * 101
+	var n := level.number
+	var ledges := []
+	for ledge in LEDGES:
+		var left: bool = ledge[1]
+		ledges.append({"y": float(ledge[0]) + rng.randf_range(-20, 20), "left": left,
+			"radius": rng.randf_range(70, 105), "kelp": rng.randf_range(0.55, 0.85)})
+	var pearls := []
+	for i in clampi(level.pearls.size() / 8, 1, 3):
+		var x := rng.randf_range(280, 520) if i % 2 == 0 else screen_width - rng.randf_range(280, 480)
+		pearls.append(Vector2(x, rng.randf_range(90, 650)))
+	var fish := []
+	if not level.fish.is_empty():
+		var y := rng.randf_range(260, 470)
+		for i in clampi(level.fish.size() / 3, 3, 6):
+			fish.append(Vector2(i * 46.0 + rng.randf_range(-8, 8), y + rng.randf_range(-22, 22)))
+	var specks := []
+	for i in DepthLook.glow_specks(n):
+		specks.append(Vector3(rng.randf_range(0, screen_width), rng.randf_range(0, ReelUpPath.BAND),
+			rng.randf_range(1.4, 2.6)))
+	return {"ledges": ledges, "pearls": pearls, "fish": fish, "fish_start": rng.randf_range(0, screen_width),
+		"specks": specks, "kelp_tint": Color.WHITE.lerp(level.water_bottom, 0.25 + 0.55 * (n - 1) / 9.0),
+		"bubble_alpha": DepthLook.bubble_alpha(n)}
+
+
+## What of level `n`'s scenery is drawn: how many ledges, kelp, pearls,
+## fish and specks, and the kelp's tint.
+func scenery_of(n: int) -> Dictionary:
+	var scenery: Dictionary = _scenery[n - 1]
+	return {"ledges": scenery.ledges.size(), "kelp": scenery.ledges.size(), "pearls": scenery.pearls.size(),
+		"fish": scenery.fish.size(), "specks": scenery.specks.size(), "kelp_tint": scenery.kelp_tint}
+
+
+## Where level `n`'s fish are on screen now: swimming across, round and round.
+func fish_of(n: int) -> Array:
+	var scenery: Dictionary = _scenery[n - 1]
+	var top := ReelUpPath.band_top(n) - path.view_top()
+	var span := screen_width + 400.0
+	var shift := fposmod(scenery.fish_start - path.time * FISH_SPEED, span) - 200.0
+	var found := []
+	for at in scenery.fish:
+		found.append(Vector2(fposmod(at.x + shift + 200.0, span) - 200.0, top + at.y))
+	return found
 
 
 func advance(delta: float) -> void:
@@ -163,6 +223,7 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO)
 	_draw_water()
 	_draw_rays(maxf(water_y, 0.0))
+	_draw_scenery()
 	if water_y > -20.0:
 		draw_line(Vector2(-WIDE, water_y + 12.0), Vector2(WIDE, water_y + 12.0), Color("#A6F0FF", 0.7), 3.0)
 		draw_line(Vector2(-WIDE, water_y), Vector2(WIDE, water_y), Color.WHITE, 5.0)
@@ -211,6 +272,41 @@ func _draw_rays(from_y: float) -> void:
 			PackedColorArray([Color(1, 1, 1, alpha), Color(1, 1, 1, alpha), Color(1, 1, 1, 0), Color(1, 1, 1, 0)]))
 
 
+## Each band's scenery: rock ledges with kelp on the walls, glowing specks,
+## pearls glinting and a shoal of fish swimming across.
+func _draw_scenery() -> void:
+	for n in range(1, ReelUpPath.LEVELS + 1):
+		var top := ReelUpPath.band_top(n) - path.view_top()
+		if top >= 720.0 or top + ReelUpPath.BAND <= 0.0:
+			continue
+		var scenery: Dictionary = _scenery[n - 1]
+		for speck in scenery.specks:
+			var at := Vector2(speck.x, top + speck.y)
+			draw_circle(at, speck.z * 3.0, Color(SPECK, 0.08))
+			draw_circle(at, speck.z, Color(SPECK, 0.5))
+		for ledge in scenery.ledges:
+			var x: float = -ledge.radius * 0.3 if ledge.left else screen_width + ledge.radius * 0.3
+			var at := Vector2(x, top + ledge.y)
+			draw_set_transform(at + Vector2(ledge.radius * (0.45 if ledge.left else -0.45), -ledge.radius * 0.55),
+				0.0, Vector2.ONE * ledge.kelp)
+			Art.draw(self, "kelp", Vector2.ZERO, scenery.kelp_tint)
+			draw_set_transform(Vector2.ZERO)
+			draw_circle(at, ledge.radius, ROCK)
+			draw_arc(at, ledge.radius, 0.0, TAU, 28, ROCK_LINE, 3.0, true)
+		for i in scenery.pearls.size():
+			var at: Vector2 = scenery.pearls[i] + Vector2(0, top)
+			draw_set_transform(at, 0.0, Vector2.ONE * 1.2)
+			Art.draw(self, "pearl")
+			var glint := 0.5 + 0.5 * sin(path.time * 6.0 + i * 2.0)
+			draw_set_transform(at + Vector2(14, -14), path.time * 2.0, Vector2.ONE * (0.6 + glint * 0.6))
+			Art.draw(self, "sparkle", Vector2.ZERO, Color(1, 1, 1, glint))
+			draw_set_transform(Vector2.ZERO)
+		for at in fish_of(n):
+			draw_set_transform(at, 0.0, Vector2.ONE * 1.3)
+			Art.draw(self, "fish")
+		draw_set_transform(Vector2.ZERO)
+
+
 ## Bubbles fixed in the water, so they rush down past the rising net, with
 ## streaks behind them while it's moving fast.
 func _draw_bubbles(water_y: float) -> void:
@@ -229,8 +325,10 @@ func _draw_bubbles(water_y: float) -> void:
 				draw_polyline_colors(PackedVector2Array([at - radius_gap, at - radius_gap - Vector2(0, streak)]),
 					PackedColorArray([Color(1, 1, 1, 0.3), Color(1, 1, 1, 0.0)]), 3.0, true)
 			var radius := 4.0 + (h >> 20) % 3 * 2.0
-			draw_circle(at, radius, Color(1, 1, 1, 0.18))
-			draw_arc(at, radius, 0.0, TAU, 14, Color("#E8FBFF", 0.6), 2.0, true)
+			var band := clampi(int(floor((at.y + top) / ReelUpPath.BAND)), 0, ReelUpPath.LEVELS - 1)
+			var alpha: float = _scenery[band].bubble_alpha
+			draw_circle(at, radius, Color(1, 1, 1, alpha))
+			draw_arc(at, radius, 0.0, TAU, 14, Color(0.91, 0.98, 1.0, minf(1.0, alpha * 3.5)), 2.0, true)
 
 
 func _view_top_at(time: float) -> float:

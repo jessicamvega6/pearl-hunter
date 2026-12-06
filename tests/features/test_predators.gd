@@ -518,6 +518,7 @@ func test_the_net_is_reeled_up_through_every_level() -> void:
 
 	# Levels 10 to 1 in turn, about a second each, in each level's own water.
 	assert_array(shown).is_equal([10, 9, 8, 7, 6, 5, 4, 3, 2, 1])
+	assert_float(Tuning.REEL_UP_LEVEL_SECONDS).is_between(0.4, 0.7)  # about half a second each
 	assert_float(game.now - started).is_greater_equal(ReelUpPath.rise_seconds())
 	for n in range(1, 11):
 		var level := Levels.load_level(n)
@@ -547,7 +548,7 @@ func test_each_level_s_sea_predators_watch_the_squid_go_by(level: int, predators
 	_wait_until(game, func() -> bool:
 		return reel.level_shown() == level and reel.path.through_level() >= 0.3, ReelUpPath.total_seconds())
 	var before := _watchers_of(reel, level)
-	game.wait(0.3)
+	game.wait(0.15)
 	var after := _watchers_of(reel, level)
 
 	var names := {}
@@ -576,6 +577,29 @@ func _watchers_of(reel: Node2D, n: int) -> Array:
 	var top: float = ReelUpPath.band_top(n) - reel.path.view_top()
 	return reel.watchers().filter(func(w: Dictionary) -> bool:
 		return w.position.y >= top and w.position.y < top + ReelUpPath.BAND)
+
+
+# Scenario: Each level's scenery goes by
+func test_each_level_s_scenery_goes_by() -> void:
+	var game := _caught()
+	var reel: Node2D = game.level.reel_up
+	for n in range(1, 11):
+		var level := Levels.load_level(n)
+		var scenery: Dictionary = reel.scenery_of(n)
+		assert_int(scenery.ledges).is_greater(0)
+		assert_int(scenery.kelp).is_greater(0)
+		assert_int(scenery.pearls).is_greater(0)
+		assert_bool(scenery.fish > 0).is_equal(not level.fish.is_empty())
+		assert_bool(scenery.specks > 0).is_equal(n >= 7)  # glowing specks from level 7 down
+	# The kelp darkens with each level's water, as in the levels.
+	assert_object(reel.scenery_of(10).kelp_tint).is_not_equal(reel.scenery_of(1).kelp_tint)
+
+	# The fish swim across while the net passes their level.
+	_wait_until(game, func() -> bool: return reel.level_shown() == 4, ReelUpPath.total_seconds())
+	var fish: Array = reel.fish_of(4)
+	game.wait(0.1)
+	assert_float(reel.fish_of(4)[0].x).is_not_equal(fish[0].x)
+	game.dispose()
 
 
 # Scenario: Sea birds circle the boat as the net comes up
