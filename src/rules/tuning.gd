@@ -43,8 +43,8 @@ const FISHING_NET_REST_SECONDS := 1.0  # on the seabed before it's reeled up
 const FISHING_NET_REEL_SPEED := 1.5    # x squid normal speed, when reeled back up
 const CAUGHT_BOAT_SECONDS := 0.8       # the net hangs from the boat this long before Game Over
 const REEL_UP_START_SECONDS := 0.6     # tangled in the net before it's reeled up past the levels
-const REEL_UP_LEVEL_SECONDS := 1.0     # to rise past each level
-const REEL_UP_HAUL_SECONDS := 1.2      # to haul the net up on the boat's crane
+const REEL_UP_LEVEL_SECONDS := 0.55    # to rise past each level
+const REEL_UP_HAUL_SECONDS := 1.0      # to haul the net up on the boat's crane
 
 # Music
 const LAST_PLAYFUL_MUSIC_LEVEL := 4  # levels 1-4 playful, 5-10 tense and mysterious

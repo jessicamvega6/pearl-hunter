@@ -4,8 +4,8 @@ extends RefCounted
 ## Where the camera is while the caught squid's net is reeled up past every
 ## level. The levels are stacked as one column of water, level 1 on top: the
 ## waterline is y = 0 and level n fills y = (n - 1) * BAND to n * BAND. The
-## camera starts on level 10, rises to the surface in about a second per
-## level, then holds while the net is hauled up on the boat's crane.
+## camera starts on level 10, rises to the surface in about half a second
+## per level, then holds while the net is hauled up on the boat's crane.
 
 const LEVELS := 10
 ## One level's height in the column: a full screen.
