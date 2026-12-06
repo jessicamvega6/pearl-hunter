@@ -28,9 +28,11 @@ func _draw() -> void:
 	var pill := StyleBoxFlat.new()
 	pill.bg_color = backdrop
 	pill.set_corner_radius_all(int(r))
+	pill.set_border_width_all(3)
+	pill.border_color = Color("#061525")
 	draw_style_box(pill, Rect2(Vector2.ZERO, size))
-	draw_circle(Vector2(r + 4.0, r), 15.0, Color("#C9BDA8"))
-	draw_circle(Vector2(r + 2.0, r - 2.0), 12.0, Color("#F4EEE3"))
-	draw_circle(Vector2(r - 1.0, r - 5.0), 4.0, Color.WHITE)
+	draw_set_transform(Vector2(r + 4.0, r), 0.0, Vector2.ONE * 1.07)
+	Art.draw(self, "pearl")
+	draw_set_transform(Vector2.ZERO)
 	draw_string(get_theme_default_font(), Vector2(r + 30.0, r + 10.0), label_text(),
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 30, TEXT)

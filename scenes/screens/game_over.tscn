@@ -12,6 +12,11 @@ content_margin_left = 48.0
 content_margin_top = 40.0
 content_margin_right = 48.0
 content_margin_bottom = 40.0
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.024, 0.082, 0.145, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_primary"]
 bg_color = Color(1, 0.824, 0.478, 1)
@@ -19,8 +24,13 @@ corner_radius_top_left = 40
 corner_radius_top_right = 40
 corner_radius_bottom_right = 40
 corner_radius_bottom_left = 40
-shadow_color = Color(0.788, 0.604, 0.235, 1)
+shadow_color = Color(0.604, 0.416, 0.11, 1)
 shadow_offset = Vector2(0, 6)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.227, 0.141, 0.063, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_primary_hover"]
 bg_color = Color(1, 0.9, 0.66, 1)
@@ -28,8 +38,13 @@ corner_radius_top_left = 40
 corner_radius_top_right = 40
 corner_radius_bottom_right = 40
 corner_radius_bottom_left = 40
-shadow_color = Color(0.788, 0.604, 0.235, 1)
+shadow_color = Color(0.604, 0.416, 0.11, 1)
 shadow_offset = Vector2(0, 6)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.227, 0.141, 0.063, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_secondary"]
 draw_center = false
@@ -86,6 +101,7 @@ theme_override_constants/separation = 14
 alignment = 1
 
 [node name="Title" type="Label" parent="Card/Column"]
+theme_type_variation = &"HeadingLabel"
 layout_mode = 2
 theme_override_font_sizes/font_size = 72
 text = "Game Over"
@@ -100,6 +116,7 @@ text = "Eaten on level 1"
 horizontal_alignment = 1
 
 [node name="PearlsLabel" type="Label" parent="Card/Column"]
+theme_type_variation = &"HeadingLabel"
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 40

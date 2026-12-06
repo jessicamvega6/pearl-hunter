@@ -19,8 +19,7 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)]),
-		PackedColorArray([Color("#1B6E9E"), Color("#1B6E9E"), Color("#0F4C78"), Color("#0F4C78")]))
+	Art.draw_undersea(self, size)
 
 
 ## A little landscape phone above the label: the defense button sits in the

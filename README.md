@@ -67,3 +67,7 @@ Some scenarios can't be automated, such as launching on a real phone or an ad ne
 ```
 
 The tag also works on a `Rule:` or `Feature:` and then covers every scenario under it. Manual scenarios are left out of the total and printed as a checklist to verify by hand before each release. A `@manual` scenario must not also have a test.
+
+## Credits
+
+Fonts: [Fredoka](https://github.com/hafontia/Fredoka-One) and [Nunito](https://github.com/googlefonts/nunito), both under the SIL Open Font License 1.1 (see `assets/fonts/`).
