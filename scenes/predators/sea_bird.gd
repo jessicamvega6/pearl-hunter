@@ -51,12 +51,17 @@ func step(delta: float, squid_position: Vector2, squid_visible: bool, now: float
 	if stunned != _stunned:
 		_stunned = stunned
 		queue_redraw()
-	if stunned:
-		velocity = Vector2.ZERO
-		return
 	# The squid is always SQUID_SCREEN_X across the screen, so its world x tells
 	# us how far the world has scrolled.
 	var scroll := Vector2(squid_position.x - Tuning.SQUID_SCREEN_X, 0)
+	if stunned:
+		velocity = Vector2.ZERO
+		# A stunned bird hangs where it is in the world while the screen moves
+		# on. Keep its screen position in step, so when the stun wears off it
+		# carries on from there instead of jumping back to where it was stunned.
+		if dive.is_flying():
+			dive.position = position - scroll
+		return
 	var squid_on_screen := squid_position - scroll
 	if dive.should_dive(position - scroll, squid_on_screen, squid_visible):
 		dive.start_dive(position - scroll, squid_on_screen, waterline_y)
@@ -67,9 +72,11 @@ func step(delta: float, squid_position: Vector2, squid_visible: bool, now: float
 
 
 func _draw() -> void:
-	if is_diving() or (dive.state == SeaBirdDive.State.RETURNING and velocity.length() > 1.0):
-		# Wings swept back, beak pointing the way it's flying.
-		draw_set_transform(Vector2.ZERO, velocity.angle() if velocity.length() > 1.0 else PI / 2.0)
+	if dive.is_flying():
+		# Wings swept back, beak pointing the way it's flying (down while
+		# diving, up while climbing back, even when ink holds it still).
+		var heading := PI / 2.0 if is_diving() else -PI / 2.0
+		draw_set_transform(Vector2.ZERO, velocity.angle() if velocity.length() > 1.0 else heading)
 		if velocity.length() > 1.0:
 			for streak in [[-6.0, 26.0], [0.0, 36.0], [6.0, 24.0]]:
 				draw_line(Vector2(-34, streak[0]), Vector2(-34 - streak[1], streak[0]), STREAK, 2.5, true)
