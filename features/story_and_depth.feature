@@ -103,9 +103,20 @@ Feature: Story intro and ocean depth
       And then the "You Win" title, the pearl total and "Play Again" fade in
 
     Scenario: The baby squid play with the pearls
-      Given the squid is home with its family
+      Given the squid collected at least 5 pearls in all
+      And the squid is home with its family
       When the babies come to the pearl hoard
       Then each baby squid holds a pearl from the hoard in its arms
+
+    Scenario: With fewer than 5 pearls the babies fight over them
+      # Not enough for one each: the cave holds only the pearls the squid
+      # collected (none at all if it collected none), and the babies scuffle.
+      Given the squid collected fewer than 5 pearls in all
+      And the squid is home with its family
+      When the babies come to the pearls
+      Then the cave holds only the pearls the squid collected
+      And the babies fight over them in a cloud of bubbles instead of taking one each
+      And the fight goes on while "You Win" shows
 
     Scenario: The squids' arms move like a real squid's
       Then every squid in the family has eight arms and two longer tentacles with clubs
