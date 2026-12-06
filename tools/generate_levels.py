@@ -21,12 +21,18 @@ SCREEN_H = 720.0
 
 # From features/story_and_depth.feature and the level data mockup.
 SKY = [0.5, 0.45, 0.405, 0.3645, 0.05, 0.0, 0.0, 0.0, 0.0, 0.0]
-WATER = [
-    ("2E97C6", "1B6E9E"), ("2786B6", "186490"), ("2175A5", "155982"),
-    ("1B6594", "124E74"), ("165683", "0F4366"), ("11476F", "0B3354"),
-    ("0D3A5E", "092A46"), ("0A2E4D", "072238"), ("07223B", "05192B"),
-    ("06182C", "020A14"),
-]
+# The style A palette: bright turquoise near the surface down to near-black,
+# eased so the shallow levels stay bright. Every channel falls each level, so
+# each level is darker than the one before.
+WATER_SHALLOW = ("3CCBE8", "1D86C8")
+WATER_DEEP = ("0A2440", "030B16")
+
+
+def _mix(a: str, b: str, t: float) -> str:
+    return "".join(f"{round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t):02X}" for i in (0, 2, 4))
+
+
+WATER = [tuple(_mix(WATER_SHALLOW[k], WATER_DEEP[k], (n / 9) ** 0.85) for k in (0, 1)) for n in range(10)]
 # From features/predators.feature, "Predators by level".
 PREDATORS = [
     ["sea_bird"],

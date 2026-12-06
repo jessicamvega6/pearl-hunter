@@ -8,9 +8,6 @@ extends Node2D
 ## beak while diving.
 ## Spec: features/predators.feature
 
-const WHITE := Color.WHITE
-const BEAK := Color("#F2A33A")
-const EYE := Color("#14213D")
 const QUESTION := Color("#FFD27A")
 
 var display_name := "a sea bird"
@@ -70,16 +67,11 @@ func step(delta: float, squid_position: Vector2, squid_visible: bool, now: float
 
 func _draw() -> void:
 	if is_diving() or (dive.state == SeaBirdDive.State.RETURNING and velocity.length() > 1.0):
-		# Tucked wings, pointing the way it's flying.
+		# Wings swept back, beak pointing the way it's flying.
 		draw_set_transform(Vector2.ZERO, velocity.angle() if velocity.length() > 1.0 else PI / 2.0)
-		draw_colored_polygon(PackedVector2Array([Vector2(14, 0), Vector2(-14, -9), Vector2(-6, 0),
-			Vector2(-14, 9)]), WHITE)
-		draw_colored_polygon(PackedVector2Array([Vector2(14, -2), Vector2(22, 0), Vector2(14, 2)]), BEAK)
-		draw_circle(Vector2(8, -2), 1.8, EYE)
+		Art.draw(self, "sea_bird_dive")
 	else:
-		# Gliding: an "M" of wings.
-		draw_polyline(PackedVector2Array([Vector2(-24, 2), Vector2(-12, -10), Vector2(0, 0),
-			Vector2(12, -10), Vector2(24, 2)]), WHITE, 4.0, true)
+		Art.draw(self, "sea_bird")
 	if _stunned:
 		draw_set_transform(Vector2.ZERO)
 		var font := ThemeDB.fallback_font

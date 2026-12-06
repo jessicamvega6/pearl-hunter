@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="317" height="66" viewBox="-54 25 288 60">
+  <defs>
+    <linearGradient id="irisBlue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0E1E3A" />
+      <stop offset="0.55" stop-color="#2B6CB0" />
+      <stop offset="1" stop-color="#8FD8FF" />
+    </linearGradient>
+    <clipPath id="sleekClip">
+      <path d="M72 26 C130 10 220 16 300 44 C220 72 130 80 72 62 C64 52 64 36 72 26 Z" />
+    </clipPath>
+  </defs>
+  <g>
+    <g transform="translate(30.5 27.7) scale(0.62)">
+      <g>
+        <g stroke-linejoin="round" stroke-linecap="round">
+          <g fill="none">
+            <path d="M40 40 C0 30 -50 18 -100 28" stroke-width="9" stroke="#5A2A4A" />
+            <path d="M40 40 C0 30 -50 18 -100 28" stroke-width="4.5" stroke="#FFC9D6" />
+            <path d="M40 52 C0 62 -50 74 -104 64" stroke-width="9" stroke="#5A2A4A" />
+            <path d="M40 52 C0 62 -50 74 -104 64" stroke-width="4.5" stroke="#FFC9D6" />
+          </g>
+          <ellipse cx="-110" cy="28" rx="15" ry="6.5" stroke-width="3" fill="#FFC9D6" stroke="#5A2A4A" />
+          <ellipse cx="-114" cy="64" rx="15" ry="6.5" stroke-width="3" fill="#FFC9D6" stroke="#5A2A4A" />
+          <g fill="none">
+            <path d="M42 34 C20 26 0 24 -30 32" stroke-width="12" stroke="#5A2A4A" />
+            <path d="M42 34 C20 26 0 24 -30 32" stroke-width="7" stroke="#FFC9D6" />
+            <path d="M42 42 C14 40 -10 40 -46 44" stroke-width="12" stroke="#5A2A4A" />
+            <path d="M42 42 C14 40 -10 40 -46 44" stroke-width="7" stroke="#FFC9D6" />
+            <path d="M42 50 C14 52 -8 56 -42 60" stroke-width="12" stroke="#5A2A4A" />
+            <path d="M42 50 C14 52 -8 56 -42 60" stroke-width="7" stroke="#FFC9D6" />
+            <path d="M42 58 C20 66 0 72 -28 74" stroke-width="12" stroke="#5A2A4A" />
+            <path d="M42 58 C20 66 0 72 -28 74" stroke-width="7" stroke="#FFC9D6" />
+          </g>
+          <path d="M236 44 L276 4 L322 44 L276 84 Z" stroke-width="3" fill="#F7B3C8" stroke="#5A2A4A" />
+          <path d="M240 46 L318 46 L276 80 Z" fill="#E592B0" />
+          <path d="M36 30 C50 20 70 22 80 28 L80 62 C70 68 50 68 36 58 C28 50 28 38 36 30 Z" stroke-width="3.5" fill="#FFE1E8" stroke="#5A2A4A" />
+          <path d="M72 26 C130 10 220 16 300 44 C220 72 130 80 72 62 C64 52 64 36 72 26 Z" fill="#FFE1E8" />
+          <g clip-path="url(#sleekClip)">
+            <path d="M60 52 C130 58 220 54 310 44 L310 90 L60 90 Z" fill="#E592B0" />
+            <path d="M90 30 C150 20 220 26 284 42 C220 32 150 30 92 38 Z" fill="#BFF6FF" />
+            <g fill="#F27A9A">
+              <circle cx="130" cy="44" r="4" />
+              <circle cx="160" cy="54" r="3.5" />
+              <circle cx="190" cy="40" r="3" />
+              <circle cx="214" cy="52" r="2.6" />
+              <circle cx="110" cy="58" r="3" />
+            </g>
+          </g>
+          <path d="M72 26 C130 10 220 16 300 44 C220 72 130 80 72 62" fill="none" stroke-width="3.5" stroke="#5A2A4A" />
+          <ellipse cx="58" cy="44" rx="15" ry="19" fill="#FFFFFF" stroke-width="2.5" stroke="#5A2A4A" />
+          <ellipse cx="61" cy="47" rx="11" ry="15" fill="url(#irisBlue)" />
+          <ellipse cx="62" cy="50" rx="4.5" ry="7" fill="#08101C" />
+          <ellipse cx="55" cy="39" rx="4.5" ry="6" fill="#FFFFFF" />
+          <circle cx="66" cy="57" r="2.2" fill="#FFFFFF" />
+          <path d="M42 26 Q58 16 76 22 L80 16" fill="none" stroke-width="4" stroke="#5A2A4A" />
+          <path d="M44 18 Q56 10 70 14" fill="none" stroke-width="3" stroke="#5A2A4A" />
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

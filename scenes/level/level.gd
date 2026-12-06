@@ -30,8 +30,8 @@ const BoatScene := preload("res://scenes/fishing/boat.tscn")
 const InkCloudScene := preload("res://scenes/effects/ink_cloud.tscn")
 const TITLE_SCENE := "res://scenes/title/title_screen.tscn"
 
-const SKY_TOP := Color("#FFE3BE")
-const SKY_BOTTOM := Color("#A8DCEF")
+const SKY_TOP := Color("#3FA2EA")
+const SKY_BOTTOM := Color("#BFE7FB")
 const WIDE := 6000.0  # wider than any screen, so wide phones never see an edge
 
 ## The share of the screen that is sky (0.5 on level 1). Set before adding
@@ -640,6 +640,7 @@ func _sync() -> void:
 func _apply_depth_look() -> void:
 	scenery.bubble_alpha = DepthLook.bubble_alpha(level_number)
 	scenery.glow_specks = DepthLook.glow_specks(level_number)
+	scenery.kelp_tint = Color.WHITE.lerp(water_bottom, 0.25 + 0.55 * (level_number - 1) / 9.0)
 	var backdrop := DepthLook.hud_backdrop(level_number)
 	var panel_style: StyleBoxFlat = meters.get_node("Panel").get_theme_stylebox("panel").duplicate()
 	panel_style.bg_color = backdrop
@@ -655,14 +656,21 @@ func _draw() -> void:
 	_draw_gradient(Rect2(-WIDE, water_y, WIDE * 2, 720.0 - water_y), water_top, water_bottom)
 	_draw_light_rays(water_y, DepthLook.light_rays(level_number))
 	if water_y > 0.0:
-		# A shimmering waterline: alternating bright and soft dashes.
-		var x := -WIDE
-		var bright := true
-		while x < WIDE:
-			draw_line(Vector2(x, water_y), Vector2(x + 40.0, water_y),
-				Color(1, 1, 1, 0.75 if bright else 0.35), 5.0)
-			x += 40.0
-			bright = not bright
+		_draw_surface(water_y)
+
+
+## The waterline: a gently rolling white line with a turquoise one just below.
+func _draw_surface(water_y: float) -> void:
+	var white := PackedVector2Array()
+	var glint := PackedVector2Array()
+	var x := -WIDE
+	while x <= WIDE:
+		var wave := sin(x / 80.0 * PI) * 4.0
+		white.append(Vector2(x, water_y + wave))
+		glint.append(Vector2(x, water_y + 12.0 - wave * 0.6))
+		x += 20.0
+	draw_polyline(glint, Color("#A6F0FF", 0.7), 3.0, true)
+	draw_polyline(white, Color.WHITE, 5.0, true)
 
 
 ## Slanted shafts of sunlight coming down from the surface.

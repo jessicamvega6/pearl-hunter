@@ -3,7 +3,11 @@ extends Node2D
 ## loosens when the squid wriggles, tears when it pushes, and falls open when
 ## it squirts ink. Drawn over the squid so it reads as tangled inside.
 
-const ROPE := Color("#D9C9A3")
+const ROPE := Color("#CDBB92")
+const ROPE_DARK := Color("#6E5A36")  # outline and the mesh's shadow
+const MESH := Color("#EADBB2")
+## The rope reaches up to the boat's crane tip (see Intro.BOAT_AT).
+const ROPE_UP := 251.0
 const SIZE := Vector2(260, 210)
 
 ## 0 tight, 1 loose (after the wriggle).
@@ -25,12 +29,14 @@ func _draw() -> void:
 	var half := SIZE / 2.0
 	# The rope up to the boat's crane, tied to the top of the bag.
 	var top := -half.y * 0.7
-	draw_line(Vector2(0, top), Vector2(0, -half.y - 190.0), ROPE, 3.0)
+	draw_line(Vector2(0, top), Vector2(0, -half.y - ROPE_UP), ROPE_DARK, 6.0)
+	draw_line(Vector2(0, top), Vector2(0, -half.y - ROPE_UP), ROPE, 3.5)
 	if open:
 		# Fallen open: just a limp strip hanging from the rope.
 		for i in 6:
 			var x := -60.0 + i * 24.0
-			draw_line(Vector2(x * 0.3, top), Vector2(x, top + 120.0 + i * 6.0), Color(ROPE, 0.8), 2.0)
+			draw_line(Vector2(x * 0.3, top), Vector2(x, top + 120.0 + i * 6.0), ROPE_DARK, 4.0)
+			draw_line(Vector2(x * 0.3, top), Vector2(x, top + 120.0 + i * 6.0), MESH, 2.0)
 		return
 	var sag := looseness * 18.0
 	var outline := PackedVector2Array()
@@ -42,10 +48,9 @@ func _draw() -> void:
 		else:
 			p.y += sag * (p.y / half.y)
 		outline.append(p)
-	draw_colored_polygon(outline, Color(ROPE, 0.08))
+	draw_colored_polygon(outline, Color(ROPE_DARK, 0.12))
 	# The mesh: a diagonal grid that stretches as the net loosens.
 	var gap := 26.0 + looseness * 10.0
-	var mesh := Color(ROPE, 0.85)
 	var d := -SIZE.x
 	while d < SIZE.x:
 		for sign in [1.0, -1.0]:
@@ -53,14 +58,16 @@ func _draw() -> void:
 			var b := Vector2(d + SIZE.y, half.y + sag) * Vector2(sign, 1)
 			var clipped := _clip_to_bag(a, b, half, sag)
 			if clipped.size() == 2 and not (torn and _in_tear(clipped[0], clipped[1])):
-				draw_line(clipped[0], clipped[1], mesh, 2.0)
+				draw_line(clipped[0] + Vector2(2, 3), clipped[1] + Vector2(2, 3), Color(ROPE_DARK, 0.6), 2.5)
+				draw_line(clipped[0], clipped[1], MESH, 2.5)
 		d += gap
+	draw_polyline(outline, ROPE_DARK, 7.0, true)
 	draw_polyline(outline, ROPE, 4.0, true)
 	if torn:
 		# A ragged hole where the squid pushed through.
 		var hole := PackedVector2Array([Vector2(70, -40), Vector2(118, -20), Vector2(128, 30),
 			Vector2(96, 60), Vector2(62, 30), Vector2(80, 0)])
-		draw_colored_polygon(hole, Color(0.106, 0.431, 0.62, 1.0))
+		draw_colored_polygon(hole, Color("#2A95CC"))
 		for p in hole:
 			draw_line(p, p + Vector2(10, 6), ROPE, 2.0)
 

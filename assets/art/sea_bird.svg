@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="58" viewBox="-92 -90 208 112">
+  <defs />
+  <g stroke="#2B3442" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M10 -6 C30 -40 70 -56 110 -50 C80 -36 50 -20 30 0 Z" fill="#9FAEBF" />
+    <path d="M-50 0 C-40 -16 10 -18 50 -6 L82 -14 L76 4 L50 6 C10 18 -40 16 -50 0 Z" fill="#FFFFFF" />
+    <path d="M-46 4 C-20 14 20 14 50 6 L76 4 L74 8 L50 8 C10 18 -36 14 -46 4 Z" fill="#D8E2EC" stroke="none" />
+    <circle cx="-48" cy="-8" r="15" fill="#FFFFFF" />
+    <path d="M-62 -9 L-88 -4 L-62 0 Z" fill="#FFC83A" />
+    <circle cx="-82" cy="-3.5" r="2.2" fill="#E2463A" stroke="none" />
+    <path d="M-58 -14 L-46 -12 L-53 -7 Z" fill="#1E2A3C" stroke="none" />
+    <circle cx="-54" cy="-11.5" r="1.2" fill="#FFFFFF" stroke="none" />
+    <path d="M-62 -18 L-44 -15" stroke-width="3.5" />
+    <path d="M-6 -4 C10 -50 50 -80 100 -84 C110 -84 112 -76 104 -72 C70 -56 40 -30 26 2 Z" fill="#C9D4DF" />
+    <path d="M82 -80 C94 -84 110 -86 104 -72 C98 -70 92 -68 86 -66 Z" fill="#2A2F3A" />
+    <path d="M4 -16 C20 -44 50 -64 84 -72" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.8" />
+  </g>
+</svg>
