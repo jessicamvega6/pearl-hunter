@@ -51,6 +51,8 @@ func _centre_reunion() -> void:
 
 func show_total(pearls: int) -> void:
 	total_label.text = str(pearls)
+	reunion.set_pearls(pearls)
+	queue_redraw()
 
 
 func shown_total() -> int:
@@ -85,7 +87,10 @@ func _draw() -> void:
 		draw_polyline(PackedVector2Array([tip[0], tip[2], tip[1]]), line, 3.0, true)
 	draw_colored_polygon(_at(o, [Vector2(-o.x - 10, 720), Vector2(-o.x - 10, 640), Vector2(320, 630),
 		Vector2(640, 642), Vector2(960, 628), Vector2(1290 + o.x, 640), Vector2(1290 + o.x, 720)]), Color("#0F2B42"))
-	# The hoard: a heap of pearls with sparkles.
+	# The hoard: a heap of pearls with sparkles. With too few pearls to go
+	# round there's no hoard; the reunion draws just those few.
+	if reunion.is_fight():
+		return
 	for pearl in [[520, 600, 1.1], [560, 590, 1.2], [600, 578, 1.35], [640, 570, 1.5], [680, 578, 1.35],
 			[720, 590, 1.2], [760, 600, 1.1], [540, 560, 1.1], [580, 548, 1.2], [620, 536, 1.35], [660, 536, 1.35],
 			[700, 548, 1.2], [740, 560, 1.1], [600, 510, 1.15], [640, 500, 1.35], [680, 510, 1.15]]:

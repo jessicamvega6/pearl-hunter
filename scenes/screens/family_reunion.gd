@@ -3,9 +3,11 @@ extends Node2D
 ## The You Win screen's opening: the squid comes home to its family in the
 ## deep cave. It jets in, turns upright, its mate and four babies come out from
 ## behind the pearl hoard, the two grown-ups hug and then the babies join the
-## hug, and the babies each take a pearl (one tosses its pearl up and catches it). Then the family hovers over
-## the hoard while You Win fades in, and keeps moving. Laid out for a 1280 px
-## wide screen; the You Win screen centres it.
+## hug, and the babies each take a pearl (one tosses its pearl up and catches
+## it). With fewer than 5 pearls there aren't enough to go round: the cave
+## holds only those pearls and the babies fight over them in a cloud of
+## bubbles. Then the family hovers over the pearls while You Win fades in, and
+## keeps moving. Laid out for a 1280 px wide screen; You Win centres it.
 ## Spec: features/story_and_depth.feature
 
 ## The family is together and You Win can show (or the player skipped to it).
@@ -118,10 +120,22 @@ const BABIES_JOIN := 5.6
 ## When the babies pop up and spot the squid: "!" over the first two.
 const SPOTTED := [2.4, 3.3]
 const BABIES := ["baby_peach", "baby_mint", "baby_rose", "baby_lilac"]
+## Fewer pearls than this and the babies fight over them.
+const FIGHT_BELOW := 5
+## Where they fight, and from when (as they leave the hug for the pearls).
+const FIGHT_AT := Vector2(640, 600)
+const FIGHT_FROM := 7.4
+## Where the few pearls lie before the fight.
+const PILE := [Vector2(620, 615), Vector2(660, 615), Vector2(640, 594), Vector2(598, 620)]
+const CLOUD := Color("#E8FBFF")
+const CLOUD_LINE := Color("#2B6CB0")
 
 ## Seconds since the reunion started.
 var time := 0.0
 var squids := {}
+## How many pearls the squid collected in all (see set_pearls).
+var pearls := 100
+var _moves := MOVES
 var _finished := false
 
 @onready var _hoard_front := Node2D.new()
@@ -137,8 +151,47 @@ func _ready() -> void:
 	_add_squid("hero", GROWN_UP, false)
 	_add_squid("mate", GROWN_UP, false)
 	add_child(_effects)
+	_effects.z_index = 2  # over the babies, so the scuffle's cloud hides them
 	_effects.draw.connect(_draw_effects)
 	_pose_all()
+
+
+## How many pearls the squid collected in all. With fewer than FIGHT_BELOW
+## the babies fight over them, and they come up from below instead of
+## hiding behind a hoard (there isn't one).
+func set_pearls(count: int) -> void:
+	pearls = count
+	_moves = MOVES.duplicate(true)
+	if is_fight():
+		for name in ["baby_peach", "baby_mint"]:
+			for i in 2:
+				_moves[name][i][1] = Vector2(_moves[name][i][1].x, 800)
+	_pose_all()
+
+
+func is_fight() -> bool:
+	return pearls < FIGHT_BELOW
+
+
+## How many pearls are in the cave when the babies fight: only those collected.
+func pile_count() -> int:
+	return mini(pearls, PILE.size())
+
+
+## Where the pearls are while the babies fight: popping in and out of the scuffle.
+func fight_pearls() -> Array[Vector2]:
+	var found: Array[Vector2] = []
+	var count := pile_count()
+	for i in count:
+		var hop := fposmod(time * 1.6 + i * 0.37, 1.0)
+		var x := FIGHT_AT.x + (i - (count - 1) / 2.0) * 46.0 + sin(time * 5.0 + i * 2.0) * 30.0
+		found.append(Vector2(x, FIGHT_AT.y + 20.0 - 4.0 * hop * (1.0 - hop) * 110.0))
+	return found
+
+
+## True once the babies are fighting.
+func is_fighting() -> bool:
+	return is_fight() and time >= FIGHT_FROM - 0.2
 
 
 func _add_squid(name: String, size: float, baby: bool) -> void:
@@ -181,7 +234,7 @@ func you_win_alpha() -> float:
 func _pose_all() -> void:
 	for name in squids:
 		var squid: Node2D = squids[name]
-		var move := _sample(MOVES[name], time)
+		var move := _sample(_moves[name], time)
 		var bob := sin(time * 1.8 + name.length()) * 5.0 if time > 2.4 else 0.0
 		squid.position = move.position + Vector2(0, bob)
 		squid.rotation = deg_to_rad(move.rotation)
@@ -193,14 +246,37 @@ func _pose_all() -> void:
 		var baby: Node2D = squids[name]
 		# In the hug the babies snuggle in front of the grown-ups.
 		baby.z_index = 1 if time >= BABIES_JOIN - 0.6 and time < TAKE_PEARLS else 0
-		baby.holding = time >= TAKE_PEARLS
-		if name == "baby_lilac" and time >= TOSS_FROM:
-			_toss(baby)
+		baby.speed = 1.0
+		if is_fight():
+			baby.holding = false
+			_fight(baby, BABIES.find(name))
 		else:
-			baby.pearl_in_arms = true
-	_hoard_front.visible = time < 3.4
+			baby.holding = time >= TAKE_PEARLS
+			if name == "baby_lilac" and time >= TOSS_FROM:
+				_toss(baby)
+			else:
+				baby.pearl_in_arms = true
+	_hoard_front.visible = time < 3.4 and not is_fight()
+	queue_redraw()
 	_hoard_front.queue_redraw()
 	_effects.queue_redraw()
+
+
+## A baby in the scuffle: tumbling round and round the pearls, twisting,
+## its arms flailing three times as fast.
+func _fight(baby: Node2D, i: int) -> void:
+	var k := smoothstep(FIGHT_FROM - 0.4, FIGHT_FROM, time)
+	if k <= 0.0:
+		return
+	var a := time * 3.2 + i * TAU / BABIES.size()
+	var jostle := Vector2(sin(time * 11.0 + i), cos(time * 13.0 + i)) * 6.0
+	var spot := FIGHT_AT + Vector2(cos(a) * 80.0, sin(a) * 24.0 - 10.0) + jostle
+	baby.position = baby.position.lerp(spot, k)
+	baby.rotation = lerp_angle(baby.rotation, deg_to_rad(-90.0 + sin(time * 6.0 + i * 1.3) * 40.0), k)
+	baby.curl = sin(time * 5.0 + i) * 1.2 * k
+	baby.sweep = cos(time * 4.0 + i) * 1.5 * k
+	baby.speed = lerpf(1.0, 3.5, k)
+	baby.z_index = 1
 
 
 ## The lilac baby tosses its pearl up and catches it in its tentacles, over
@@ -242,6 +318,16 @@ func _sample(moves: Array, at: float) -> Dictionary:
 	}
 
 
+## The few pearls on the cave floor before the babies fight over them.
+func _draw() -> void:
+	if not is_fight() or is_fighting():
+		return
+	for i in pile_count():
+		draw_set_transform(PILE[i], 0.0, Vector2.ONE * 1.2)
+		Art.draw(self, "pearl")
+	draw_set_transform(Vector2.ZERO)
+
+
 func _draw_hoard_front() -> void:
 	for pearl in FRONT_PEARLS:
 		_hoard_front.draw_set_transform(Vector2(pearl[0], pearl[1]), 0.0, Vector2.ONE * pearl[2])
@@ -273,12 +359,38 @@ func _draw_effects() -> void:
 			_draw_heart(at, 1.4 - (count % 3) * 0.3, fade)
 		born += 0.25 if born >= BABIES_JOIN else 0.5
 		count += 1
+	if is_fighting():
+		_draw_fight(font)
 	if time < 1.6:
 		var hero: Node2D = squids["hero"]
 		for i in 2:
 			var y := hero.position.y - 8.0 + i * 22.0
 			_effects.draw_line(Vector2(hero.position.x - 330, y), Vector2(hero.position.x - 270, y),
 				Color("#BFF6FF", 0.7), 3.0)
+
+
+## The scuffle: a cloud of bubbles puffing over the babies, the pearls
+## popping in and out of it, and stars and "#@!" flying round.
+func _draw_fight(font: Font) -> void:
+	for j in 7:
+		var a := j * TAU / 7.0 + time * 2.0
+		var at := FIGHT_AT + Vector2(cos(a) * 55.0, sin(a) * 22.0 - 10.0)
+		var r := 40.0 + sin(time * 9.0 + j * 1.7) * 8.0
+		_effects.draw_circle(at, r, Color(CLOUD, 0.82))
+		_effects.draw_arc(at, r, 0.0, TAU, 24, Color(CLOUD_LINE, 0.5), 3.0, true)
+	for at in fight_pearls():
+		_effects.draw_set_transform(at, 0.0, Vector2.ONE * 1.1)
+		Art.draw(_effects, "pearl")
+	for k in 3:
+		var at := FIGHT_AT + Vector2(cos(time * 4.0 + k * 2.1) * 110.0, -80.0 + sin(time * 5.0 + k) * 16.0)
+		_effects.draw_set_transform(at, time * 3.0 + k, Vector2.ONE * 1.6)
+		Art.draw(_effects, "sparkle")
+	_effects.draw_set_transform(Vector2.ZERO)
+	var words := ["#@!", "!", "%&!"]
+	var shown := int(time * 2.5) % words.size()
+	var spot := FIGHT_AT + Vector2(sin(time * 2.5) * 90.0, -110.0)
+	_effects.draw_string_outline(font, spot, words[shown], HORIZONTAL_ALIGNMENT_LEFT, -1, 30, 7, Color("#3A2410"))
+	_effects.draw_string(font, spot, words[shown], HORIZONTAL_ALIGNMENT_LEFT, -1, 30, MARK)
 
 
 func _draw_heart(at: Vector2, size: float, alpha: float) -> void:

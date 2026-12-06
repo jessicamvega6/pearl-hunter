@@ -301,6 +301,48 @@ func test_the_baby_squid_play_with_the_pearls() -> void:
 	win.free()
 
 
+# Scenario: With fewer than 5 pearls the babies fight over them
+func test_with_fewer_than_5_pearls_the_babies_fight_over_them() -> void:
+	for pearls in [0, 3, 4]:
+		var win := _you_win()
+		win.show_total(pearls)
+		var reunion: Node2D = win.reunion
+		assert_bool(reunion.is_fight()).is_true()
+		# Only the pearls the squid collected: no hoard.
+		assert_int(reunion.pile_count()).is_equal(pearls)
+
+		_play(win, FamilyReunion.FIGHT_FROM + 0.6)
+
+		assert_bool(reunion.is_fighting()).is_true()
+		var babies: Array = FamilyReunion.BABIES.map(func(n: String) -> Node2D: return reunion.squids[n])
+		for baby in babies:
+			assert_bool(baby.holding).is_false()  # nobody gets one each
+			assert_float(baby.position.distance_to(FamilyReunion.FIGHT_AT)).is_less(130.0)
+			assert_float(baby.speed).is_greater(2.0)  # arms flailing
+		# The pearls pop in and out of the scuffle.
+		var before: Array[Vector2] = reunion.fight_pearls()
+		assert_int(before.size()).is_equal(pearls)
+		var spots: Array[Vector2] = []
+		for baby in babies:
+			spots.append(baby.position)
+		_play(win, 0.2)
+		for i in babies.size():
+			assert_vector(babies[i].position).is_not_equal(spots[i])  # tumbling round
+		if pearls > 0:
+			assert_vector(reunion.fight_pearls()[0]).is_not_equal(before[0])
+		# And it goes on while You Win shows.
+		_play(win, FamilyReunion.SECONDS + 1.0 - reunion.time)
+		assert_bool(win.column.visible).is_true()
+		assert_bool(reunion.is_fighting()).is_true()
+		win.free()
+
+	# With 5 or more there's one each, and no fight.
+	var enough := _you_win()
+	enough.show_total(5)
+	assert_bool(enough.reunion.is_fight()).is_false()
+	enough.free()
+
+
 # Scenario: The squids' arms move like a real squid's
 func test_the_squids_arms_move_like_a_real_squid_s() -> void:
 	# Eight arms and two longer tentacles.
