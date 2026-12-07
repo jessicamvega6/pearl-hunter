@@ -51,6 +51,7 @@ Each bullet is one branch. Its scenario tests land with its code.
 - **Phase 3, screens and game flow** (#27–#31): the Game scene moving from title through levels 1–10 to You Win, settings saved on the device, the first-launch hand choice, freezing with Tap to continue, and the intro tutorial
 - **Phase 4, audio and haptics** (#32–#33): placeholder music and sound effects played by name, and vibrations, all following the Settings switches
 - **Phase 5, art and sound** (#34–#46): final art for the characters, objects, backgrounds, particles, menus, end screens and HUD; composed music and sound effects; the level 10 reel-up past every level to the boat; the You Win family reunion; a developer option to start at any level; and fixes to sea birds and the intro's net
+- **Phase 6, platforms** (#48–#50): web, Android and iOS exports; a "Rotate your device" screen on mobile browsers; buttons and the HUD kept clear of notches and rounded corners; the app ID `dev.jaycovega.pearlhunter`; and the app icon and loading screen. Still to do: a test on a real iPhone, which needs a newer macOS and Xcode for iOS 27
 
 ### Phase 1: a playable vertical slice (one level, desktop)
 The goal is to prove the game feels right before building it wide.
