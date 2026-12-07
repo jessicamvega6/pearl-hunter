@@ -15,6 +15,60 @@ func after_test() -> void:
 	_game.dispose()
 
 
+# Scenario Outline: Keyboard controls use the arrow keys
+func test_keyboard_controls_use_the_arrow_keys(key_action: String, result: String, test_parameters := [
+	["holds the Up arrow", "moves upward"],
+	["holds the Down arrow", "moves downward"],
+	["holds the Right arrow", "boosts"],
+	["releases the Right arrow", "returns to normal speed"],
+	["presses the Left arrow", "deploys the next defense"],
+]) -> void:
+	var start := _game.squid_y()
+
+	match key_action:
+		"holds the Up arrow":
+			_game.key(KEY_UP, true)
+			_game.wait(0.25)
+		"holds the Down arrow":
+			_game.key(KEY_DOWN, true)
+			_game.wait(0.25)
+		"holds the Right arrow":
+			_game.key(KEY_RIGHT, true)
+		"releases the Right arrow":
+			_game.key(KEY_RIGHT, true)
+			assert_bool(_game.is_boosting()).is_true()
+			_game.key(KEY_RIGHT, false)
+		"presses the Left arrow":
+			_game.key(KEY_LEFT, true)
+			_game.key(KEY_LEFT, false)
+
+	match result:
+		"moves upward":
+			assert_float(_game.squid_y()).is_less(start)
+		"moves downward":
+			assert_float(_game.squid_y()).is_greater(start)
+		"boosts":
+			assert_bool(_game.is_boosting()).is_true()
+			assert_float(_game.level.motion.forward_speed()).is_greater(Tuning.NORMAL_SWIM_SPEED)
+		"returns to normal speed":
+			assert_bool(_game.is_boosting()).is_false()
+			assert_float(_game.level.motion.forward_speed()).is_equal(Tuning.NORMAL_SWIM_SPEED)
+		"deploys the next defense":
+			assert_int(_game.last_defense()).is_equal(DefenseSystem.Defense.INK)
+
+
+# Scenario: The squid can defend while boosting with the keyboard
+func test_the_squid_can_defend_while_boosting_with_the_keyboard() -> void:
+	_game.key(KEY_RIGHT, true)
+	assert_bool(_game.is_boosting()).is_true()
+
+	_game.key(KEY_LEFT, true)
+	_game.key(KEY_LEFT, false)
+
+	assert_int(_game.last_defense()).is_equal(DefenseSystem.Defense.INK)
+	assert_bool(_game.is_boosting()).is_true()
+
+
 # Scenario: The squid can steer while boosting with the keyboard
 func test_the_squid_can_steer_while_boosting_with_the_keyboard() -> void:
 	_game.key(KEY_RIGHT, true)
