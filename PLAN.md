@@ -50,6 +50,7 @@ Each bullet is one branch. Its scenario tests land with its code.
 - **Phase 2, all 10 levels** (#20–#24): level data files, dolphins, seals and killer whales, sea bird flocks, the level 10 fishing net, and how deep each level looks
 - **Phase 3, screens and game flow** (#27–#31): the Game scene moving from title through levels 1–10 to You Win, settings saved on the device, the first-launch hand choice, freezing with Tap to continue, and the intro tutorial
 - **Phase 4, audio and haptics** (#32–#33): placeholder music and sound effects played by name, and vibrations, all following the Settings switches
+- **Phase 5, art and sound** (#34–#46): final art for the characters, objects, backgrounds, particles, menus, end screens and HUD; composed music and sound effects; the level 10 reel-up past every level to the boat; the You Win family reunion; a developer option to start at any level; and fixes to sea birds and the intro's net
 
 ### Phase 1: a playable vertical slice (one level, desktop)
 The goal is to prove the game feels right before building it wide.
