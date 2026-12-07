@@ -51,6 +51,8 @@ func _ready() -> void:
 	router.enabled = true
 	skip_button.pressed.connect(_finish)
 	_place_ink_button()
+	_make_room_for_dots()
+	step_label.draw.connect(_draw_step_dots)
 	_show_step()
 
 
@@ -134,13 +136,35 @@ func _show_step() -> void:
 	card.visible = not is_free()
 	prompt_label.text = steps.prompt(touch_screen)
 	var number := mini(int(steps.step) + 1, 3)
-	var dots := ""
-	for i in 3:
-		dots += "● " if i < number else "○ "
-	step_label.text = "%sStep %d of 3" % [dots, number]
+	step_label.text = "Step %d of 3" % number
+	step_label.queue_redraw()
 	var ink_step := steps.step == IntroSteps.Step.INK
 	ink_button.visible = ink_step and touch_screen
 	_update_ink_rect()
+
+
+## Three dots before "Step 1 of 3", drawn rather than typed: the fonts have
+## no ● or ○, and a browser has no system font to borrow them from.
+const DOT_RADIUS := 5.0
+const DOT_GAP := 20.0
+
+
+func _make_room_for_dots() -> void:
+	var room := StyleBoxEmpty.new()
+	room.content_margin_left = DOT_GAP * 3.0 + 4.0
+	step_label.add_theme_stylebox_override("normal", room)
+
+
+## Filled up to the current step, outlined after it.
+func _draw_step_dots() -> void:
+	var color := step_label.get_theme_color("font_color")
+	var number := mini(int(steps.step) + 1, 3)
+	for i in 3:
+		var at := Vector2(DOT_RADIUS + 1.0 + i * DOT_GAP, step_label.size.y / 2.0)
+		if i < number:
+			step_label.draw_circle(at, DOT_RADIUS, color)
+		else:
+			step_label.draw_arc(at, DOT_RADIUS - 0.75, 0.0, TAU, 20, color, 1.5, true)
 
 
 ## The ink button sits on the player's side, as it will in levels.
