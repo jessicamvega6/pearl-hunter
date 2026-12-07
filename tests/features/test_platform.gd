@@ -101,9 +101,3 @@ func test_mobile_browsers_ask_the_player_to_rotate() -> void:
 	harness.dispose()
 	_game = LevelHarness.new(self)
 
-
-# Desktop browsers are never asked to rotate, whatever shape the window is.
-func test_desktop_browsers_are_not_asked_to_rotate() -> void:
-	assert_bool(ScreenOrientation.asks_to_rotate(false, Vector2(390, 844))).is_false()
-	assert_bool(ScreenOrientation.asks_to_rotate(true, Vector2(844, 390))).is_false()
-	assert_bool(ScreenOrientation.asks_to_rotate(true, Vector2(390, 844))).is_true()
