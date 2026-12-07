@@ -15,7 +15,7 @@ config/description="A squid escapes a fishing net and dives for pearls."
 run/main_scene="res://scenes/game/game.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://assets/brand/icon.png"
-boot_splash/bg_color=Color(0.059, 0.169, 0.259, 1)
+boot_splash/bg_color=Color(0.086, 0.227, 0.341, 1)
 boot_splash/image="res://assets/brand/splash.png"
 boot_splash/stretch_mode=1
 
