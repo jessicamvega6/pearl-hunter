@@ -88,8 +88,15 @@ func _draw() -> void:
 	if show_key_hint:
 		var badge := Rect2(c + Vector2(r * 0.45, -r - 2.0), Vector2(30, 26))
 		draw_rect(badge, Color.WHITE)
-		draw_string(font, badge.position + Vector2(0, 20), "←", HORIZONTAL_ALIGNMENT_CENTER,
-			badge.size.x, 18, Color("#14213D"))
+		_draw_left_arrow(badge.get_center(), Color("#14213D"))
+
+
+## The Left arrow key's arrow, drawn: the fonts have no ←, and a browser
+## has no system font to borrow it from.
+func _draw_left_arrow(c: Vector2, color: Color) -> void:
+	draw_line(c + Vector2(8, 0), c + Vector2(-7, 0), color, 2.5, true)
+	draw_polyline(PackedVector2Array([c + Vector2(-1, -6), c + Vector2(-8, 0), c + Vector2(-1, 6)]),
+		color, 2.5, true)
 
 
 func _draw_drop(c: Vector2, s: float, color: Color) -> void:

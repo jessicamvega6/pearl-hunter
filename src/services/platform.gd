@@ -11,3 +11,8 @@ static func supports_vibration() -> bool:
 
 static func has_touch_screen() -> bool:
 	return DisplayServer.is_touchscreen_available()
+
+
+## A web browser on a phone or tablet (it can't lock the screen to landscape).
+static func is_mobile_browser() -> bool:
+	return OS.has_feature("web_android") or OS.has_feature("web_ios")
