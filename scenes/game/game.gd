@@ -34,6 +34,9 @@ var settings: GameSettings
 var vibration_supported := Platform.supports_vibration()
 var touch_screen := Platform.has_touch_screen()
 var mobile_browser := Platform.is_mobile_browser()
+## How far in from each edge the notch, rounded corners and home bar reach,
+## in game pixels (see SafeArea). Worked out on start; tests set their own.
+var safe_margins: Dictionary = {}
 var dive := DiveProgress.new()
 ## Developer only: start the dive at this level, skipping the title, intro and
 ## hand question (0 = normal start). Set from `-- --level=N` in debug runs;
@@ -59,6 +62,8 @@ func _ready() -> void:
 	if haptics:
 		haptics.settings = settings
 		haptics.supported = vibration_supported
+	if safe_margins.is_empty():
+		safe_margins = SafeArea.of_device(get_viewport().get_visible_rect().size)
 	rotate_overlay = RotateOverlay.new()
 	add_child(rotate_overlay)
 	get_window().size_changed.connect(func() -> void: check_orientation(Vector2(get_window().size)))
@@ -188,4 +193,15 @@ func _show(next: Node) -> void:
 		screen.queue_free()
 	screen = next
 	add_child(screen)
+	_keep_clear_of_notches(screen)
 	screen_changed.emit(screen)
+
+
+## Moves the screen's buttons and HUD pinned to the edges in by the safe
+## area margins: those directly on the screen, and those on its layers.
+func _keep_clear_of_notches(node: Node) -> void:
+	for child in node.get_children():
+		if child is CanvasLayer:
+			_keep_clear_of_notches(child)
+		elif child is Control and (node == screen or node is CanvasLayer):
+			SafeArea.keep_clear(child, safe_margins)

@@ -26,6 +26,12 @@ Feature: Platforms and orientation
     Then a "Rotate your device" message is shown
     And the game is frozen until the device is in landscape
 
+  Scenario: Buttons and the HUD stay clear of notches and rounded corners
+    Given the game is running on a phone with a notch or rounded corners
+    When a level is shown
+    Then the energy meter, ink meter, pearl counter and defense button are inside the safe area
+    And the level's background still fills the whole screen
+
   Scenario: Every screen shows the same amount of the level vertically
     Given two devices with different screen sizes
     When the same level is shown on both

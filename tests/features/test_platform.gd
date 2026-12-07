@@ -101,3 +101,39 @@ func test_mobile_browsers_ask_the_player_to_rotate() -> void:
 	harness.dispose()
 	_game = LevelHarness.new(self)
 
+
+
+# Scenario: Buttons and the HUD stay clear of notches and rounded corners
+func test_buttons_and_the_hud_stay_clear_of_notches_and_rounded_corners() -> void:
+	_game.dispose()
+	# A notch on the left and the home bar along the bottom, in game pixels.
+	var margins := {"left": 40.0, "top": 0.0, "right": 30.0, "bottom": 14.0}
+	var harness := GameHarness.new(self, "", func(game: Node) -> void: game.safe_margins = margins)
+	harness.play_to_level_1()
+	var level: Node2D = harness.screen
+	harness.wait(0.1)
+	var view := level.get_viewport_rect().size
+	var safe := Rect2(Vector2(margins.left, margins.top),
+		view - Vector2(margins.left + margins.right, margins.top + margins.bottom))
+
+	for control in [level.get_node("HUD/Meters"), level.get_node("HUD/PearlCounter"),
+			level.get_node("HUD/DefenseButton")]:
+		assert_bool(safe.encloses(control.get_global_rect())) \
+			.override_failure_message("%s is outside the safe area" % control.name).is_true()
+	# The defense button's tap area moved with it.
+	assert_bool(safe.encloses(harness.router._gestures.defense_button_rect)).is_true()
+	# Backgrounds that cover the whole screen still do.
+	var dim: Control = level.get_node("ResumeOverlay/Dim")
+	assert_vector(dim.get_global_rect().size).is_equal(view)
+	harness.dispose()
+	_game = LevelHarness.new(self)
+
+
+# Scenario: Every screen shows the same amount of the level vertically
+# The game is 720 game pixels tall on every screen: wider screens (most
+# phones) show more of the sea ahead, and narrower ones (4:3 tablets) show
+# the same picture with bars above and below. Nothing changes vertically.
+func test_every_screen_shows_the_same_amount_of_the_level_vertically() -> void:
+	assert_int(ProjectSettings.get_setting("display/window/size/viewport_height")).is_equal(720)
+	assert_str(ProjectSettings.get_setting("display/window/stretch/mode")).is_equal("canvas_items")
+	assert_str(ProjectSettings.get_setting("display/window/stretch/aspect")).is_equal("keep_height")
