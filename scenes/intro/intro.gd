@@ -18,6 +18,7 @@ const WATERLINE := 200.0
 const BOAT_SCALE := 0.78
 const BOAT_AT := Vector2(780.0 - 196.0 * BOAT_SCALE, WATERLINE)
 const SQUID_HOME := Vector2(780, 455)
+const DESIGN_WIDTH := 1280.0
 const FREE_SECONDS := 1.3  # the squid swims off before level 1 starts
 
 ## The input router to listen to. Defaults to the autoload; tests pass their own.
@@ -44,6 +45,7 @@ var _done := false
 func _ready() -> void:
 	if router == null:
 		router = get_node("/root/InputRouter")
+	_center_on_wide_screens()
 	router.moved_by.connect(_on_moved_by)
 	router.move_axis_changed.connect(_on_move_axis)
 	router.boost_started.connect(_on_boost_started)
@@ -165,6 +167,13 @@ func _draw_step_dots() -> void:
 			step_label.draw_circle(at, DOT_RADIUS, color)
 		else:
 			step_label.draw_arc(at, DOT_RADIUS - 0.75, 0.0, TAU, 20, color, 1.5, true)
+
+
+## The scene is laid out for a 1280-wide screen. Wider phones show more on
+## the right, so the boat and net shift right by half the extra width to stay
+## central, clear of the prompt card (which moves in from a notch).
+func _center_on_wide_screens() -> void:
+	position.x = maxf(0.0, (get_viewport_rect().size.x - DESIGN_WIDTH) / 2.0)
 
 
 ## The ink button sits on the player's side, as it will in levels.
