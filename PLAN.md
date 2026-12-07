@@ -7,7 +7,7 @@ How the game gets from a spec to a released app. The Gherkin files in `features/
 - **Mockups come before game code.** Every screen and level is drawn and reviewed first ([design mockups](https://claude.ai/artifact/3zwAE3CLiRxCAtE3cXWRjH), private to the project owner). A new area of the game gets a mockup before its branch starts.
 - **Spec first, then tests, then code.** Each scenario gets a GdUnit4 test with the same name (see the [README](README.md)). Scenarios that can't be automated are tagged `@manual` and verified by hand before release.
 - **One feature per branch** (`feature/<name>`), built from small commits and merged through a pull request.
-- **CI runs on every pull request.** It runs `tools/run_tests.sh`, and switches to `--strict` once every scenario has a test.
+- **CI runs on every pull request.** It runs `tools/run_tests.sh --strict`, which fails if a scenario has no test, unless it is tagged `@manual` or `@pending`.
 
 ## How the code is organized
 
@@ -97,4 +97,4 @@ The goal is to prove the game feels right before building it wide.
 Choose the AdMob plugin before this phase (open question 30). The leading candidate is Poing Studios `godot-admob-plugin`, with `godot-sdk-integrations/godot-admob` as the fallback. Confirm it runs on Godot 4.7 and supports the consent prompt.
 
 ### Phase 8: tuning and release
-25. Playtest and move the placeholder numbers from `OPEN_QUESTIONS.md` into `Tuning`. Switch CI to `--strict`, run the `@manual` checklist on real devices, and prepare store listings and privacy labels.
+25. Playtest and move the placeholder numbers from `OPEN_QUESTIONS.md` into `Tuning`. Run the `@manual` checklist on real devices, and prepare store listings and privacy labels.

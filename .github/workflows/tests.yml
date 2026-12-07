@@ -43,10 +43,10 @@ jobs:
       - name: Import project
         run: ~/godot/godot --headless --import --path . || true
 
-      # Missing scenario tests are reported but don't fail the build yet.
-      # Switch to `tools/run_tests.sh --strict` once every scenario has a test.
+      # Fails when any scenario has no test with its name, unless the
+      # scenario is tagged @manual or @pending (see the README).
       - name: Run tests and spec coverage check
-        run: GODOT_BIN="$HOME/godot/godot" tools/run_tests.sh
+        run: GODOT_BIN="$HOME/godot/godot" tools/run_tests.sh --strict
 
       - name: Upload test report
         if: always()
