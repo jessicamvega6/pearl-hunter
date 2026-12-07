@@ -127,3 +127,13 @@ func test_buttons_and_the_hud_stay_clear_of_notches_and_rounded_corners() -> voi
 	assert_vector(dim.get_global_rect().size).is_equal(view)
 	harness.dispose()
 	_game = LevelHarness.new(self)
+
+
+# Scenario: Every screen shows the same amount of the level vertically
+# The game is 720 game pixels tall on every screen: wider screens (most
+# phones) show more of the sea ahead, and narrower ones (4:3 tablets) show
+# the same picture with bars above and below. Nothing changes vertically.
+func test_every_screen_shows_the_same_amount_of_the_level_vertically() -> void:
+	assert_int(ProjectSettings.get_setting("display/window/size/viewport_height")).is_equal(720)
+	assert_str(ProjectSettings.get_setting("display/window/stretch/mode")).is_equal("canvas_items")
+	assert_str(ProjectSettings.get_setting("display/window/stretch/aspect")).is_equal("keep_height")
