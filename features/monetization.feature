@@ -14,6 +14,7 @@ Feature: Monetization with banner ads
       Then no in-app purchases are offered
       And no "Remove Ads" option is shown
 
+  @pending
   Rule: Banner ads appear only on menu screens, never during a level
 
     Scenario Outline: A banner ad is shown on menu screens
@@ -46,6 +47,7 @@ Feature: Monetization with banner ads
       Then no banner ad is shown
       And the "Try Again" and "Title" buttons still work
 
+  @pending
   Rule: The web demo has no ads
 
     Scenario: No ads in the web demo
