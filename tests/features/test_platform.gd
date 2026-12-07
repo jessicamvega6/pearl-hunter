@@ -73,3 +73,37 @@ func _mouse_motion(relative: Vector2) -> void:
 	event.relative = relative
 	event.button_mask = MOUSE_BUTTON_MASK_LEFT
 	_game.router._input(event)
+
+
+# Scenario: Mobile browsers ask the player to rotate
+func test_mobile_browsers_ask_the_player_to_rotate() -> void:
+	_game.dispose()
+	var harness := GameHarness.new(self, "", func(game: Node) -> void: game.mobile_browser = true)
+	harness.play_to_level_1()
+	var level: Node2D = harness.screen
+	harness.wait(0.5)
+	var distance: float = level.distance
+
+	harness.game.check_orientation(Vector2(390, 844))  # held in portrait
+
+	assert_bool(harness.game.rotate_overlay.visible).is_true()
+	assert_str(harness.game.rotate_overlay.message()).is_equal("Rotate your device")
+	assert_bool(level.frozen).is_true()
+	assert_bool(harness.router.enabled).is_false()
+	harness.wait(1.0)
+	assert_float(level.distance).is_equal(distance)
+
+	harness.game.check_orientation(Vector2(844, 390))  # turned sideways
+
+	assert_bool(harness.game.rotate_overlay.visible).is_false()
+	assert_bool(level.frozen).is_true()  # still frozen: "Tap to continue" waits
+	assert_bool(level.resume_overlay.is_waiting()).is_true()
+	harness.dispose()
+	_game = LevelHarness.new(self)
+
+
+# Desktop browsers are never asked to rotate, whatever shape the window is.
+func test_desktop_browsers_are_not_asked_to_rotate() -> void:
+	assert_bool(ScreenOrientation.asks_to_rotate(false, Vector2(390, 844))).is_false()
+	assert_bool(ScreenOrientation.asks_to_rotate(true, Vector2(844, 390))).is_false()
+	assert_bool(ScreenOrientation.asks_to_rotate(true, Vector2(390, 844))).is_true()

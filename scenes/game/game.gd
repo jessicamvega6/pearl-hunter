@@ -18,6 +18,7 @@ const YouWinScene := preload("res://scenes/screens/you_win.tscn")
 const SettingsScene := preload("res://scenes/screens/settings_screen.tscn")
 const HandChoiceScene := preload("res://scenes/screens/hand_choice.tscn")
 const IntroScene := preload("res://scenes/intro/intro.tscn")
+const RotateOverlay := preload("res://scenes/screens/rotate_overlay.gd")
 
 ## The input router levels listen to. Defaults to the autoload; tests pass
 ## their own.
@@ -32,6 +33,7 @@ var settings: GameSettings
 ## What the device can do. Tests set these.
 var vibration_supported := Platform.supports_vibration()
 var touch_screen := Platform.has_touch_screen()
+var mobile_browser := Platform.is_mobile_browser()
 var dive := DiveProgress.new()
 ## Developer only: start the dive at this level, skipping the title, intro and
 ## hand question (0 = normal start). Set from `-- --level=N` in debug runs;
@@ -39,6 +41,9 @@ var dive := DiveProgress.new()
 var start_at_level := 0
 ## The screen showing now.
 var screen: Node
+## "Rotate your device", over every screen while a mobile browser is upright.
+var rotate_overlay: CanvasLayer
+var _router_was_enabled := false
 
 
 func _ready() -> void:
@@ -54,6 +59,9 @@ func _ready() -> void:
 	if haptics:
 		haptics.settings = settings
 		haptics.supported = vibration_supported
+	rotate_overlay = RotateOverlay.new()
+	add_child(rotate_overlay)
+	get_window().size_changed.connect(func() -> void: check_orientation(Vector2(get_window().size)))
 	if start_at_level == 0 and OS.is_debug_build():
 		start_at_level = Levels.from_command_line(0)
 	if start_at_level > 0:
@@ -64,6 +72,26 @@ func _ready() -> void:
 		show_hand_choice()
 	else:
 		show_title()
+	check_orientation(Vector2(get_window().size))
+
+
+## Held upright in a mobile browser: ask the player to rotate, freeze the
+## level and stop the controls until the device is sideways again. A frozen
+## level then waits for "Tap to continue" as usual.
+func check_orientation(window_size: Vector2) -> void:
+	var asking := ScreenOrientation.asks_to_rotate(mobile_browser, window_size)
+	if asking == rotate_overlay.visible:
+		return
+	rotate_overlay.visible = asking
+	if asking:
+		if router:
+			_router_was_enabled = router.enabled
+			router.enabled = false
+		if screen and screen.has_method("freeze"):
+			screen.freeze()
+	elif router:
+		var frozen: bool = screen != null and screen.get("frozen") == true
+		router.enabled = _router_was_enabled and not frozen
 
 
 ## First launch on a touch screen: which hand does the player tap with?
