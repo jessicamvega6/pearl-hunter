@@ -24,6 +24,7 @@ boot_splash/stretch_mode=1
 InputRouter="*res://src/services/input_router.gd"
 Audio="*res://src/services/audio.gd"
 Haptics="*res://src/services/haptics.gd"
+Analytics="*res://src/services/analytics.gd"
 
 [display]
 
@@ -46,3 +47,8 @@ textures/vram_compression/import_etc2_astc=true
 [gui]
 
 theme/custom="res://assets/ui/theme.tres"
+
+[pearl_hunter]
+
+analytics/posthog_api_key=""
+analytics/posthog_host="https://us.i.posthog.com"
