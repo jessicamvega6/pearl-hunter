@@ -27,6 +27,9 @@ var router: Node
 var audio: Node
 ## Vibration. Defaults to the Haptics autoload; tests pass their own.
 var haptics: Node
+## Counts new players and plays. Defaults to the Analytics autoload; tests pass
+## their own.
+var analytics: Node
 ## Where settings are saved. Tests use their own file.
 var settings_path := GameSettings.DEFAULT_PATH
 var settings: GameSettings
@@ -62,6 +65,10 @@ func _ready() -> void:
 	if haptics:
 		haptics.settings = settings
 		haptics.supported = vibration_supported
+	if analytics == null:
+		analytics = get_node_or_null("/root/Analytics")
+	if analytics:
+		analytics.app_opened()
 	if safe_margins.is_empty():
 		safe_margins = SafeArea.of_device(get_viewport().get_visible_rect().size)
 	rotate_overlay = RotateOverlay.new()
@@ -127,6 +134,7 @@ func show_settings() -> void:
 ## Play: a fresh dive. The intro plays first, then level 1.
 func start_game() -> void:
 	dive.start_over()
+	_track("dive_started")
 	show_intro()
 
 
@@ -155,6 +163,7 @@ func start_level(number: int) -> void:
 	level.try_again_requested.connect(_on_try_again)
 	level.title_requested.connect(show_title)
 	_show(level)
+	_track("level_started", {"level": number})
 	_music(DepthLook.music(number))
 
 
@@ -179,7 +188,13 @@ func _on_next_level() -> void:
 ## Try Again: straight back to level 1 with the pearl total reset (no intro).
 func _on_try_again() -> void:
 	dive.start_over()
+	_track("dive_started")
 	start_level(dive.level)
+
+
+func _track(event: String, details: Dictionary = {}) -> void:
+	if analytics:
+		analytics.track(event, details)
 
 
 func _music(track: String) -> void:
