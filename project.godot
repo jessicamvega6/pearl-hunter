@@ -50,5 +50,5 @@ theme/custom="res://assets/ui/theme.tres"
 
 [pearl_hunter]
 
-analytics/posthog_api_key=""
+analytics/posthog_api_key="phc_D5W3Gs3J9hfg7mbnQ9nytPTHEn3368eS5ipbcPqDQpFh"
 analytics/posthog_host="https://us.i.posthog.com"
