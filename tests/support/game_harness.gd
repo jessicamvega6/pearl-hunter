@@ -7,6 +7,7 @@ const GameScene := preload("res://scenes/game/game.tscn")
 const InputRouterScript := preload("res://src/services/input_router.gd")
 const AudioScript := preload("res://src/services/audio.gd")
 const HapticsScript := preload("res://src/services/haptics.gd")
+const AnalyticsScript := preload("res://src/services/analytics.gd")
 
 var game: Node
 var router: Node
@@ -15,6 +16,8 @@ var router: Node
 var audio: Node
 ## Records the vibrations asked for (nothing buzzes).
 var haptics: Node
+## Records the analytics events (it isn't in the tree, so nothing is sent).
+var analytics: Node
 var now := 0.0
 
 
@@ -39,6 +42,10 @@ func _init(parent: Node, saved_settings: String = "", configure: Callable = Call
 	game.audio = audio
 	haptics = HapticsScript.new()
 	game.haptics = haptics
+	analytics = AnalyticsScript.new()
+	analytics.enabled = true
+	analytics.path = "user://test_analytics_%d.cfg" % randi()
+	game.analytics = analytics
 	game.settings_path = settings_path
 	game.vibration_supported = true
 	game.touch_screen = true
@@ -52,6 +59,8 @@ func dispose(keep_settings: bool = false) -> void:
 	router.free()
 	audio.free()
 	haptics.free()
+	DirAccess.remove_absolute(analytics.path)
+	analytics.free()
 	if not keep_settings:
 		DirAccess.remove_absolute(settings_path)
 
